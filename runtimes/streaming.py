@@ -368,7 +368,7 @@ def create_stream_asr(runtime: str, key: str, device: str = "cuda", threads: int
                                      device, threads)
         s = AudioCppLiveASR(url, key, lang if spec.get("live_language", True) else "")
     elif runtime == "speechcpp":
-        server, url = start_speechcpp([spec["model"]], device, threads, spec.get("args"))
+        server, url = start_speechcpp([spec["model"]], device, threads, spec.get("args"), exe=spec.get("exe"))
         session = {"type": "transcription", "audio": {"input": {"format": {"type": "audio/pcm", "rate": 24000},
                                                                 "transcription": {"language": lang},
                                                                 "turn_detection": None}}}

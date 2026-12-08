@@ -6,7 +6,9 @@
 
 - Cohere Transcribe 2（2B）と Nano（450M）を追加（2026-12-07 公開、Apache-2.0）。PyTorch（transformers の開発版）と CrispASR v0.8.57 で、4 つの評価データ・速さ・メモリを測った。2B は FLEURS・Common Voice 0.014、会話 0.091 と上位（学習データは非公開）
 - Irodori-TTS v5 Small（2026-12-07 公開、MIT）と、その torchao の量子化版 5 種を追加。v4.1 より少し速く、読みも正確。量子化版は GPU メモリが半分だが速くはならない
-- 測った値は変わっていない（既存の構成は測り直していない）
+- DeNA の音声対話向けの ASR 3 種（Parakeet TDT-CTC・Haas-ja・Nemotron streaming の対話版。2026-11-25 公開）を、元の実装（NeMo・haas-asr）と speech.cpp v0.14.0 で測った。学習と重ならない会話では Nemotron 版だけが良くなった（0.183 → 0.128）。Parakeet 版・Haas 版は少し悪い
+- VOICEVOX（voicevox_core 0.17.1）のストリーミング合成を測った。最初の声まで 50 ms で、ストリーミングしない合成（53 ms、0.17.0 と同じ）とほとんど変わらない
+- 既存の構成の値は変わっていない（測り直していない）。VOICEVOX の行は、ストリーミングを ○ にして最初の声の値を足した
 
 ## 2026-11-23
 

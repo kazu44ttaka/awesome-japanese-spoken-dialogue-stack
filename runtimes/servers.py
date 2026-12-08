@@ -32,6 +32,8 @@ CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/cris
 # 新しい版でしか動かないモデルだけに使う版（catalog の "exe"）。ほかの構成の値を変えないよう、既定の版はそのまま
 CRISPASR_EXES = {"v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe"}
 SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
+# 新しい版でしか動かないモデル（DeNA の対話向けの 3 種など）だけに使う版（catalog の "exe"）
+SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe"}
 AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
 CRISPASR_CACHE = REPO / "models/crispasr"
 SPEECHCPP_MODELS = REPO / "models/speechcpp"
@@ -205,10 +207,10 @@ def start_crispasr(backend: str, model: str = "auto", device: str = "cuda", thre
 
 
 def start_speechcpp(models: list[str], device: str = "cuda", threads: int = 8,
-                    extra: list[str] | None = None) -> tuple[Server, str]:
+                    extra: list[str] | None = None, exe: str | None = None) -> tuple[Server, str]:
     port = free_port()
     dev = SPEECHCPP_GPU if device.startswith("cuda") else "cpu"
-    args = [str(SPEECHCPP_EXE), "serve", *models, "--host", "127.0.0.1", "--port", str(port), "--device", dev,
+    args = [str(SPEECHCPP_EXES[exe] if exe else SPEECHCPP_EXE), "serve", *models, "--host", "127.0.0.1", "--port", str(port), "--device", dev,
             "--threads", str(threads), *(extra or [])]
     url = f"http://127.0.0.1:{port}"
     return (Server(args, url + "/v1/models", env={"SPEECH_MODEL_DIR": str(SPEECHCPP_MODELS)},
@@ -272,7 +274,7 @@ def create_asr(runtime: str, key: str, device: str = "cuda", threads: int = 8, *
                                      language=spec.get("language", "ja"), exe=spec.get("exe"))
         model = spec["backend"]
     elif runtime == "speechcpp":
-        server, url = start_speechcpp([spec["model"]], device, threads, spec.get("args"))
+        server, url = start_speechcpp([spec["model"]], device, threads, spec.get("args"), exe=spec.get("exe"))
         model = ""
     elif runtime == "audiocpp":
         model = key

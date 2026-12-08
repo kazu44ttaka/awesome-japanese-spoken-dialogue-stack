@@ -1,14 +1,14 @@
 # 同じモデルを実行系ごとに比べる（2026-11）
 
 同じモデルでも、どの実行系（推論のライブラリ）で動かすかで、速さ・精度・メモリが大きく変わる。このページでは、
-日本語の ASR 20 モデル・TTS 23 モデルを、元の実装（PyTorch など）・[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)・[faster-whisper](https://github.com/SYSTRAN/faster-whisper) と、ggml 系の
+日本語の ASR 23 モデル・TTS 24 モデルを、元の実装（PyTorch など）・[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)・[faster-whisper](https://github.com/SYSTRAN/faster-whisper) と、ggml 系の
 3 つの実行系 [CrispASR](https://github.com/CrispStrobe/CrispASR)・[audio.cpp](https://github.com/0xShug0/audio.cpp)・
 [speech.cpp](https://github.com/nyosegawa/speech.cpp) で、同じ PC・同じ入力で測って並べた。
 
 - 実行系の入れ方とこの PC で動かすときの注意：[docs/runtimes.md](../docs/runtimes.md)。モデルの名前と立ち上げ方は
   [runtimes/catalog.py](../runtimes/catalog.py)
 - PC：[benchmarks/README.md](README.md) のもの（RTX 5070 Ti Laptop・Core Ultra 9 275HX）。AC 電源・電源プラン「高パフォーマンス」
-- 測定日：2026-11-17〜22（Cohere Transcribe 2 と Irodori-TTS v5 は 2026-12-08）。1 回だけの測定なので、数 % の差は気にしない
+- 測定日：2026-11-17〜22（Cohere Transcribe 2・Irodori-TTS v5・DeNA の対話版 3 種・VOICEVOX 0.17.1 は 2026-12-08）。1 回だけの測定なので、数 % の差は気にしない
 - 表はこのファイルの [make_runtime_page.py](make_runtime_page.py) で結果の JSON から作っている。「—」は測っていない（その実行系に無い、
   または動かなかった）ところ
 
@@ -138,6 +138,13 @@
     UTMOS は同じ 3.45。量子化版（torchao）は GPU メモリが半分（5.2 → 2.5〜2.7 GB）になるが、速くはならない。重みだけの INT8・INT4・FP8 は
     1.3〜1.4 秒、重みと活性の INT8・FP8 は 9.4 秒・5.5 秒とずっと遅い（この PC の Windows・torch 2.11・torchao 0.16 では速いカーネルが使われていないとみられる）。
     INT4 は UTMOS が 2.99 と下がる。v5 は透かし（SilentCipher）を入れずに測った
+  - DeNA の音声対話向けの ASR 3 種（2026-11-25 公開。Parakeet TDT-CTC・Haas-ja・Nemotron streaming を追加学習）を、元の実装と
+    speech.cpp v0.14.0（この 3 つだけ新しい版で測った）で測った。どれも FLEURS・Common Voice の学習用データで学習しているので、その 2 つの値は有利。
+    学習と重ならない会話（MagicHub）では、Nemotron 版だけ良くなり（0.183 → 0.128。短い相づちに何も出さない区間が 388 → 9）、Parakeet 版（0.122 → 0.131）と
+    Haas 版（0.128 → 0.153）は、短い相づちを落とすことが増えて少し悪くなった。速さは元と同じで、speech.cpp なら GPU で Parakeet 版 43 ms・Haas 版 45 ms・Nemotron 版 150 ms（NeMo は 490 ms）、GPU メモリは約 0.8 GB。
+    Nemotron 版の、音素から文字が出るまでの遅れは元と同じ（中央値 641 ms）。アプリの疑似ストリーミングも元と同じくらい（Parakeet 版 56 ms・Haas 版 103 ms）
+  - VOICEVOX は voicevox_core 0.17.1 でストリーミング合成ができるようになった（新形式 v2 の VVM が要る）。最初の声まで 50 ms だが、
+    ストリーミングしない合成も 1 文 53 ms（0.17.0 と同じ）なので、ほとんど早まらない。全部届くまでは 142 ms とかえって長い。長い文で効くとみられる
 - **CPU で測り足したもの**：NeMo の Parakeet TDT-CTC 360 ms・Parakeet CTC 1.1B 593 ms・ReazonSpeech NeMo v2 666 ms、
   Qwen3-ASR 1.7B は speech.cpp 2.3 秒・PyTorch 4.9 秒。TTS は mio-tts-cpp 736 ms（0.1B と小さく GPU と同じくらい）・Style-Bert-VITS2 1.3 秒・
   AivisSpeech 1.8 秒（エンジンはスレッド数を指定できないので既定のまま）。読みの CER はどれも GPU とほぼ同じ
@@ -160,6 +167,13 @@
 | audio.cpp | 42 | 552 | 0.018 | — | — | — | 2.7 | 2.0 | 2.2 |  |
 | CrispASR | 176 | 659 | 0.093 | 0.078 | 0.138 | 0.018 | 1.0 | 1.0 | 0.7 | ※1 |
 
+### Haas-ja v1.0 対話版（DeNA）
+
+| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| haas-asr（PyTorch・NeMo） | 55 | — | 0.025 | 0.024 | 0.049 | 0.010 | 25.1 | 4.9 | 3.5 |  |
+| speech.cpp v0.14.0（Vulkan） | 45 | 332 | 0.024 | 0.024 | 0.048 | 0.010 | 0.5 | 0.8 | 0.2 |  |
+
 ### ReazonSpeech NeMo v2
 
 | 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
@@ -176,6 +190,13 @@
 | sherpa-onnx（int8） | — | 180 | 0.035 | 0.042 | 0.087 | 0.029 | 2.4 | 0.7 | 1.4 |  |
 | speech.cpp（Vulkan） | 42 | 310 | 0.037 | 0.038 | 0.092 | 0.023 | 0.5 | 0.7 | 0.2 |  |
 | CrispASR | 77 | 649 | 0.107 | 0.086 | 0.178 | 0.034 | 1.1 | 1.0 | 0.8 | ※1 |
+
+### Parakeet TDT-CTC 0.6B ja 対話版（DeNA）
+
+| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| NeMo | 56 | 392 | 0.030 | 0.022 | 0.092 | 0.021 | 30.8 | 5.1 | 3.4 |  |
+| speech.cpp v0.14.0（Vulkan） | 43 | 333 | 0.029 | 0.022 | 0.091 | 0.021 | 0.5 | 0.8 | 0.2 |  |
 
 ### Parakeet CTC 1.1B ja
 
@@ -294,6 +315,13 @@
 | audio.cpp | 55 | 975 | 0.137 | 0.070 | 0.216 | 0.105 | 1.7 | 1.3 | 1.1 |  |
 | CrispASR | 342 | 2360 | 0.130 | 0.070 | 0.217 | 0.105 | 1.0 | 1.8 | 1.3 | F16 |
 
+### Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）
+
+| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| NeMo | 490 | 1446 | 0.098 | 0.058 | 0.193 | 0.049 | 31.7 | 2.7 | 5.9 |  |
+| speech.cpp v0.14.0（Vulkan） | 150 | 656 | 0.096 | 0.058 | 0.206 | 0.050 | 0.5 | 0.7 | 0.2 |  |
+
 ### Whisper large-v3-turbo
 
 | 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
@@ -336,6 +364,13 @@
 ## TTS
 
 <!-- tts-tables:start -->
+### VOICEVOX（四国めたん）
+
+| 実行系 | 1 文の平均 ms | 最初の声 ms | RTF | 読みの CER | UTMOS | 話者の近さ | CPU 1 文の平均 ms | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| voicevox_core 0.17.0（v1 の VVM） | 53 | — | 0.015 | 0.000 | 2.74 | — | — | 2.5 | 0.7 | 1.3 |  |
+| voicevox_core 0.17.1（v2 の VVM） | 53 | 50 | 0.015 | 0.000 | 2.73 | — | — | 1.4 | 0.7 | 1.0 | ストリーミング対応（0.17.1 から） |
+
 ### Supertonic 3
 
 | 実行系 | 1 文の平均 ms | 最初の声 ms | RTF | 読みの CER | UTMOS | 話者の近さ | CPU 1 文の平均 ms | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
@@ -570,6 +605,8 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Nemotron 3.5 ASR streaming 0.6B | NeMo（560 ms・GPU） | 34 / 44 | 91% | 0.073 | 475 | 真のストリーミング |
 | Nemotron 3.5 ASR streaming 0.6B | audio.cpp | 18 / 23 | 91% | 0.107 | 55 | 真のストリーミング |
 | Nemotron 3.5 ASR streaming 0.6B | CrispASR | 66 / 94 | 91% | 0.168 | 342 | 真のストリーミング |
+| Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA） | NeMo（560 ms・GPU） | 34 / 40 | 91% | 0.065 | 490 | 真のストリーミング |
+| Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA） | speech.cpp v0.14.0（Vulkan） | 141 / 443 | 97% | 0.065 | 150 | 真のストリーミング |
 | Voxtral Mini 4B Realtime | audio.cpp | 15 / 30 | 88% | 0.184 | 1331 | 80 ms ずつ |
 | Haas-ja v1.0 | audio.cpp | 48 / 62 | 71% | 0.015 | 42 | 2 秒の窓で認識し直す（右に 2 秒待つ） |
 | Haas-ja v1.0 | speech.cpp（Vulkan） | 35 / 57 | 97% | 0.014 | 43 | 0.2 秒ごとに頭から認識し直す |
@@ -603,16 +640,20 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 <!-- jsut-asr-tables:start -->
 | 構成 | 実行系 | 方式 | 音素から文字が出るまで ms（中央値 / p90） | 書き換わらなくなるまで ms（中央値 / p90） | 話し終わってから文字が出るまで ms（中央値 / p90） | 読みの CER | 対応がついた音素 |
 |---|---|---|---:|---:|---:|---:|---:|
+| parakeet-tdt-ctc-0.6b-ja-dialogue | parakeet-tdt-ctc-0.6b-ja-dialogue | アプリの疑似ストリーミング | 56 / 264 | 70 / 270 | 292 / 329 | 0.015 | 100% |
 | speechcpp-parakeet-tdt-ctc-0.6b-ja | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 62 / 225 | 70 / 233 | 287 / 324 | 0.012 | 100% |
+| speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 62 / 282 | 75 / 288 | 293 / 369 | 0.015 | 100% |
 | parakeet-tdt-ctc-0.6b-ja | parakeet-tdt-ctc-0.6b-ja | アプリの疑似ストリーミング | 73 / 233 | 77 / 242 | 292 / 332 | 0.012 | 100% |
 | crispasr-parakeet-tdt-ctc-0.6b-ja | CrispASR | アプリの疑似ストリーミング | 79 / 239 | 85 / 249 | 298 / 332 | 0.012 | 100% |
 | sherpa-reazonspeech-k2-sds | sherpa-reazonspeech-k2-sds | アプリの疑似ストリーミング | 87 / 250 | 91 / 256 | 312 / 343 | 0.010 | 100% |
 | speechcpp-haas-ja | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 94 / 261 | 96 / 264 | 284 / 319 | 0.011 | 100% |
 | crispasr-anime-whisper | CrispASR | アプリの疑似ストリーミング | 98 / 311 | 159 / 373 | 373 / 454 | 0.134 | 98% |
 | haas-ja | haas-ja | アプリの疑似ストリーミング | 102 / 262 | 102 / 264 | 291 / 330 | 0.011 | 100% |
+| haas-ja-dialogue | haas-ja-dialogue | アプリの疑似ストリーミング | 103 / 308 | 110 / 320 | 292 / 344 | 0.005 | 100% |
 | granite | granite | アプリの疑似ストリーミング | 104 / 304 | 105 / 324 | 262 / 304 | 0.018 | 100% |
 | audiocpp-haas-ja | audio.cpp | アプリの疑似ストリーミング | 107 / 274 | 108 / 277 | 296 / 340 | 0.011 | 100% |
 | sherpa-parakeet-ctc | sherpa-parakeet-ctc | アプリの疑似ストリーミング | 107 / 272 | 110 / 288 | 356 / 438 | 0.017 | 100% |
+| speechcpp-haas-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 108 / 330 | 117 / 344 | 298 / 352 | 0.005 | 100% |
 | crispasr-haas-ja | CrispASR | アプリの疑似ストリーミング | 129 / 298 | 132 / 301 | 364 / 400 | 0.015 | 100% |
 | audiocpp-cohere-transcribe | audio.cpp | アプリの疑似ストリーミング | 141 / 345 | 151 / 458 | 322 / 367 | 0.033 | 99% |
 | speechcpp-reazonspeech-nemo-v2 | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 142 / 354 | 151 / 442 | 322 / 359 | 0.052 | 99% |
@@ -640,13 +681,17 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | anime-whisper-faster | anime-whisper-faster | アプリの疑似ストリーミング | 226 / 366 | 231 / 373 | 433 / 506 | 0.029 | 100% |
 | crispasr-lfm2.5-audio-jp | CrispASR | アプリの疑似ストリーミング | 258 / 1449 | 310 / 2250 | 425 / 1224 | 1.801 | 96% |
 | moonshine-tiny-ja | moonshine-tiny-ja | アプリの疑似ストリーミング | 325 / 892 | 390 / 1174 | 525 / 811 | 0.065 | 96% |
-| nemotron-80ms | nemotron-80ms | ストリーミング：真のストリーミング | 477 / 619 | 477 / 617 | 476 / 497 | 0.067 | 96% |
+| nemotron-80ms | sherpa-onnx（int8・80 ms・CPU） | ストリーミング：真のストリーミング | 477 / 619 | 477 / 617 | 476 / 497 | 0.067 | 96% |
 | speechcpp-haas-ja | speech.cpp（Vulkan） | ストリーミング：0.2 秒ごとに頭から認識し直す | 490 / 1870 | 491 / 1874 | 324 / 354 | 0.013 | 99% |
+| speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue | speech.cpp v0.14.0（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 491 / 2206 | 492 / 2206 | 344 / 406 | 0.017 | 99% |
 | audiocpp-nemotron-streaming | audio.cpp | ストリーミング：真のストリーミング | 505 / 676 | 505 / 684 | 316 / 346 | 0.053 | 97% |
 | speechcpp-parakeet-tdt-ctc-0.6b-ja | speech.cpp（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 520 / 2766 | 519 / 2774 | 323 / 353 | 0.018 | 99% |
 | speechcpp-qwen3-asr-0.6b | speech.cpp（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 539 / 1825 | 542 / 1850 | 340 / 375 | 0.050 | 98% |
-| nemotron-560ms | nemotron-560ms | ストリーミング：真のストリーミング | 630 / 900 | 630 / 901 | 380 / 434 | 0.070 | 96% |
-| nemotron-nemo | nemotron-nemo | ストリーミング：真のストリーミング | 639 / 880 | 639 / 880 | 335 / 370 | 0.048 | 97% |
+| speechcpp-haas-ja-dialogue | speech.cpp v0.14.0（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 540 / 2028 | 538 / 2030 | 344 / 404 | 0.011 | 100% |
+| nemotron-560ms | sherpa-onnx（int8・560 ms・CPU） | ストリーミング：真のストリーミング | 630 / 900 | 630 / 901 | 380 / 434 | 0.070 | 96% |
+| nemotron-nemo | NeMo（560 ms・GPU） | ストリーミング：真のストリーミング | 639 / 880 | 639 / 880 | 335 / 370 | 0.048 | 97% |
+| nemotron-nemo-dialogue | NeMo（560 ms・GPU） | ストリーミング：真のストリーミング | 641 / 889 | 641 / 890 | 340 / 373 | 0.055 | 97% |
+| speechcpp-nemotron-streaming-ja-dialogue | speech.cpp v0.14.0（Vulkan） | ストリーミング：真のストリーミング | 664 / 994 | 665 / 994 | 377 / 432 | 0.051 | 97% |
 | speechcpp-reazonspeech-nemo-v2 | speech.cpp（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 705 / 2988 | 705 / 2988 | 351 / 397 | 0.029 | 98% |
 | audiocpp-voxtral-realtime | audio.cpp | ストリーミング：80 ms ずつ | 763 / 894 | 763 / 894 | 314 / 353 | 0.128 | 89% |
 | crispasr-nemotron-streaming | CrispASR | ストリーミング：真のストリーミング | 839 / 1024 | 838 / 1024 | 365 / 396 | 0.057 | 97% |
@@ -665,6 +710,7 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 <!-- stream-tts-tables:start -->
 | モデル | 実行系 | 最初の音 ms（中央値） | 最初の声 ms（中央値 / 平均） | 全部届くまで ms（平均） | 比べる：ストリーミングなし ms | 注 |
 |---|---|---:|---:|---:|---:|---|
+| VOICEVOX（四国めたん） | voicevox_core 0.17.1（v2 の VVM） | 50 | 50 / 50 | 142 | 53 | 逐次に届く・ストリーミング対応（0.17.1 から） |
 | Supertonic 3 | audio.cpp | 69 | 69 / 67 | 67 | 91 | ほぼまとめて届く |
 | Supertonic 3 | CrispASR | 157 | 157 / 163 | 164 | 191 | ほぼまとめて届く |
 | Irodori-TTS v4 Small | speech.cpp（Vulkan） | 439 | 439 / 431 | 535 | 571 | ほぼまとめて届く |

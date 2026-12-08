@@ -65,6 +65,7 @@ export SPEECH_MODEL_DIR="$PWD/../../speechcpp"   # モデルの置き場所（�
 - 既定の `--device auto` は最初の GPU なので、内蔵 GPU がある PC ではそちらで動く。`speech devices` で一覧を見て `--device Vulkan1` のように指定する
 - サーバーの `model` に名前を渡すと 404 になることがあるので、1 モデルだけ読み込んで `model` を省く
 - Irodori は声の指定が必須。参照音声なしなら `voice` に `none` を渡す
+- DeNA の対話版 3 種（Haas-ja・Parakeet TDT-CTC・Nemotron streaming）は v0.14.0 から。ほかの構成の値を変えないよう、v0.14.0 は `models/src/speechcpp-bin-0140/` に別に入れ、この 3 つだけに使っている（`runtimes/servers.py` の `SPEECHCPP_EXES`。`speech-0.14.0-windows-x64-vulkan.zip` の sha256 fab2f6b64809ac5087a157d6f886f33cf25f0180c6b4db9ea7af0109d86f09d0）
 
 ## このリポジトリから使う
 

@@ -8,7 +8,7 @@
 - `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
-- ベンチマークで測った構成は全部選べる（ASR 66・TTS 60）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
+- ベンチマークで測った構成は全部選べる（ASR 72・TTS 60）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
 - ブラウザのマイクは安全な接続でしか使えない。この PC で開く（127.0.0.1 / localhost）なら使えるが、`--host 0.0.0.0` でほかの PC から開くときは HTTPS が要る（TTS の再生はそのまま使える）
 - Web 版を同時に使えるのは 1 つのページだけ（あとから開いたページが引き継ぐ）
 - 使い方：モデル（エンジン）とデバイスを選んで「起動」し、状態が「稼働」になったら使う。「停止」で閉じる。AivisSpeech / VOICEVOX は、動いていなければ「起動」で立ち上げる
@@ -39,6 +39,8 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | Voxtral Mini 4B Realtime | `"mistral-common[audio]>=1.9"`。GPU のメモリを約 9 GB 使う |
 | Granite 4.0 1B Speech・moonshine-base-ja | なし（transformers で動く） |
 | Haas-ja-v1.0・Parakeet CTC 1.1B 日本語 | 別の環境 `.venv-haas`（下の「Haas」）。NeMo 2.7 を使う。`.venv` の asr_demo から選ぶと、`.venv-haas` の子プロセスで自動的に動く（`asrkit/worker.py`） |
+| DeNA の対話版（Parakeet TDT-CTC・Haas-ja） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版は v0.14.0 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
+| DeNA の対話版（Nemotron） | Nemotron と同じ NeMo の環境で動く |
 | Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.57 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 
 Cohere Transcribe 2（transformers の開発版。2026-12 の時点で、対応はまだリリースに入っていない）:

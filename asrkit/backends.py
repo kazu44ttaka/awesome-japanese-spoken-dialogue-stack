@@ -77,6 +77,10 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("fun-asr-nano", "Fun-ASR-Nano-2512（funasr）", "funasr", True),
     BackendInfo("fun-asr-mlt-nano", "Fun-ASR-MLT-Nano-2512（funasr）", "funasr", True),
     BackendInfo("cohere-transcribe-2", "Cohere Transcribe 2（transformers・専用の環境）", "transformers", True),
+    # DeNA が音声対話向けに追加学習した 3 種（2026-11-25。相づち・短い応答・雑音だけの区間）
+    BackendInfo("haas-ja-dialogue", "Haas-ja v1.0 対話版・DeNA（haas-asr・GPU だけ・専用の環境）", "haas-asr", True, cpu=False),
+    BackendInfo("parakeet-tdt-ctc-0.6b-ja-dialogue", "Parakeet TDT-CTC 0.6B ja 対話版・DeNA（NeMo・専用の環境）", "nemo", True),
+    BackendInfo("nemotron-nemo-dialogue", "Nemotron 3.5 streaming 0.6B ja 対話版・DeNA（NeMo・真のストリーミング・専用の環境）", "nemo", True, True),
     BackendInfo("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano（transformers・専用の環境）", "transformers", True),
 ]}
 
@@ -261,6 +265,8 @@ _VENV_MODELS = {
     "parakeet-ctc-1.1b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "reazonspeech-nemo-v2": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "parakeet-tdt-ctc-0.6b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    "haas-ja-dialogue": ("haas_asr", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    "parakeet-tdt-ctc-0.6b-ja-dialogue": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
     "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
@@ -274,9 +280,13 @@ class HaasASR:
     1 回目の認識は Triton のカーネルを作るので 10 秒ほどかかる。
     """
 
-    def __init__(self, model_id: str) -> None:
+    def __init__(self, model_id: str, filename: str | None = None) -> None:
         import haas_asr
 
+        if filename:  # リポジトリの .nemo（DeNA の対話版など）
+            from huggingface_hub import hf_hub_download
+
+            model_id = hf_hub_download(model_id, filename)
         self.model = haas_asr.load_model(model_id)
 
     def __call__(self, audio: np.ndarray) -> str:
@@ -562,7 +572,7 @@ class NemoNemotron:
         server = Path(__file__).resolve().parent / "nemo" / "nemotron_asr_server.py"
         self.proc = subprocess.Popen(
             [str(python_path), str(server), "--port", str(port), "--chunk-size", str(self.chunk_ms), "--lang", "ja-JP",
-             "--device", str(cfg.get("device", "cuda"))],
+             "--device", str(cfg.get("device", "cuda")), *(["--model", str(cfg["model"])] if cfg.get("model") else [])],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         deadline = time.monotonic() + float(cfg.get("load_timeout_sec", 300))
@@ -714,9 +724,14 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
     runtime, _, key = name.partition("-")
     if runtime in ("crispasr", "speechcpp", "audiocpp"):
         return RuntimeStreaming(runtime, key, device, threads)
-    if name == "nemotron-nemo":
+    if name in ("nemotron-nemo", "nemotron-nemo-dialogue"):
         cfg = dict((config if config is not None else load_config()).get("nemotron_nemo", {}))
         cfg["device"] = "cuda" if device.startswith("cuda") else "cpu"  # アプリで選んだデバイスを使う
+        if name == "nemotron-nemo-dialogue":  # DeNA の対話版（同じ構造の .nemo を渡す）
+            from huggingface_hub import hf_hub_download
+
+            cfg["model"] = hf_hub_download("dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue",
+                                           "nemotron-3.5-asr-streaming-0.6b-ja-dialogue.nemo")
         return NemoNemotron(cfg)
     chunk = {"nemotron-560ms": 560, "nemotron-80ms": 80}[name]
     provider = "cuda" if device.startswith("cuda") and sherpa_has_cuda() else "cpu"
@@ -753,6 +768,9 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "qwen3-asr-0.6b": lambda: Qwen3ASRTorch("Qwen/Qwen3-ASR-0.6B", device),
         "qwen3-asr-1.7b": lambda: Qwen3ASRTorch("Qwen/Qwen3-ASR-1.7B", device),
         "cohere-transcribe-2": lambda: CohereTranscribe2("CohereLabs/cohere-transcribe-2.0", device),
+        "haas-ja-dialogue": lambda: HaasASR("dena-ai/Haas-ja-v1.0-dialogue", "Haas-ja-v1.0-dialogue.nemo"),
+        "parakeet-tdt-ctc-0.6b-ja-dialogue": lambda: NemoASR("dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue",
+                                                             "parakeet-tdt_ctc-0.6b-ja-dialogue.nemo", device),
         "cohere-transcribe-2-nano": lambda: CohereTranscribe2("CohereLabs/cohere-transcribe-2.0-nano", device),
     }
     runtime, _, key = name.partition("-")

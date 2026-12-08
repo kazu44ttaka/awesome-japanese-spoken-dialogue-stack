@@ -23,12 +23,16 @@ RT = {"crispasr": "CrispASR", "speechcpp": "speech.cpp（Vulkan）", "audiocpp":
 ASR_GROUPS = [
     ("Haas-ja v1.0", [("haas-ja", "haas-asr（PyTorch・NeMo）", ""), ("speechcpp-haas-ja", "", ""),
                       ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "", "※1")]),
+    ("Haas-ja v1.0 対話版（DeNA）", [("haas-ja-dialogue", "haas-asr（PyTorch・NeMo）", ""),
+                                  ("speechcpp-haas-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("ReazonSpeech NeMo v2", [("reazonspeech-nemo-v2", "NeMo", ""), ("speechcpp-reazonspeech-nemo-v2", "", ""),
                               ("crispasr-reazonspeech-nemo-v2", "", "※1")]),
     ("Parakeet TDT-CTC 0.6B ja", [("parakeet-tdt-ctc-0.6b-ja", "NeMo", ""),
                                   ("sherpa-parakeet-ctc", "sherpa-onnx（int8）", ""),
                                   ("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", ""),
                                   ("crispasr-parakeet-tdt-ctc-0.6b-ja", "", "※1")]),
+    ("Parakeet TDT-CTC 0.6B ja 対話版（DeNA）", [("parakeet-tdt-ctc-0.6b-ja-dialogue", "NeMo", ""),
+                                             ("speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("Parakeet CTC 1.1B ja", [("parakeet-ctc-1.1b-ja", "NeMo", ""), ("crispasr-parakeet-ctc-1.1b-ja", "", "※2")]),
     ("Qwen3-ASR 0.6B", [("qwen3-asr-0.6b", "qwen-asr（PyTorch）", ""), ("sherpa-qwen3-asr", "sherpa-onnx（int8）", ""),
                         ("speechcpp-qwen3-asr-0.6b", "", ""), ("audiocpp-qwen3-asr-0.6b", "", ""),
@@ -57,6 +61,8 @@ ASR_GROUPS = [
                                          ("nemotron-80ms", "sherpa-onnx（int8・80 ms）", ""),
                                          ("audiocpp-nemotron-streaming", "", ""),
                                          ("crispasr-nemotron-streaming", "", "F16")]),
+    ("Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）", [("nemotron-nemo-dialogue", "NeMo", ""),
+                                                      ("speechcpp-nemotron-streaming-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("Whisper large-v3-turbo", [("whisper-large-v3-turbo", "transformers", ""),
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
                                 ("crispasr-whisper-large-v3-turbo", "", "whisper.cpp の ggml")]),
@@ -68,6 +74,8 @@ ASR_GROUPS = [
 ]
 
 TTS_GROUPS = [
+    ("VOICEVOX（四国めたん）", [("voicevox_core", "voicevox_core 0.17.0（v1 の VVM）", ""),
+                           ("voicevox_core_v2", "voicevox_core 0.17.1（v2 の VVM）", "ストリーミング対応（0.17.1 から）")]),
     ("Supertonic 3", [("supertonic", "supertonic（ONNX・CPU 4 スレッド）", ""), ("audiocpp-supertonic-3", "", ""),
                       ("crispasr-supertonic-3", "", "")]),
     ("Irodori-TTS v4 Small", [("speechcpp-irodori-tts-v4-small", "", ""), ("audiocpp-irodori-tts-v4-small", "", "")]),
@@ -206,6 +214,9 @@ STREAM_ASR = [
         ("nemotron-nemo", "NeMo（560 ms・GPU）", "nemotron-nemo", "真のストリーミング"),
         ("audiocpp-nemotron-streaming", "", "audiocpp-nemotron-streaming", "真のストリーミング"),
         ("crispasr-nemotron-streaming", "", "crispasr-nemotron-streaming", "真のストリーミング")]),
+    ("Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）", [
+        ("nemotron-nemo-dialogue", "NeMo（560 ms・GPU）", "nemotron-nemo-dialogue", "真のストリーミング"),
+        ("speechcpp-nemotron-streaming-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "speechcpp-nemotron-streaming-ja-dialogue", "真のストリーミング")]),
     ("Voxtral Mini 4B Realtime", [("audiocpp-voxtral-realtime", "", "audiocpp-voxtral-realtime", "80 ms ずつ")]),
     ("Haas-ja v1.0", [
         ("audiocpp-haas-ja", "", "audiocpp-haas-ja", "2 秒の窓で認識し直す（右に 2 秒待つ）"),
@@ -213,6 +224,9 @@ STREAM_ASR = [
         ("crispasr-haas-ja", "", "crispasr-haas-ja", "途中経過なし（終わりを送ってから 1 回認識）")]),
     ("ReazonSpeech NeMo v2", [("speechcpp-reazonspeech-nemo-v2", "", "speechcpp-reazonspeech-nemo-v2", "0.2 秒ごとに頭から")]),
     ("Parakeet TDT-CTC 0.6B ja", [("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", "speechcpp-parakeet-tdt-ctc-0.6b-ja", "0.2 秒ごとに頭から")]),
+    ("DeNA 対話版", [
+        ("speechcpp-haas-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "speechcpp-haas-ja-dialogue", "0.2 秒ごとに頭から"),
+        ("speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue", "0.2 秒ごとに頭から")]),
     ("Qwen3-ASR 0.6B", [
         ("audiocpp-qwen3-asr-0.6b", "", "audiocpp-qwen3-asr-0.6b", "既定の 30 秒の窓"),
         ("speechcpp-qwen3-asr-0.6b", "", "speechcpp-qwen3-asr-0.6b", "0.2 秒ごとに頭から"),
@@ -245,6 +259,7 @@ def stream_asr_table() -> str:
 
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
+STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 
 
 def jsut_asr_table() -> str:
@@ -260,7 +275,7 @@ def jsut_asr_table() -> str:
             how = "アプリの疑似ストリーミング"
         else:
             base, how = name, "ストリーミング：" + STREAM_HOW.get(name, "")
-        label = runtime_label(base, "") if base.split("-", 1)[0] in RT else base
+        label = STREAM_LABEL.get(base) or (runtime_label(base, "") if base.split("-", 1)[0] in RT else base)
         rows.append((e["first_p50_ms"], f"| {base} | {label} | {how} | {e['first_p50_ms']} / {e['first_p90_ms']} | "
                      f"{e['stable_p50_ms']} / {e['stable_p90_ms']} | {e['final_after_speech_p50_ms']} / "
                      f"{e['final_after_speech_p90_ms']} | {cer(e)} | {e['matched'] * 100:.0f}% |"))

@@ -152,7 +152,7 @@ def render_table(rows: list[dict], lang: str, prefix: str, full: bool = False) -
             value = str(row.get(field, ""))
             return value if lang == "ja" else _en(value)
 
-        name = f"[{_cell(row['name'])}]({row['url']})"
+        name = f"[{_cell(row.get('name_en') if lang == 'en' and row.get('name_en') else row['name'])}]({row['url']})"
         note = _cell(row.get(lab["note"], ""))
         measured = row.get("measured_en" if lang == "en" else "measured")
         if measured and full:

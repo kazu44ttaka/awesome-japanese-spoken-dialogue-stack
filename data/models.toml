@@ -2,7 +2,7 @@
 # 追加・修正はこのファイルだけを編集し、`python scripts/build_readme.py` を実行する。
 #
 # 項目:
-#   name        表示名
+#   name        表示名（英語版で変えるときは name_en）
 #   url         公式（モデルカードかリポジトリ）
 #   org         開発元
 #   ja          "native"（日本語専用・特化） / "multi"（多言語の一つとして対応）
@@ -73,6 +73,26 @@ measured = "NeMo"
 measured_en = "NeMo"
 note_ja = "GPU 約 40〜55 ms・CPU 約 180 ms。疑似ストリーミングで文字が出るまで 約 70 ms と最も速い"
 note_en = "~40-55 ms on GPU, ~180 ms on CPU. Fastest text with pseudo-streaming (~70 ms after each phoneme)"
+
+[[asr]]
+name = "Parakeet TDT-CTC 0.6B ja 対話版"
+name_en = "Parakeet TDT-CTC 0.6B ja dialogue"
+url = "https://huggingface.co/dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue"
+org = "DeNA"
+ja = "native"
+streaming = "no"
+runtime = "NeMo, speech.cpp（v0.14.0）"
+runtime_en = "NeMo, speech.cpp (v0.14.0)"
+size = "0.6B"
+license = "CC-BY-4.0"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+cer = [0.022, 0.092, 0.021, 0.131]
+overlap = ["fleurs", "reazonspeech", "cv"]
+measured = "NeMo"
+measured_en = "NeMo"
+note_ja = "2026-11-25 公開。Parakeet を相づち・雑音・数字に強くなるよう追加学習（FLEURS・CV の学習データを含む）。手元の会話では、短い相づちに何も出さないことが増えて元の版より少し悪い（0.122→0.131）。speech.cpp で GPU 約 45 ms"
+note_en = "Released 2026-11-25. Parakeet fine-tuned for backchannels, noise and numbers (training includes FLEURS and CV). Slightly worse than the original on our conversation set, as it more often outputs nothing for short backchannels (0.122 to 0.131). ~45 ms on GPU with speech.cpp"
 
 [[asr]]
 name = "Cohere Transcribe 2"
@@ -221,6 +241,26 @@ note_ja = "真のストリーミング（80 / 560 ms チャンク）。精度は
 note_en = "True streaming (80/560 ms chunks). Lower accuracy and may drop short utterances. Text appears 0.5-0.8 s after each phoneme"
 
 [[asr]]
+name = "Nemotron Speech ASR 0.6B ja 対話版 (streaming)"
+name_en = "Nemotron Speech ASR 0.6B ja dialogue (streaming)"
+url = "https://huggingface.co/dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue"
+org = "DeNA"
+ja = "native"
+streaming = "true"
+runtime = "NeMo, speech.cpp（v0.14.0）"
+runtime_en = "NeMo, speech.cpp (v0.14.0)"
+size = "0.6B"
+license = "OpenMDW-1.1"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+cer = [0.058, 0.193, 0.049, 0.128]
+overlap = ["fleurs", "cv"]
+measured = "NeMo（GPU）"
+measured_en = "NeMo (GPU)"
+note_ja = "2026-11-25 公開。Nemotron を日本語の対話向けに追加学習（FLEURS・CV の学習データを含む）。短い相づちを落とさなくなり、会話の CER が元の版の 0.183 から 0.128 に下がった。文字が出るまでの遅れは元と同じ 約 0.64 秒。speech.cpp なら GPU 約 150 ms"
+note_en = "Released 2026-11-25. Nemotron fine-tuned for Japanese dialogue (training includes FLEURS and CV). No longer drops short backchannels; conversation CER drops from 0.183 to 0.128. Text still appears ~0.64 s after each phoneme. ~150 ms on GPU with speech.cpp"
+
+[[asr]]
 name = "Kotoba-Whisper v2.2"
 url = "https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2"
 org = "Kotoba Technologies"
@@ -340,6 +380,27 @@ measured = "haas-asr"
 measured_en = "haas-asr"
 note_ja = "3 つの評価データの平均順位で 1 位・GPU 約 40 ms。ReazonSpeech と Common Voice で学習しているので、その 2 つは有利"
 note_en = "Best average rank at ~40 ms on GPU. Trained on ReazonSpeech and Common Voice, so those two scores are favourable"
+
+[[asr]]
+name = "Haas-ja v1.0 対話版"
+name_en = "Haas-ja v1.0 dialogue"
+url = "https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue"
+org = "DeNA"
+ja = "native"
+streaming = "no"
+runtime = "haas-asr (PyTorch), speech.cpp（v0.14.0）"
+runtime_en = "haas-asr (PyTorch), speech.cpp (v0.14.0)"
+size = "重み 約 1.2 GB"
+size_en = "~1.2 GB weights"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+cer = [0.024, 0.049, 0.010, 0.153]
+overlap = ["fleurs", "reazonspeech", "cv"]
+measured = "haas-asr"
+measured_en = "haas-asr"
+note_ja = "2026-11-25 公開。Haas-ja を相づち・雑音・数字に強くなるよう追加学習（FLEURS・CV の学習データを含む）。手元の会話では、短い相づちに何も出さないことが増えて元の版より悪い（0.128→0.153）。ReazonSpeech も悪い。speech.cpp で GPU 約 45 ms"
+note_en = "Released 2026-11-25. Haas-ja fine-tuned for backchannels, noise and numbers (training includes FLEURS and CV). Worse than the original on our conversation set, as it more often outputs nothing for short backchannels (0.128 to 0.153), and on ReazonSpeech. ~45 ms on GPU with speech.cpp"
 
 [[asr]]
 name = "Granite 4.0 1B Speech"
@@ -485,7 +546,7 @@ name = "VOICEVOX"
 url = "https://github.com/VOICEVOX/voicevox_engine"
 org = "VOICEVOX"
 ja = "native"
-streaming = "no"
+streaming = "true"
 runtime = "独立エンジン + HTTP API, voicevox_core（C API / Python）"
 size = "—"
 license = "エンジン LGPL-3.0 / 声はキャラクターごとの規約"
@@ -493,11 +554,11 @@ commercial = "model"
 tts_ms = 53
 tts_cer = 0.000
 utmos = 2.74
-first_voice_ms = nan
-measured = "voicevox_core"
-measured_en = "voicevox_core"
-note_ja = "日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。UTMOS は声による。声ごとに利用規約が違う"
-note_en = "The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). UTMOS depends on the voice. Terms differ per voice"
+first_voice_ms = 50
+measured = "voicevox_core（最初の声は 0.17.1）"
+measured_en = "voicevox_core (first audio with 0.17.1)"
+note_ja = "日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う"
+note_en = "The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). voicevox_core 0.17.1 adds streaming synthesis (needs the new VVM format), but a sentence already takes ~50 ms so first audio is no earlier. Terms differ per voice"
 bench = "benchmarks/tts/2026-11-tts.md"
 
 [[tts]]

@@ -359,6 +359,27 @@ class VoicevoxCore:
         query.pre_phoneme_length = 0.0  # 先頭の無音（既定 0.1 秒）を入れない
         return _read_wav(bytes(self.synth.synthesis(query, style)))
 
+    def synthesize_stream(self, text: str, voice: str = ""):
+        """voicevox_core 0.17.1 のストリーミング合成（新形式 v2 の VVM が要る）。約 0.3 秒ずつ音を返す
+        （benchmarks/tts/scripts/stream_tts.py）。声を省くと最初の声（測定と同じ）。"""
+        style = int(voice or self.names[0][0])
+        vvm = self.style_to_vvm[style]
+        if vvm not in self.loaded:
+            with self.VoiceModelFile.open(str(vvm)) as model:
+                self.synth.load_voice_model(model)
+            self.loaded.add(vvm)
+        query = self.synth.create_audio_query(text, style)
+        query.pre_phoneme_length = 0.0
+        self._rate = int(query.output_sampling_rate)
+        chunks = iter(self.synth.streaming_synthesis(query, style))
+        next(chunks)  # 先頭の 44 バイトは WAV のヘッダー
+        for pcm in chunks:
+            yield np.frombuffer(bytes(pcm), dtype=np.int16).astype(np.float32) / 32768.0
+
+    @property
+    def sample_rate(self) -> int:
+        return getattr(self, "_rate", 24000)
+
 
 class Irodori:
     """Irodori-TTS v4.1（irodori_tts の InferenceRuntime。参照音声なしで、声はキャプションで指定）。"""
@@ -1005,7 +1026,7 @@ def _program_files(*parts: str) -> list[Path]:
     return [Path(local, "Programs", *parts)] if local else []
 
 
-_LOCAL = {"voicevox_core": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
+_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",

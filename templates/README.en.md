@@ -8,7 +8,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 - Latency that matters in dialogue: end of speech to text, time to first audio
 - Apps to try every measured configuration with your microphone or speakers ([apps/](apps/README.md))
 
-**Updates**: 2026-12-08 Cohere Transcribe 2 and Irodori-TTS v5 / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
+**Updates**: 2026-12-08 Cohere Transcribe 2, Irodori-TTS v5, DeNA's three dialogue ASR models and VOICEVOX streaming / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
 
 [Picks](#quick-picks) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
 

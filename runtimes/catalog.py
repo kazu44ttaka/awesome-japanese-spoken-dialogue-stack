@@ -70,6 +70,10 @@ ASR: dict[str, dict[str, dict]] = {
         "parakeet-tdt-ctc-0.6b-ja": {"model": "parakeet-tdt_ctc-0.6b-ja"},
         "qwen3-asr-0.6b": {"model": "qwen3-asr-0.6b"},
         "qwen3-asr-1.7b": {"model": "qwen3-asr-1.7b"},
+        # DeNA が音声対話向けに追加学習した 3 種（2026-11-25）。v0.11.4 から名前で使えるので、この 3 つだけ v0.14.0 で動かす
+        "haas-ja-dialogue": {"model": "haas-ja-v1.0-dialogue", "exe": "v0.14.0"},
+        "parakeet-tdt-ctc-0.6b-ja-dialogue": {"model": "parakeet-tdt_ctc-0.6b-ja-dialogue", "exe": "v0.14.0"},
+        "nemotron-streaming-ja-dialogue": {"model": "nemotron-3.5-asr-streaming-0.6b-ja-dialogue", "exe": "v0.14.0"},
     },
     "audiocpp": {
         # ライブ認識（ストリーミング）は language を付けると「知らないオプション」で断られる
@@ -169,6 +173,8 @@ MODEL_LABELS = {
     "fun-asr-nano": "Fun-ASR-Nano-2512", "fun-asr-mlt-nano": "Fun-ASR-MLT-Nano-2512", "sensevoice": "SenseVoiceSmall",
     "cohere-transcribe": "Cohere Transcribe", "cohere-asr-ja-v0.1": "Cohere ASR ja v0.1",
     "cohere-transcribe-2": "Cohere Transcribe 2", "cohere-transcribe-2-nano": "Cohere Transcribe 2 Nano",
+    "haas-ja-dialogue": "Haas-ja v1.0 対話版（DeNA）", "parakeet-tdt-ctc-0.6b-ja-dialogue": "Parakeet TDT-CTC 0.6B ja 対話版（DeNA）",
+    "nemotron-streaming-ja-dialogue": "Nemotron 3.5 streaming 0.6B ja 対話版（DeNA）",
     "granite-4.0-1b": "Granite 4.0 1B Speech", "granite-4.1-2b": "Granite Speech 4.1 2B",
     "voxtral-realtime": "Voxtral Mini 4B Realtime", "nemotron-streaming": "Nemotron 3.5 streaming 0.6B",
     "vibevoice-asr": "VibeVoice-ASR", "lfm2.5-audio-jp": "LFM2.5-Audio-1.5B-JP", "anime-whisper": "anime-whisper",
