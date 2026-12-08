@@ -26,6 +26,7 @@ crispasr-windows-x86_64-cuda/crispasr.exe --diagnostics   # cuda archs に 120-r
 - `parakeet-ja`・`parakeet-ctc-1.1b-ja`・`qwen3-ja-anime` は登録表の別名で、`--backend` には使えない。`--backend parakeet` / `fastconformer-ctc` / `qwen3-1.7b` にして `-m` でファイルを渡す
 - ライセンスへの同意が要るモデルがある：Fun-ASR・SenseVoice は `--accept-license funasr-v1.1`、OmniVoice は `omnivoice-terms`、Supertonic 3 は `openrail-m`（測定では同意して使っている）
 - CPU で動かすときは `-ng`
+- Cohere Transcribe 2・Nano（`--backend cohere_v2`）は v0.8.57 から。ほかの構成の値を変えないよう、v0.8.57 は `models/src/crispasr-bin-0857/` に別に入れ、この 2 つだけに使っている（`runtimes/servers.py` の `CRISPASR_EXES`。sha256 4b05f79318c5938f476ff850b4493b21ea30dd1200d9fc4ff2c0a857d004df6a）
 - LLM 系の TTS の温度（`-tp`）の既定は 0。MioTTS 0.6B はこのままだと止まらない文が出るので、0.8 を渡す
 
 ### audio.cpp

@@ -9,7 +9,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 - Latency that matters in dialogue: end of speech to text, time to first audio
 - Apps to try every measured configuration with your microphone or speakers ([apps/](apps/README.md))
 
-**Updates**: 2026-11-22 CPU measurements and missing configurations / 2026-11-21 conversational ASR, streaming latency, UTMOS, LLM runtimes ([changelog](CHANGELOG.md))
+**Updates**: 2026-12-08 Cohere Transcribe 2 and Irodori-TTS v5 / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
 
 [Picks](#quick-picks) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
 
@@ -19,7 +19,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 |---|---|---|
 | Fast, accurate ASR on GPU | Haas-ja v1.0, Parakeet TDT-CTC 0.6B ja | ~40 ms per utterance, FLEURS CER 0.025 / 0.038 |
 | ASR on CPU only | ReazonSpeech k2-v2 | ~90 ms per utterance, CER 0.036 |
-| Casual conversation | Qwen3-ASR 1.7B | Conversation CER 0.089-0.091 |
+| Casual conversation | Qwen3-ASR 1.7B, Cohere Transcribe 2 | Conversation CER 0.089-0.091 |
 | Text while the user speaks | Pseudo-streaming Parakeet TDT-CTC or Haas-ja | ~60-130 ms from phoneme to text |
 | Fast TTS | VOICEVOX (voicevox_core), Supertonic 3 (audio.cpp) | ~50 ms / ~90 ms per sentence |
 | Voice cloning | Qwen3-TTS (audio.cpp, speech.cpp) | ~0.6 s per sentence, 32-92 ms to first audio |
@@ -37,7 +37,9 @@ CER on four test sets: read speech, TV, crowd-sourced read speech and free two-p
 | [Fun-ASR-Nano-2512](https://github.com/QwenAudio/Fun-ASR) | — | 0.033 | 0.125 | 0.034 | 0.176 | PyTorch, sherpa-onnx, CrispASR, audio.cpp | yes | ~130 ms per utterance with CrispASR on GPU, 5x faster than PyTorch. The conversation score includes 3 runaway repetitions on backchannels (0.093 without them). The sherpa-onnx build degrades on conversational speech |
 | [SenseVoiceSmall](https://github.com/QwenAudio/SenseVoice) | pseudo | 0.049 | 0.183 | 0.044 | 0.126 | FunASR, ONNX, sherpa-onnx, CrispASR, audio.cpp | yes | Fast (~90 ms on CPU, ~40 ms on GPU) but degrades on broadcast speech. Use the 2024-07-17 sherpa-onnx build |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | — | 0.038 | 0.092† | 0.023 | 0.122 | NeMo, sherpa-onnx, speech.cpp, CrispASR | yes | ~40-55 ms on GPU, ~180 ms on CPU. Fastest text with pseudo-streaming (~70 ms after each phoneme) |
-| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | — | 0.023 | 0.048 | **0.017** | 0.140 | PyTorch, sherpa-onnx, audio.cpp, CrispASR | yes | Near the top on every test set. ~0.8 s on CPU, ~100 ms on GPU (audio.cpp). 14 languages |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | — | 0.014 | 0.064 | **0.014** | **0.091** | PyTorch (transformers dev build), CrispASR (GGUF) | yes | Released 2026-12-07. Near the top on FLEURS, CV and conversation (training data is not disclosed and may include FLEURS or CV). Worse than the previous version on broadcast speech. ~170 ms on GPU with CrispASR |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | — | 0.021 | 0.055 | 0.023 | 0.134 | PyTorch (transformers dev build), CrispASR (GGUF) | yes | Small Transcribe 2. About as accurate as the previous 2B version; ~110 ms on GPU and ~230 ms on CPU with CrispASR |
+| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | — | 0.023 | 0.048 | 0.017 | 0.140 | PyTorch, sherpa-onnx, audio.cpp, CrispASR | yes | Near the top on every test set. ~0.8 s on CPU, ~100 ms on GPU (audio.cpp). 14 languages |
 | [Cohere ASR ja v0.1](https://huggingface.co/efwkjn/cohere-asr-ja-v0.1) | — | 0.025 | 0.092 | 0.018 | 0.127 | CrispASR (GGUF) | unknown | Japanese fine-tune of Cohere Transcribe; worse than the base on broadcast speech. ~190 ms on GPU |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | — | 0.029 | 0.182 | 0.036 | **0.091** | PyTorch, sherpa-onnx, speech.cpp, audio.cpp, CrispASR | yes | Best on conversation but degrades on broadcast speech. 1.7B runs at ~165 ms with speech.cpp on GPU (5x+ faster than PyTorch). 0.6B scores 0.105 on conversation. Set the language with sherpa-onnx |
 | [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | — | 0.038 | 0.039† | 0.033 | 0.160 | NVIDIA NeMo, speech.cpp, CrispASR | yes | Strong on broadcast speech. ~100 ms with speech.cpp (~350 ms with NeMo) |
@@ -71,6 +73,7 @@ ms/sentence is the mean over 20 sentences; Reading CER is the ASR error on the s
 |---|---|---:|---:|---:|---:|---|---|---|
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | — | 408 | 0.004 | 3.85 | — | standalone engine + HTTP API (no Python) | per voice/model | Easy to install with accurate readings; time varies little with sentence length. ~1.8 s per sentence on CPU |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | — | **53** | **0.000** | 2.74 | — | standalone engine + HTTP API, voicevox_core (C API / Python) | per voice/model | The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). UTMOS depends on the voice. Terms differ per voice |
+| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | — | 1028 | **0.000** | 3.45 | — | PyTorch (v5 code) | yes | Released 2026-12-07. Separate captions for voice and style, fine control with tags, and continuation. Slightly faster and more accurate than v4.1. Quantized builds halve GPU memory but are not faster |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | — | 1334 | **0.000** | 3.45 | — | PyTorch, audio.cpp, speech.cpp | yes | Voice design from a caption, plus cloning. ~0.8 s with the official fast setting (6 steps, sway). With audio.cpp, v4 Small takes ~0.4 s and v4.1 Small MF ~0.2 s |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | — | PyTorch | no | Very fast (RTF 0.015), anime style. Non-commercial; hard to install |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | — | 796 | 0.017 | 2.23 | — | C++ / GGML (no Python) | yes | Pure C++ with a small footprint; ~0.7 s per sentence even on CPU. Normalise numbers first; may append extra words |

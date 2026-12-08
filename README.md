@@ -9,7 +9,7 @@
 - 話し終わってから文字が出るまで、最初の声が出るまでなど、対話で効く遅延も測定
 - 測った構成をマイクや読み上げでその場で試せるアプリ（[apps/](apps/README.md)）
 
-**更新**：2026-11-22 CPU での測定と、空いていた構成を追加 ／ 2026-11-21 会話の ASR・ストリーミングの遅れ・UTMOS・LLM の実行系を追加（[履歴](CHANGELOG.md)）
+**更新**：2026-12-08 Cohere Transcribe 2・Irodori-TTS v5 を追加 ／ 2026-11-22 CPU での測定と、空いていた構成を追加（[履歴](CHANGELOG.md)）
 
 [おすすめ](#目的別のおすすめ) ・ [ASR](#asr音声認識) ・ [TTS](#tts音声合成) ・ [LLM](#llm) ・ [対話の周辺](#音声対話の周辺) ・ [実行系](#実行系) ・ [試す](#動かして試す) ・ [ベンチマーク](#ベンチマーク)
 
@@ -19,7 +19,7 @@
 |---|---|---|
 | GPU で速く正確に認識 | Haas-ja v1.0、Parakeet TDT-CTC 0.6B ja | 1 発話 約 40 ms、FLEURS の CER 0.025・0.038 |
 | CPU だけで認識 | ReazonSpeech k2-v2 | 1 発話 約 90 ms、CER 0.036 |
-| くだけた会話を認識 | Qwen3-ASR 1.7B | 会話の CER 0.089〜0.091 |
+| くだけた会話を認識 | Qwen3-ASR 1.7B、Cohere Transcribe 2 | 会話の CER 0.089〜0.091 |
 | 話している途中から文字を出す | Parakeet TDT-CTC・Haas-ja の疑似ストリーミング | 音素から文字まで 約 60〜130 ms |
 | 速く読み上げ | VOICEVOX（voicevox_core）、Supertonic 3（audio.cpp） | 1 文 約 50 ms・約 90 ms |
 | 声を真似て読み上げ | Qwen3-TTS（audio.cpp・speech.cpp） | 1 文 約 0.6 秒、最初の声まで 32〜92 ms |
@@ -37,7 +37,9 @@
 | [Fun-ASR-Nano-2512](https://github.com/QwenAudio/Fun-ASR) | — | 0.033 | 0.125 | 0.034 | 0.176 | PyTorch, sherpa-onnx, CrispASR, audio.cpp | 可 | CrispASR（GPU）で 1 発話 約 130 ms と PyTorch の 5 倍速い。会話の値は相づち 3 区間の繰り返しの暴走を含む（除くと 0.093）。sherpa-onnx 版は話し言葉で崩れる |
 | [SenseVoiceSmall](https://github.com/QwenAudio/SenseVoice) | △（区切って再推論） | 0.049 | 0.183 | 0.044 | 0.126 | FunASR, ONNX, sherpa-onnx, CrispASR, audio.cpp | 可 | CPU 約 90 ms・GPU 約 40 ms と速いが、放送の話し言葉で崩れる。sherpa-onnx は 2024-07-17 版を使う |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | — | 0.038 | 0.092† | 0.023 | 0.122 | NeMo, sherpa-onnx, speech.cpp, CrispASR | 可 | GPU 約 40〜55 ms・CPU 約 180 ms。疑似ストリーミングで文字が出るまで 約 70 ms と最も速い |
-| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | — | 0.023 | 0.048 | **0.017** | 0.140 | PyTorch, sherpa-onnx, audio.cpp, CrispASR | 可 | どの評価データでも上位。CPU 約 0.8 秒・GPU（audio.cpp）約 100 ms。14 言語 |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | — | 0.014 | 0.064 | **0.014** | **0.091** | PyTorch（transformers の開発版）, CrispASR (GGUF) | 可 | 2026-12-07 公開。FLEURS・CV・会話で最上位級（学習データは非公開で、FLEURS・CV を含む可能性はある）。放送の話し言葉は前の版より悪い。GPU は CrispASR で 約 170 ms |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | — | 0.021 | 0.055 | 0.023 | 0.134 | PyTorch（transformers の開発版）, CrispASR (GGUF) | 可 | Transcribe 2 の小型版。前の版（2B）とほぼ同じ精度で、CrispASR なら GPU 約 110 ms・CPU 約 230 ms |
+| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | — | 0.023 | 0.048 | 0.017 | 0.140 | PyTorch, sherpa-onnx, audio.cpp, CrispASR | 可 | どの評価データでも上位。CPU 約 0.8 秒・GPU（audio.cpp）約 100 ms。14 言語 |
 | [Cohere ASR ja v0.1](https://huggingface.co/efwkjn/cohere-asr-ja-v0.1) | — | 0.025 | 0.092 | 0.018 | 0.127 | CrispASR (GGUF) | 不明 | Cohere Transcribe の日本語の追加学習版。放送の話し言葉では元より悪い。GPU 約 190 ms |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | — | 0.029 | 0.182 | 0.036 | **0.091** | PyTorch, sherpa-onnx, speech.cpp, audio.cpp, CrispASR | 可 | 会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 165 ms（PyTorch の 5 倍以上速い）。0.6B は会話 0.105。sherpa-onnx では言語の指定が必要 |
 | [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | — | 0.038 | 0.039† | 0.033 | 0.160 | NVIDIA NeMo, speech.cpp, CrispASR | 可 | 放送の話し言葉に強い。speech.cpp で 1 発話 約 100 ms（NeMo は 約 350 ms） |
@@ -71,6 +73,7 @@
 |---|---|---:|---:|---:|---:|---|---|---|
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | — | 408 | 0.004 | 3.85 | — | 独立エンジン + HTTP API（Python 不要） | 声・モデルごと | 導入が楽で読みが正確。文の長さによる時間の差が小さい。CPU では 1 文 約 1.8 秒 |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | — | **53** | **0.000** | 2.74 | — | 独立エンジン + HTTP API, voicevox_core（C API / Python） | 声・モデルごと | 日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。UTMOS は声による。声ごとに利用規約が違う |
+| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | — | 1028 | **0.000** | 3.45 | — | PyTorch（v5 のコード） | 可 | 2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | — | 1334 | **0.000** | 3.45 | — | PyTorch, audio.cpp, speech.cpp | 可 | 声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.4 秒、v4.1 Small MF が 約 0.2 秒 |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | — | PyTorch | 不可 | とても速い（RTF 0.015）・アニメ調。非商用。導入が難しい |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | — | 796 | 0.017 | 2.23 | — | C++ / GGML（Python 不要） | 可 | C++ だけで動き省メモリ。CPU でも 1 文 約 0.7 秒。数字は前処理で読みに直す。文末に余計な言葉が付くことがある |

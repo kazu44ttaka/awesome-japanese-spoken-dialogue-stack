@@ -30,6 +30,14 @@ captions = [
 
 # mio-tts-cpp のサーバー（mio-tts-server）。起動済みならつなぐだけ。
 # server_exe とモデルを書いておくと、つながらないときにアプリが起動する
+[irodori-v5]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "Aratako/Irodori-TTS-v5-Small"
+device = "cuda"
+steps = 40
+captions = ["明るく自然な日本語の声", "落ち着いた低めの男性の声", "元気で若い女性の声", "ささやくような優しい声"]
+
 [mio]
 url = "http://127.0.0.1:18089"
 server_exe = "mio-tts-cpp/build/mio-tts-server.exe"

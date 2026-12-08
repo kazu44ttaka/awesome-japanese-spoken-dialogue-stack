@@ -8,7 +8,7 @@
 - 話し終わってから文字が出るまで、最初の声が出るまでなど、対話で効く遅延も測定
 - 測った構成をマイクや読み上げでその場で試せるアプリ（[apps/](apps/README.md)）
 
-**更新**：2026-11-22 CPU での測定と、空いていた構成を追加 ／ 2026-11-21 会話の ASR・ストリーミングの遅れ・UTMOS・LLM の実行系を追加（[履歴](CHANGELOG.md)）
+**更新**：2026-12-08 Cohere Transcribe 2・Irodori-TTS v5 を追加 ／ 2026-11-22 CPU での測定と、空いていた構成を追加（[履歴](CHANGELOG.md)）
 
 [おすすめ](#目的別のおすすめ) ・ [ASR](#asr音声認識) ・ [TTS](#tts音声合成) ・ [LLM](#llm) ・ [対話の周辺](#音声対話の周辺) ・ [実行系](#実行系) ・ [試す](#動かして試す) ・ [ベンチマーク](#ベンチマーク)
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | GPU で速く正確に認識 | Haas-ja v1.0、Parakeet TDT-CTC 0.6B ja | 1 発話 約 40 ms、FLEURS の CER 0.025・0.038 |
 | CPU だけで認識 | ReazonSpeech k2-v2 | 1 発話 約 90 ms、CER 0.036 |
-| くだけた会話を認識 | Qwen3-ASR 1.7B | 会話の CER 0.089〜0.091 |
+| くだけた会話を認識 | Qwen3-ASR 1.7B、Cohere Transcribe 2 | 会話の CER 0.089〜0.091 |
 | 話している途中から文字を出す | Parakeet TDT-CTC・Haas-ja の疑似ストリーミング | 音素から文字まで 約 60〜130 ms |
 | 速く読み上げ | VOICEVOX（voicevox_core）、Supertonic 3（audio.cpp） | 1 文 約 50 ms・約 90 ms |
 | 声を真似て読み上げ | Qwen3-TTS（audio.cpp・speech.cpp） | 1 文 約 0.6 秒、最初の声まで 32〜92 ms |

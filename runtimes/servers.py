@@ -29,6 +29,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/crispasr.exe"
+# 新しい版でしか動かないモデルだけに使う版（catalog の "exe"）。ほかの構成の値を変えないよう、既定の版はそのまま
+CRISPASR_EXES = {"v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe"}
 SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
 CRISPASR_CACHE = REPO / "models/crispasr"
@@ -186,11 +188,11 @@ def fetch(url: str, folder: Path) -> Path:
 
 def start_crispasr(backend: str, model: str = "auto", device: str = "cuda", threads: int = 8,
                    extra: list[str] | None = None, url: str | None = None, quant: str | None = None,
-                   language: str | None = "ja") -> tuple[Server, str]:
+                   language: str | None = "ja", exe: str | None = None) -> tuple[Server, str]:
     port = free_port()
     if url:  # 登録表の既定（多くは Q4_K）ではなく、決めたファイルを使う
         model = str(fetch(url, CRISPASR_CACHE))
-    args = [str(CRISPASR_EXE), "--server", "--host", "127.0.0.1", "--port", str(port), "--backend", backend,
+    args = [str(CRISPASR_EXES[exe] if exe else CRISPASR_EXE), "--server", "--host", "127.0.0.1", "--port", str(port), "--backend", backend,
             "-m", model, "--cache-dir", str(CRISPASR_CACHE), "-t", str(threads), *(extra or [])]
     if quant and model == "auto":
         args += ["--model-quant", quant]
@@ -267,7 +269,7 @@ def create_asr(runtime: str, key: str, device: str = "cuda", threads: int = 8, *
             fetch(u, CRISPASR_CACHE)
         server, url = start_crispasr(spec["backend"], spec.get("model", "auto"), device, threads, spec.get("args"),
                                      url=spec.get("url"), quant=spec.get("quant", "q8_0"),
-                                     language=spec.get("language", "ja"))
+                                     language=spec.get("language", "ja"), exe=spec.get("exe"))
         model = spec["backend"]
     elif runtime == "speechcpp":
         server, url = start_speechcpp([spec["model"]], device, threads, spec.get("args"))

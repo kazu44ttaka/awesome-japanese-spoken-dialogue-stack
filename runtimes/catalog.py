@@ -34,6 +34,11 @@ ASR: dict[str, dict[str, dict]] = {
                               "url": "https://huggingface.co/cstr/cohere-transcribe-03-2026-GGUF/resolve/main/cohere-transcribe-q4_k.gguf"},
         "cohere-asr-ja-v0.1": {"backend": "cohere",
                                "url": "https://huggingface.co/TransWithAI/cohere-transcribe-ja-v0.1-GGUF/resolve/main/cohere-asr-ja-v0.1-q8_0.gguf"},
+        # Cohere Transcribe 2 / Nano（2026-12-07）は CrispASR v0.8.57 から。ほかの構成は v0.8.54 のまま測ったので、この 2 つだけ新しい版で動かす
+        "cohere-transcribe-2": {"backend": "cohere_v2", "exe": "v0.8.57",
+                                "url": "https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/resolve/main/cohere-transcribe-2-q8_0.gguf"},
+        "cohere-transcribe-2-nano": {"backend": "cohere_v2", "exe": "v0.8.57",
+                                     "url": "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf"},
         "granite-4.0-1b": {"backend": "granite",
                            "url": "https://huggingface.co/cstr/granite-speech-4.0-1b-GGUF/resolve/main/granite-speech-4.0-1b-q4_k.gguf"},
         # CrispASR の配布は Q4_K だけ。同じ句をくり返して止まらない発話がある
@@ -163,6 +168,7 @@ MODEL_LABELS = {
     "qwen3-asr-0.6b": "Qwen3-ASR 0.6B", "qwen3-asr-1.7b": "Qwen3-ASR 1.7B", "qwen3-asr-1.7b-ja-anime": "Qwen3-ASR 1.7B ja-anime",
     "fun-asr-nano": "Fun-ASR-Nano-2512", "fun-asr-mlt-nano": "Fun-ASR-MLT-Nano-2512", "sensevoice": "SenseVoiceSmall",
     "cohere-transcribe": "Cohere Transcribe", "cohere-asr-ja-v0.1": "Cohere ASR ja v0.1",
+    "cohere-transcribe-2": "Cohere Transcribe 2", "cohere-transcribe-2-nano": "Cohere Transcribe 2 Nano",
     "granite-4.0-1b": "Granite 4.0 1B Speech", "granite-4.1-2b": "Granite Speech 4.1 2B",
     "voxtral-realtime": "Voxtral Mini 4B Realtime", "nemotron-streaming": "Nemotron 3.5 streaming 0.6B",
     "vibevoice-asr": "VibeVoice-ASR", "lfm2.5-audio-jp": "LFM2.5-Audio-1.5B-JP", "anime-whisper": "anime-whisper",

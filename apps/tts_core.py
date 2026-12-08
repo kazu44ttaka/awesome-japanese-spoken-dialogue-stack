@@ -42,6 +42,7 @@ DEVICE_SPECS: dict[str, dict] = {
     "voicevox": {"label": "VOICEVOX Device", "choices": ["GPU", "CPU"], "default": "GPU"},
     "voicevox_core": {"label": "VOICEVOX Core Device", "choices": ["AUTO", "CPU", "GPU (CUDA)"], "default": "GPU (CUDA)"},
     "irodori": {"label": "Irodori Device", "choices": ["cuda", "cpu"], "default": "cuda"},
+    "irodori-v5": {"label": "Irodori Device", "choices": ["cuda", "cpu"], "default": "cuda"},
     "kitten": {"label": "Kitten Device", "choices": ["cuda", "cpu"], "default": "cuda"},
     "moss_nano": {"label": "MOSS-TTS-Nano Device", "choices": ["cuda", "cpu"], "default": "cpu"},
 }

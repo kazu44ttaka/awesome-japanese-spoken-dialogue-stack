@@ -8,7 +8,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 - Latency that matters in dialogue: end of speech to text, time to first audio
 - Apps to try every measured configuration with your microphone or speakers ([apps/](apps/README.md))
 
-**Updates**: 2026-11-22 CPU measurements and missing configurations / 2026-11-21 conversational ASR, streaming latency, UTMOS, LLM runtimes ([changelog](CHANGELOG.md))
+**Updates**: 2026-12-08 Cohere Transcribe 2 and Irodori-TTS v5 / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
 
 [Picks](#quick-picks) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
 
@@ -18,7 +18,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 |---|---|---|
 | Fast, accurate ASR on GPU | Haas-ja v1.0, Parakeet TDT-CTC 0.6B ja | ~40 ms per utterance, FLEURS CER 0.025 / 0.038 |
 | ASR on CPU only | ReazonSpeech k2-v2 | ~90 ms per utterance, CER 0.036 |
-| Casual conversation | Qwen3-ASR 1.7B | Conversation CER 0.089-0.091 |
+| Casual conversation | Qwen3-ASR 1.7B, Cohere Transcribe 2 | Conversation CER 0.089-0.091 |
 | Text while the user speaks | Pseudo-streaming Parakeet TDT-CTC or Haas-ja | ~60-130 ms from phoneme to text |
 | Fast TTS | VOICEVOX (voicevox_core), Supertonic 3 (audio.cpp) | ~50 ms / ~90 ms per sentence |
 | Voice cloning | Qwen3-TTS (audio.cpp, speech.cpp) | ~0.6 s per sentence, 32-92 ms to first audio |

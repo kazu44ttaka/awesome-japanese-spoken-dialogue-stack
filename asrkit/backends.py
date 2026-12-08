@@ -76,6 +76,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("anime-whisper-faster", "anime-whisper（faster-whisper・CTranslate2 fp16）", "faster-whisper", True),
     BackendInfo("fun-asr-nano", "Fun-ASR-Nano-2512（funasr）", "funasr", True),
     BackendInfo("fun-asr-mlt-nano", "Fun-ASR-MLT-Nano-2512（funasr）", "funasr", True),
+    BackendInfo("cohere-transcribe-2", "Cohere Transcribe 2（transformers・専用の環境）", "transformers", True),
+    BackendInfo("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano（transformers・専用の環境）", "transformers", True),
 ]}
 
 
@@ -144,6 +146,29 @@ class Granite4Speech:
             out = self.model.generate(**inputs, max_new_tokens=200, do_sample=False, num_beams=1)
         new = out[0, inputs["input_ids"].shape[-1]:]
         return self.tokenizer.decode(new, skip_special_tokens=True).strip()
+
+
+class CohereTranscribe2:
+    """Cohere Transcribe 2 / Nano（2026-12-07。transformers の開発版が要るので専用の環境 .venv-cohere2 で動かす）。
+
+    言語は ja に固定し、書き起こしは verbatim（言いよどみも残す。既定）。生成は貪欲。"""
+
+    def __init__(self, model_id: str, device: str) -> None:
+        import torch
+        from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
+        self.torch = torch
+        self.processor = AutoProcessor.from_pretrained(model_id)
+        dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+        self.model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, dtype=dtype).to(device).eval()
+        self.device, self.dtype = device, dtype
+
+    def __call__(self, audio: np.ndarray) -> str:
+        inputs = self.processor.apply_transcription_request(np.ascontiguousarray(audio, dtype=np.float32), language="ja")
+        inputs = inputs.to(self.device, dtype=self.dtype)
+        with self.torch.inference_mode():
+            out = self.model.generate(**inputs)
+        return self.processor.decode(out, skip_special_tokens=True, audio_chunk_index=inputs["audio_chunk_index"])[0].strip()
 
 
 class VoxtralRealtime:
@@ -236,6 +261,9 @@ _VENV_MODELS = {
     "parakeet-ctc-1.1b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "reazonspeech-nemo-v2": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "parakeet-tdt-ctc-0.6b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
+    "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
+    "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
 }
 
 
@@ -724,6 +752,8 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "sherpa-reazonspeech-k2-sds": lambda: LeadSilence(Sherpa("reazonspeech-k2", model_dir, threads, "cpu"), 0.5),
         "qwen3-asr-0.6b": lambda: Qwen3ASRTorch("Qwen/Qwen3-ASR-0.6B", device),
         "qwen3-asr-1.7b": lambda: Qwen3ASRTorch("Qwen/Qwen3-ASR-1.7B", device),
+        "cohere-transcribe-2": lambda: CohereTranscribe2("CohereLabs/cohere-transcribe-2.0", device),
+        "cohere-transcribe-2-nano": lambda: CohereTranscribe2("CohereLabs/cohere-transcribe-2.0-nano", device),
     }
     runtime, _, key = name.partition("-")
     if runtime in ("crispasr", "speechcpp", "audiocpp"):
@@ -735,7 +765,11 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         import importlib.util
 
         module, python = _VENV_MODELS[name]
-        if importlib.util.find_spec(module) is None and python.is_file():
+        try:
+            missing = importlib.util.find_spec(module) is None
+        except ModuleNotFoundError:  # 親のパッケージ（transformers など）が無い
+            missing = True
+        if missing and python.is_file():
             return VenvASR(name, python, device, threads)
     if name in table:
         return table[name]()

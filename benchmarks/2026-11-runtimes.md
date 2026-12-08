@@ -1,14 +1,14 @@
 # 同じモデルを実行系ごとに比べる（2026-11）
 
 同じモデルでも、どの実行系（推論のライブラリ）で動かすかで、速さ・精度・メモリが大きく変わる。このページでは、
-日本語の ASR 18 モデル・TTS 22 モデルを、元の実装（PyTorch など）・[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)・[faster-whisper](https://github.com/SYSTRAN/faster-whisper) と、ggml 系の
+日本語の ASR 20 モデル・TTS 23 モデルを、元の実装（PyTorch など）・[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)・[faster-whisper](https://github.com/SYSTRAN/faster-whisper) と、ggml 系の
 3 つの実行系 [CrispASR](https://github.com/CrispStrobe/CrispASR)・[audio.cpp](https://github.com/0xShug0/audio.cpp)・
 [speech.cpp](https://github.com/nyosegawa/speech.cpp) で、同じ PC・同じ入力で測って並べた。
 
 - 実行系の入れ方とこの PC で動かすときの注意：[docs/runtimes.md](../docs/runtimes.md)。モデルの名前と立ち上げ方は
   [runtimes/catalog.py](../runtimes/catalog.py)
 - PC：[benchmarks/README.md](README.md) のもの（RTX 5070 Ti Laptop・Core Ultra 9 275HX）。AC 電源・電源プラン「高パフォーマンス」
-- 測定日：2026-11-17〜22。1 回だけの測定なので、数 % の差は気にしない
+- 測定日：2026-11-17〜22（Cohere Transcribe 2 と Irodori-TTS v5 は 2026-12-08）。1 回だけの測定なので、数 % の差は気にしない
 - 表はこのファイルの [make_runtime_page.py](make_runtime_page.py) で結果の JSON から作っている。「—」は測っていない（その実行系に無い、
   または動かなかった）ところ
 
@@ -129,6 +129,13 @@
   - Moonshine の CrispASR 版（作者の日本語の GGUF）は、GPU で transformers の 3 倍ほど速い（tiny 70 ms・base 128 ms）が、
     ReazonSpeech で悪い（tiny 0.110・base 0.086。transformers は 0.072・0.044）。CrispASR は Moonshine を英語専用として ja を断るので、言語は auto で渡す
   - Granite 4.1 の Plus 版は 2B と同じくらい（会話は 0.158 と少しよい）。NAR 版は日本語に対応しておらず、ローマ字の断片を出す
+- **2026-12-08 に足したモデル**
+  - Cohere Transcribe 2（2B）は FLEURS・Common Voice で 0.014、会話で 0.091。CrispASR（v0.8.57 から対応。この 2 つだけ新しい版で測った）は
+    CER が PyTorch と同じで、GPU 174 ms・CPU 755 ms と 2 倍ほど速い。Nano（450M）は CrispASR で GPU 112 ms・CPU 230 ms・GPU メモリ 1.0 GB
+  - Irodori-TTS v5 Small は v4.1 より少し速く（1 文 1028 ms と 1334 ms）、1 つの ASR で書き起こした読みの CER も下がった（0.028 → 0.002）。
+    UTMOS は同じ 3.45。量子化版（torchao）は GPU メモリが半分（5.2 → 2.5〜2.7 GB）になるが、速くはならない。重みだけの INT8・INT4・FP8 は
+    1.3〜1.4 秒、重みと活性の INT8・FP8 は 9.4 秒・5.5 秒とずっと遅い（この PC の Windows・torch 2.11・torchao 0.16 では速いカーネルが使われていないとみられる）。
+    INT4 は UTMOS が 2.99 と下がる。v5 は透かし（SilentCipher）を入れずに測った
 - **CPU で測り足したもの**：NeMo の Parakeet TDT-CTC 360 ms・Parakeet CTC 1.1B 593 ms・ReazonSpeech NeMo v2 666 ms、
   Qwen3-ASR 1.7B は speech.cpp 2.3 秒・PyTorch 4.9 秒。TTS は mio-tts-cpp 736 ms（0.1B と小さく GPU と同じくらい）・Style-Bert-VITS2 1.3 秒・
   AivisSpeech 1.8 秒（エンジンはスレッド数を指定できないので既定のまま）。読みの CER はどれも GPU とほぼ同じ
@@ -232,6 +239,20 @@
 | audio.cpp | 102 | 1472 | 0.021 | — | — | — | 2.7 | 3.6 | 3.1 |  |
 | CrispASR | 189 | 808 | 0.020 | — | — | — | 1.0 | 1.8 | 1.3 | Q4_K |
 
+### Cohere Transcribe 2
+
+| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| transformers（PyTorch） | 414 | 1448 | 0.017 | 0.014 | 0.064 | 0.014 | 11.1 | 4.6 | 4.7 |  |
+| CrispASR v0.8.57 | 174 | 755 | 0.017 | 0.014 | 0.063 | 0.014 | 1.6 | 2.7 | 2.4 |  |
+
+### Cohere Transcribe 2 Nano
+
+| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| transformers（PyTorch） | 235 | 436 | 0.022 | 0.021 | 0.056 | 0.023 | 9.3 | 1.2 | 2.1 |  |
+| CrispASR v0.8.57 | 112 | 230 | 0.020 | 0.021 | 0.055 | 0.023 | 0.5 | 1.0 | 0.8 |  |
+
 ### Cohere ASR ja v0.1
 
 | 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
@@ -333,6 +354,17 @@
 | 実行系 | 1 文の平均 ms | 最初の声 ms | RTF | 読みの CER | UTMOS | 話者の近さ | CPU 1 文の平均 ms | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Irodori-TTS（PyTorch） | 1334 | — | 0.289 | 0.000 | 3.45 | — | — | 12.0 | 4.2 | 6.9 | キャプションで声を決める |
+
+### Irodori-TTS v5 Small
+
+| 実行系 | 1 文の平均 ms | 最初の声 ms | RTF | 読みの CER | UTMOS | 話者の近さ | CPU 1 文の平均 ms | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Irodori-TTS v5（PyTorch・BF16） | 1028 | — | 0.252 | 0.000 | 3.45 | — | — | 14.4 | 5.2 | 9.7 | キャプションで声を決める |
+| 同・torchao INT8（重みだけ） | 1273 | — | 0.312 | 0.000 | 3.41 | — | — | 13.7 | 2.6 | 6.7 | Quantized 版 |
+| 同・torchao INT8（重みと活性） | 9420 | — | 2.312 | 0.000 | 3.31 | — | — | 20.8 | 2.6 | 6.7 | Quantized 版 |
+| 同・torchao INT4（重みだけ） | 1303 | — | 0.318 | 0.004 | 2.99 | — | — | 11.8 | 2.5 | 6.4 | Quantized 版 |
+| 同・torchao FP8（重みだけ） | 1396 | — | 0.342 | 0.000 | 3.30 | — | — | 12.1 | 2.6 | 6.3 | Quantized 版 |
+| 同・torchao FP8（重みと活性） | 5544 | — | 1.357 | 0.000 | 3.42 | — | — | 15.9 | 2.7 | 6.8 | Quantized 版 |
 
 ### Irodori-TTS v4.1 Small MF
 

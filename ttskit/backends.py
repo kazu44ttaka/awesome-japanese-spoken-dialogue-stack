@@ -43,6 +43,7 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("voicevox", "VOICEVOX（エンジンに HTTP で接続）", "VOICEVOX を入れて起動しておく（または「エンジンを起動」）"),
     BackendInfo("voicevox_core", "VOICEVOX Core（アプリの中で動かす）", "voicevox_core の wheel と、ダウンローダーで取った一式（runtime_dir）"),
     BackendInfo("irodori", "Irodori-TTS v4.1 Small（PyTorch）", "irodori-tts（README の手順）。声は文章で指定する"),
+    BackendInfo("irodori-v5", "Irodori-TTS v5 Small（PyTorch・別の環境）", "v5 のコードを別の環境に入れ、tts_engines.toml の python に書く。声は文章で指定する"),
     BackendInfo("supertonic", "Supertonic 3（ONNX・CPU）", "pip install supertonic"),
     BackendInfo("supertonic_cpp", "Supertonic 3（audio.cpp のサーバー・GPU）",
                 "audiocpp_server と Supertonic 3 の GGUF を tts_engines.toml に書く（MaAI-SDS と同じ動かし方）"),
@@ -404,6 +405,40 @@ class Irodori:
         req = self.SamplingRequest(text=text, caption=voice, num_steps=self.steps, cfg_scale_text=3.0,
                                    cfg_scale_caption=3.0, cfg_scale_speaker=5.0, seed=42,
                                    t_schedule_mode=self.schedule, **ref)
+        result = self.runtime.synthesize(req, log_fn=None)
+        return result.audio.detach().float().cpu().numpy().reshape(-1), int(result.sample_rate)
+
+
+class IrodoriV5:
+    """Irodori-TTS v5（2026-12-07。v5 専用のコードなので別の環境 .venv-irodori5 で動かす）。
+
+    声は voice_caption（v4.1 の caption と同じ文）で指定し、参照音声は使わない。ステップ数・CFG は公式の既定
+    （40 ステップ、text 3.0・voice 3.0）。透かし（SilentCipher）は入れていない環境で測る。"""
+
+    def __init__(self, cfg: dict) -> None:
+        import torch
+        from irodori_tts.inference_runtime import InferenceRuntime, RuntimeKey, SamplingRequest, download_hf_checkpoint
+
+        device = str(cfg.get("device", "cuda" if torch.cuda.is_available() else "cpu"))
+        precision = "bf16" if device.startswith("cuda") else "fp32"
+        if device.startswith("cuda"):
+            torch.set_float32_matmul_precision("high")
+        self.SamplingRequest = SamplingRequest
+        self.steps = int(cfg.get("steps", 40))
+        self.captions = list(cfg.get("captions", ["明るく自然な日本語の声"]))
+        self.runtime = InferenceRuntime.from_key(RuntimeKey(
+            checkpoint=download_hf_checkpoint(str(cfg.get("checkpoint", "Aratako/Irodori-TTS-v5-Small"))),
+            model_device=device, model_precision=precision, codec_device=device, codec_precision=precision,
+        ))
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(c, c) for c in self.captions]
+
+    def synthesize(self, text: str, voice: str, speed: float = 1.0) -> tuple[np.ndarray, int]:
+        req = self.SamplingRequest(text=text, voice_caption=voice, num_steps=self.steps, seed=42)
         result = self.runtime.synthesize(req, log_fn=None)
         return result.audio.detach().float().cpu().numpy().reshape(-1), int(result.sample_rate)
 
@@ -970,7 +1005,7 @@ def _program_files(*parts: str) -> list[Path]:
     return [Path(local, "Programs", *parts)] if local else []
 
 
-_LOCAL = {"voicevox_core": "VoicevoxCore", "irodori": "Irodori", "supertonic": "Supertonic", "mio": "Mio",
+_LOCAL = {"voicevox_core": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",

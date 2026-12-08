@@ -8,7 +8,7 @@
 - `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
-- ベンチマークで測った構成は全部選べる（ASR 62・TTS 59）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
+- ベンチマークで測った構成は全部選べる（ASR 66・TTS 60）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
 - ブラウザのマイクは安全な接続でしか使えない。この PC で開く（127.0.0.1 / localhost）なら使えるが、`--host 0.0.0.0` でほかの PC から開くときは HTTPS が要る（TTS の再生はそのまま使える）
 - Web 版を同時に使えるのは 1 つのページだけ（あとから開いたページが引き継ぐ）
 - 使い方：モデル（エンジン）とデバイスを選んで「起動」し、状態が「稼働」になったら使う。「停止」で閉じる。AivisSpeech / VOICEVOX は、動いていなければ「起動」で立ち上げる
@@ -39,6 +39,15 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | Voxtral Mini 4B Realtime | `"mistral-common[audio]>=1.9"`。GPU のメモリを約 9 GB 使う |
 | Granite 4.0 1B Speech・moonshine-base-ja | なし（transformers で動く） |
 | Haas-ja-v1.0・Parakeet CTC 1.1B 日本語 | 別の環境 `.venv-haas`（下の「Haas」）。NeMo 2.7 を使う。`.venv` の asr_demo から選ぶと、`.venv-haas` の子プロセスで自動的に動く（`asrkit/worker.py`） |
+| Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.57 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
+
+Cohere Transcribe 2（transformers の開発版。2026-12 の時点で、対応はまだリリースに入っていない）:
+
+```
+uv venv --python 3.11 .venv-cohere2
+uv pip install --python .venv-cohere2 torch==2.11.* torchaudio==2.11.* --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv-cohere2 "transformers[torch,audio] @ git+https://github.com/huggingface/transformers" soundfile numpy accelerate
+```
 
 Haas（公式は Linux 専用だが、Windows 版の Triton を入れると動く。1 回目の認識はカーネルを作るので 10 秒ほどかかる）:
 
@@ -89,6 +98,19 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | Kitten TTS 2 | 別の環境 `.venv-kitten` に `kittenml` | なし（初回に約 8 GB 取得）。商用で使うには Stellon Labs への登録が要る |
 | LFM2.5-Audio-1.5B-JP | 別の環境 `.venv-lfm`（Python 3.12）に `liquid-audio` | なし（初回に取得）。声は選べない |
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
+| Irodori-TTS v5 | 別の環境 `.venv-irodori5`（Python 3.12）に v5 のコード（下） | なし（初回に取得）。v5 のコードは v4.1 を読めないので、v4.1 とは別の環境にする |
+
+Irodori-TTS v5（v5 のコードは `main`。2cb61fb で確かめた。torch の版の上限は追加の指定にだけあるので、2.11 で動かしている。量子化版は torchao 0.16 が要る）:
+
+```
+git clone https://github.com/Aratako/Irodori-TTS models/src/Irodori-TTS-v5
+uv venv --python 3.12 .venv-irodori5
+uv pip install --python .venv-irodori5 torch==2.11.* torchaudio==2.11.* --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv-irodori5 "transformers>=5.12.1,<6" huggingface-hub safetensors sentencepiece "peft>=0.18.0" numba llvmlite pyyaml soundfile tqdm numpy "dacvae @ git+https://github.com/facebookresearch/dacvae"
+uv pip install --python .venv-irodori5 --no-deps -e models/src/Irodori-TTS-v5 "torchao>=0.16.0,<0.17.0"
+```
+
+依存を入れるとき torch が PyPI の CPU 版に入れ替わることがある。そのときは torch を cu128 の版で入れ直す。透かし（SilentCipher）は入れていない。量子化版は `apps/tts_engines.toml` の `[irodori-v5]` の `checkpoint` を `Aratako/Irodori-TTS-v5-Small-Quantized/int8-weight-only` などにする。
 
 Irodori-TTS（学習用の gradio・wandb などは入れず、推論に要るものだけ）:
 
