@@ -56,7 +56,8 @@ class Player:
 
     - 再生のたびにストリームを開くと、デバイスが動き出すまで（Bluetooth などでは数百 ms）に
       1 文目の頭が消えるので、アプリの起動時から 48 kHz で開いたままにし、黙っている間は無音を流す
-    - エンジンごとにサンプリング周波数が違うので、48 kHz に変換してから流す
+    - エンジンごとにサンプリング周波数が違うので、48 kHz に変換してから流す。ストリーミングの細切れの音は、
+      つなぎ目で音が乱れないよう前のかたまりの続きとして線形補間で変換する（play の cont）
     - 合成で CPU が忙しくても音が切れないよう、余裕のあるバッファ（latency="high"）で流す
     """
 
@@ -69,6 +70,8 @@ class Player:
         self.offset = 0
         self.lock = threading.Lock()
         self.error = ""
+        self._tail = 0.0   # ストリーミングの前のかたまりの最後のサンプル
+        self._phase = 1.0  # 次に取る位置（前のかたまりの最後のサンプルを 0 とした入力のサンプル単位）
         self._open()
 
     def _open(self) -> None:
@@ -124,10 +127,27 @@ class Player:
         g = gcd(int(rate), cls.RATE)
         return resample_poly(audio, cls.RATE // g, int(rate) // g).astype(np.float32)
 
-    def play(self, audio: np.ndarray, rate: int) -> None:
+    def _resample_cont(self, audio: np.ndarray, rate: int, cont: bool) -> np.ndarray:
+        """前のかたまりの続きとして線形補間で 48 kHz にする（かたまりのつなぎ目でも位相がずれない）。"""
+        if not cont:
+            self._tail, self._phase = 0.0, 1.0
+        if len(audio) == 0:
+            return audio
+        x = np.concatenate([[self._tail], audio]).astype(np.float32)
+        step = int(rate) / self.RATE
+        n = int(np.floor((len(audio) - self._phase) / step)) + 1 if self._phase <= len(audio) else 0
+        pos = self._phase + step * np.arange(n)
+        out = np.interp(pos, np.arange(len(x)), x).astype(np.float32)
+        self._phase = (pos[-1] + step if n else self._phase) - len(audio)
+        self._tail = float(audio[-1])
+        return out
+
+    def play(self, audio: np.ndarray, rate: int, cont: bool | None = None) -> None:
+        """cont が None でなければストリーミングのかたまり（True なら前のかたまりの続き）。"""
         if self.stream is None:
             self._open()
-        audio = self._resample(np.asarray(audio, dtype=np.float32).reshape(-1), int(rate))
+        audio = np.asarray(audio, dtype=np.float32).reshape(-1)
+        audio = self._resample(audio, int(rate)) if cont is None else self._resample_cont(audio, int(rate), cont)
         with self.lock:
             self.buf.append(audio)
 
@@ -160,6 +180,7 @@ class MainWindow(QMainWindow):
         self.player = Player()
         self.bridge = Bridge()
         self.bridge.event.connect(self._on_event)
+        self._stream_index = None  # ストリーミングで最後に再生した文の番号
         self.session = TtsSession(self._emit)
         self.engines = engine_choices()
 
@@ -266,8 +287,12 @@ class MainWindow(QMainWindow):
     # ---------------------------------------------------------------- helpers
     def _emit(self, *e) -> None:
         if e[0] == "audio":  # 再生はすぐに（GUI のスレッドを待たない）
-            _kind, _i, audio, rate = e
-            self.player.play(audio, rate)
+            _kind, i, audio, rate = e
+            if getattr(self.session.tts, "can_stream", False):  # 同じ文のかたまりは前の続きとして変換する
+                self.player.play(audio, rate, cont=(i == self._stream_index))
+                self._stream_index = i
+            else:
+                self.player.play(audio, rate)
             return
         self.bridge.event.emit(e)
 
@@ -327,6 +352,7 @@ class MainWindow(QMainWindow):
 
     def _speak(self) -> None:
         self.player.stop()
+        self._stream_index = None
         self.speak_btn.setEnabled(False)
         self.summary.setText("合成中…")
         self.status.setText("")

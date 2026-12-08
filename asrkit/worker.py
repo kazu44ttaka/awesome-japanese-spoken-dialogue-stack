@@ -4,6 +4,7 @@
 
 標準入力から 1 行 1 つの JSON を読み、標準出力に 1 行 1 つの JSON を返す。
     {"audio": "<16 kHz・float32 の base64>"}  -> {"text": "..."}
+    真のストリーミングのモデルは {"cmd": "start"} / {"cmd": "feed", "audio": ...} / {"cmd": "finish"} -> {"text": "..."}
 最初に {"ready": true} か {"error": "..."} を 1 行返す。
 ライブラリが出すログで標準出力が汚れないよう、応答は元の標準出力にだけ書き、ほかは標準エラーへ回す。
 """
@@ -38,8 +39,17 @@ def main() -> None:
         if not line.strip():
             continue
         try:
-            audio = np.frombuffer(base64.b64decode(json.loads(line)["audio"]), dtype=np.float32)
-            res = {"text": recognize(audio)}
+            req = json.loads(line)
+            cmd = req.get("cmd")
+            if cmd == "start":  # 真のストリーミング（start / feed / finish を持つモデル）
+                recognize.start()
+                res = {"text": ""}
+            elif cmd == "feed":
+                res = {"text": recognize.feed(np.frombuffer(base64.b64decode(req["audio"]), dtype=np.float32))}
+            elif cmd == "finish":
+                res = {"text": recognize.finish()}
+            else:
+                res = {"text": recognize(np.frombuffer(base64.b64decode(req["audio"]), dtype=np.float32))}
         except Exception as e:  # noqa: BLE001
             res = {"error": f"{type(e).__name__}: {e}"}
         out.write(json.dumps(res, ensure_ascii=False) + "\n")

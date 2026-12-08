@@ -30,7 +30,13 @@ MODELS = {
     "llm-jp-4-8b-instruct": "mmnga-o/llm-jp-4-8b-instruct-gguf/llm-jp-4-8b-instruct-Q4_K_M.gguf",
     "qwen3.5-9b": "lmstudio-community/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf",
     "gemma-4-26b-a4b-it-japanese-64e": "JMingo/gemma-4-26B-A4B-it-Japanese-64e-GGUF/gemma-4-26B-A4B-it-Japanese-64e-Q4_K_S.gguf",
+    "llm-jp-4.1-8b-thinking": "llm-jp/llm-jp-4.1-8b-thinking-gguf/llm-jp-4.1-8b-thinking-Q4_K_M.gguf",
 }
+# モデルごとに bench_llm.py へ足す引数。LLM-jp-4.1 thinking は考えるのを切れないので、いちばん弱い low で測る
+MODEL_ARGS = {"llm-jp-4.1-8b-thinking": ["--effort", "low", "--max-tokens", "1024"]}
+# llama-server の実行ファイル（llamacpp-<種類>）。llmjp は LLM-jp-4.1 の Harmony 形式に対応した llm-jp の fork を
+# 自分でビルドしたもの（models/src/llamacpp-llmjp/build_cuda.bat。本家ではチャットの解析に失敗する）
+EXE = {"llmjp": REPO / "models" / "src" / "llamacpp-llmjp" / "build" / "bin" / "llama-server.exe"}
 
 
 def free_port() -> int:
@@ -46,7 +52,7 @@ def lms(*args: str) -> None:
 
 def start_llamacpp(kind: str, gguf: Path, context: int) -> tuple[subprocess.Popen, str]:
     port = free_port()
-    exe = BIN / kind / "llama-server.exe"
+    exe = EXE.get(kind, BIN / kind / "llama-server.exe")
     log = open(REPO / "data" / f"runtime_llamacpp_{kind}.log", "ab")  # noqa: SIM115
     p = subprocess.Popen([str(exe), "-m", str(gguf), "-ngl", "999", "-c", str(context), "--host", "127.0.0.1",
                           "--port", str(port), "--jinja"], stdout=log, stderr=subprocess.STDOUT,
@@ -86,12 +92,12 @@ def main() -> None:
                 if rt == "lmstudio":
                     lms("server", "start")
                     cmd = [sys.executable, str(BENCH), "--model", model, "--lms-load", "--runs", str(args.runs),
-                           "--context", str(args.context), "--out", str(out)]
+                           "--context", str(args.context), "--out", str(out), *MODEL_ARGS.get(model, [])]
                 else:
                     lms("unload", "--all")  # GPU を空ける
                     proc, base = start_llamacpp(rt.split("-", 1)[1], args.gguf_root / MODELS[model], args.context)
                     cmd = [sys.executable, str(BENCH), "--model", model, "--base", base, "--runs", str(args.runs),
-                           "--context", str(args.context), "--out", str(out)]
+                           "--context", str(args.context), "--out", str(out), *MODEL_ARGS.get(model, [])]
                 r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
                 print((r.stdout or "")[-400:], (r.stderr or "")[-400:], flush=True)
             except Exception as ex:  # noqa: BLE001

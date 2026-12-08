@@ -69,6 +69,10 @@ ASR_GROUPS = [
     ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K・※3"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
     ("Moonshine tiny-ja", [("moonshine-tiny-ja", "transformers", ""), ("crispasr-moonshine-tiny-ja", "", "F16・言語は auto で渡す")]),
     ("Moonshine base-ja", [("moonshine-base-ja", "transformers", ""), ("crispasr-moonshine-base-ja", "", "F16・言語は auto で渡す")]),
+    ("Moonshine Streaming small-ja", [("moonshine-streaming-small-ja", "transformers", ""),
+                                      ("moonshine-voice-small-ja", "moonshine-voice（公式・量子化 ONNX・CPU）", "中の VAD で区切る")]),
+    ("Moonshine Streaming tiny-ja", [("moonshine-streaming-tiny-ja", "transformers", ""),
+                                     ("moonshine-voice-tiny-ja", "moonshine-voice（公式・量子化 ONNX・CPU）", "中の VAD で区切る")]),
     ("anime-whisper", [("anime-whisper", "transformers", ""), ("anime-whisper-faster", "faster-whisper（有志の CTranslate2 変換）", ""),
                        ("crispasr-anime-whisper", "", "有志の whisper.cpp 変換")]),
 ]
@@ -126,12 +130,16 @@ TTS_GROUPS = [
                       ("audiocpp-kitten-tts-2", "", "同じ声。ストリーミングは非対応")]),
     ("LFM2.5-Audio-1.5B-JP（TTS）", [("lfm_audio", "liquid-audio（PyTorch）", ""), ("audiocpp-lfm2.5-audio-jp", "", "")]),
     ("ZONOS3-Mini", [("zonos3", "ZONOS3 の ggml サーバー", ""), ("audiocpp-zonos3-mini", "", "")]),
+    ("Ming-3.0-tts 0.5B（クローン）", [("ming-3.0-tts", "Ming-3.0-tts（PyTorch・BF16）", "数字などの正規化なし")]),
+    ("Pocket TTS ja（CC BY 版・声 female_03）", [("pocket-tts-ja", "pocket-tts（PyTorch・CPU 8 スレッド）", "6 層"),
+                                             ("pocket-tts-ja-24l", "pocket-tts（PyTorch・CPU 8 スレッド）", "24 層")]),
 ]
 
 
 # GPU では測っていない構成 → CPU の結果の名前（表の CPU の欄に入れる）
-TTS_CPU_NAME = {"supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano"}
-TTS_CPU_ONLY = {"supertonic"}
+TTS_CPU_NAME = {"supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
+                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l"}
+TTS_CPU_ONLY = {"supertonic", "pocket-tts-ja", "pocket-tts-ja-24l"}
 
 
 def load(*parts: str) -> dict | None:
@@ -217,6 +225,9 @@ STREAM_ASR = [
     ("Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）", [
         ("nemotron-nemo-dialogue", "NeMo（560 ms・GPU）", "nemotron-nemo-dialogue", "真のストリーミング"),
         ("speechcpp-nemotron-streaming-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "speechcpp-nemotron-streaming-ja-dialogue", "真のストリーミング")]),
+    ("Moonshine Streaming ja", [
+        ("moonshine-voice-small-ja", "moonshine-voice（small・CPU）", "", "真のストリーミング。約 0.56 秒ごとに途中の文字"),
+        ("moonshine-voice-tiny-ja", "moonshine-voice（tiny・CPU）", "", "真のストリーミング。約 0.56 秒ごとに途中の文字")]),
     ("Voxtral Mini 4B Realtime", [("audiocpp-voxtral-realtime", "", "audiocpp-voxtral-realtime", "80 ms ずつ")]),
     ("Haas-ja v1.0", [
         ("audiocpp-haas-ja", "", "audiocpp-haas-ja", "2 秒の窓で認識し直す（右に 2 秒待つ）"),
@@ -305,7 +316,8 @@ def stream_tts_table() -> str:
     return "\n".join(out) + "\n"
 
 
-LLM_RT = {"lmstudio": "LM Studio", "llamacpp-cuda": "llama.cpp（CUDA）", "llamacpp-vulkan": "llama.cpp（Vulkan）"}
+LLM_RT = {"lmstudio": "LM Studio", "llamacpp-cuda": "llama.cpp（CUDA）", "llamacpp-vulkan": "llama.cpp（Vulkan）",
+          "llamacpp-llmjp": "llama.cpp の llm-jp fork（CUDA・考える強さ low）"}
 
 
 def llm_table() -> str:

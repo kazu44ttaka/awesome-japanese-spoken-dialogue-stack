@@ -20,3 +20,4 @@ data/stream_test*.txt
 data/*.err
 data/*.out
 data/power_guard.*
+data/keep_awake.ps1

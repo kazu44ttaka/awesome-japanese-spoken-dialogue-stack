@@ -9,10 +9,11 @@
 - 状態は MaAI-SDS と同じ 4 つ: 停止（stopped）・起動中（starting）・稼働（running）・異常（error）
 - 「デバイス」は、エンジンが GPU / CPU を選べるときだけ選べる（設定の device / acceleration / --use_gpu に入れる）
 - 「文ごとに合成」を入れると、文に分けて 1 文ずつ合成し、できた文から渡す（音声対話と同じ）
+- ストリーミング合成ができるエンジン（can_stream。いまは voicevox_core 0.17.1 と Pocket TTS ja）は、文の途中でも届いた音から渡す
 
 結果は emit(kind, ...) で知らせる（別のスレッドから呼ばれる）:
     ("state", state, 説明)  ("voices", [(id, 表示名), ...])  ("status", 文)  ("error", 文)
-    ("audio", 文の番号, audio, rate)  ("sentence", i, n, 文, 合成 ms, 音声の秒数)
+    ("audio", 文の番号, audio, rate)（ストリーミングでは同じ文の番号で何回か）  ("sentence", i, n, 文, 合成 ms, 音声の秒数)
     ("done", 最初の音までの ms | None, 全体の ms, 音声の秒数, 文の数)
 """
 
@@ -41,6 +42,7 @@ DEVICE_SPECS: dict[str, dict] = {
     "aivisspeech": {"label": "AivisSpeech Device", "choices": ["GPU", "CPU"], "default": "GPU"},
     "voicevox": {"label": "VOICEVOX Device", "choices": ["GPU", "CPU"], "default": "GPU"},
     "voicevox_core": {"label": "VOICEVOX Core Device", "choices": ["AUTO", "CPU", "GPU (CUDA)"], "default": "GPU (CUDA)"},
+    "voicevox_core_v2": {"label": "VOICEVOX Core Device", "choices": ["AUTO", "CPU", "GPU (CUDA)"], "default": "GPU (CUDA)"},
     "irodori": {"label": "Irodori Device", "choices": ["cuda", "cpu"], "default": "cuda"},
     "irodori-v5": {"label": "Irodori Device", "choices": ["cuda", "cpu"], "default": "cuda"},
     "kitten": {"label": "Kitten Device", "choices": ["cuda", "cpu"], "default": "cuda"},
@@ -55,6 +57,8 @@ for _name in BACKENDS:
 DEVICE_CHOICES = {k: v["choices"] for k, v in DEVICE_SPECS.items()}
 FIXED_DEVICE: dict[str, str] = {
     "supertonic": "CPU",
+    "pocket-tts-ja": "CPU",
+    "pocket-tts-ja-24l": "CPU",
     "supertonic_cpp": "GPU（CUDA のサーバー）",
     "mio": "サーバーのビルドによる",
     "zonos3": "GPU（CUDA のサーバー）",
@@ -65,7 +69,7 @@ FIXED_DEVICE: dict[str, str] = {
     "kokoro": "既定",
     **{n: "GPU（tts_engines.toml の device）" for n in ("qwen3-tts-0.6b-base", "qwen3-tts-0.6b-customvoice", "qwen3-tts-1.7b-base",
                                                      "qwen3-tts-1.7b-customvoice", "omnivoice", "cosyvoice3",
-                                                     "style-bert-vits2", "gpt-sovits")},
+                                                     "style-bert-vits2", "gpt-sovits", "ming-3.0-tts")},
 }
 
 STATE_LABELS = {"stopped": "停止", "starting": "起動中", "running": "稼働", "error": "異常"}
@@ -121,7 +125,7 @@ def _with_device(config: dict, name: str, device: str | None) -> dict:
     if not device or name not in DEVICE_CHOICES or name in HTTP_ENGINES:
         return cfg
     sec = cfg.setdefault(name, {})
-    if name == "voicevox_core":
+    if name in ("voicevox_core", "voicevox_core_v2"):
         sec["acceleration"] = {"AUTO": "AUTO", "CPU": "CPU", "GPU (CUDA)": "GPU"}.get(device, "GPU")
     else:
         sec["device"] = device  # cuda / cpu
@@ -250,6 +254,7 @@ class TtsSession:
         self.last_audio = []
         self.speaking = True
         tts = self.tts
+        stream = bool(getattr(tts, "can_stream", False))
 
         def run() -> None:
             t_click = time.perf_counter()
@@ -262,7 +267,20 @@ class TtsSession:
                     t0 = time.perf_counter()
                     try:
                         with self._lock:
-                            audio, rate = tts.synthesize(sentence, voice=voice, speed=speed)
+                            if stream:
+                                parts = []
+                                for chunk in tts.synthesize_stream(sentence, voice, speed):
+                                    if self.cancel.is_set():
+                                        break
+                                    chunk = np.asarray(chunk, dtype=np.float32).reshape(-1)
+                                    if first is None:
+                                        first = (time.perf_counter() - t_click) * 1000
+                                    parts.append(chunk)
+                                    self.emit("audio", i, chunk, tts.sample_rate)
+                                audio = np.concatenate(parts) if parts else np.zeros(0, np.float32)
+                                rate = tts.sample_rate
+                            else:
+                                audio, rate = tts.synthesize(sentence, voice=voice, speed=speed)
                     except Exception as ex:  # noqa: BLE001
                         self.emit("error", f"合成に失敗しました: {ex}")
                         break
@@ -273,7 +291,8 @@ class TtsSession:
                     dur = len(audio) / rate if rate else 0.0
                     total_audio += dur
                     self.last_audio.append((audio, rate))
-                    self.emit("audio", i, audio, rate)
+                    if not stream:
+                        self.emit("audio", i, audio, rate)
                     self.emit("sentence", i, len(sentences), sentence, ms, dur)
             finally:
                 self.speaking = False

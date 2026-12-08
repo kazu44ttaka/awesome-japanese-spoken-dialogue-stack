@@ -7,9 +7,10 @@ OpenAI 互換 API（LM Studio / llama.cpp server / vLLM など）にストリー
 - 音声対話のような短い返事（max_tokens 128）を、毎回ちがう利用者の発話で 1 回のウォームアップ + N 回投げる
 - TTFT: 送ってから最初の「見える文字」（content）が届くまで。考える（reasoning）モデルは、
   考えている間は返事が始まらないので、その時間も含めて数える（reasoning_ms として別にも出す）
-- tok/s: 最初の文字から最後までの、出力トークン数 ÷ 時間（短い返事は誤差が大きいので、
+- tok/s: 最初の文字から最後までの、出力トークン数 ÷ 時間（考えるモデルは考え始めてから。短い返事は誤差が大きいので、
   長めの返事 2 回でも測る: tok_s_long_median）
-- 考える（thinking）モードは既定で切る（--think で切らずに測る）
+- 考える（thinking）モードは既定で切る（--think で切らずに測る）。切れない考える専用のモデル（LLM-jp-4.1 thinking）は
+  --effort low のように考える強さを指定し、返事が始まるまでの考える時間も TTFT に含めて測る
 - --lms-load: LM Studio の lms コマンドで、ほかのモデルを外してからこのモデルだけを GPU に載せる
 標準ライブラリだけで動く。
 """
@@ -57,7 +58,8 @@ def lms_load(model: str, context: int) -> None:
     subprocess.run([lms, "load", model, "--gpu", "max", "-c", str(context), "-y"], check=True, capture_output=True)
 
 
-def stream_once(base: str, model: str, user: str, max_tokens: int, timeout: float, think: bool = False) -> dict:
+def stream_once(base: str, model: str, user: str, max_tokens: int, timeout: float, think: bool = False,
+                effort: str | None = None) -> dict:
     body = {
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
@@ -66,7 +68,10 @@ def stream_once(base: str, model: str, user: str, max_tokens: int, timeout: floa
         "stream": True,
         "stream_options": {"include_usage": True},
     }
-    if not think:
+    if effort:  # 考える強さを指定する（Harmony 形式のテンプレートは chat_template_kwargs の reasoning_effort を見る）
+        body["reasoning_effort"] = effort
+        body["chat_template_kwargs"] = {"reasoning_effort": effort}
+    elif not think:
         # 音声対話では考える（thinking）モードを切る。LM Studio は reasoning_effort、
         # vLLM / llama.cpp は chat_template_kwargs を見る（知らない方は無視される）
         body["reasoning_effort"] = "none"
@@ -106,7 +111,9 @@ def stream_once(base: str, model: str, user: str, max_tokens: int, timeout: floa
     t_end = time.perf_counter()
     out_tokens = (usage or {}).get("completion_tokens") or chunks
     ttft = (first_content - t0) * 1000 if first_content else None
-    gen_s = (t_end - first_content) if first_content else 0.0
+    # 出力トークン数（completion_tokens）は考える部分も含むので、考えるモデルは考え始めてからの時間で割る
+    gen_start = first_reasoning or first_content
+    gen_s = (t_end - gen_start) if first_content and gen_start else 0.0
     return {
         "ttft_ms": round(ttft, 1) if ttft is not None else None,
         "reasoning_ms": round((first_content - first_reasoning) * 1000, 1) if first_reasoning and first_content else 0.0,
@@ -127,6 +134,7 @@ def main() -> None:
     ap.add_argument("--context", type=int, default=4096)
     ap.add_argument("--lms-load", action="store_true")
     ap.add_argument("--think", action="store_true", help="考える（thinking）モードを切らずに測る")
+    ap.add_argument("--effort", default=None, help="考える強さ（low / medium / high）。考える専用のモデル用")
     ap.add_argument("--timeout", type=float, default=180.0)
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
@@ -137,16 +145,19 @@ def main() -> None:
         lms_load(args.model, args.context)
         load_s = round(time.perf_counter() - t, 1)
 
-    stream_once(args.base, args.model, UTTERANCES[-1], args.max_tokens, args.timeout, args.think)  # ウォームアップ
+    stream_once(args.base, args.model, UTTERANCES[-1], args.max_tokens, args.timeout, args.think, args.effort)  # ウォームアップ
     runs = [stream_once(args.base, args.model, UTTERANCES[i % (len(UTTERANCES) - 1)], args.max_tokens, args.timeout,
-                        args.think)
+                        args.think, args.effort)
             for i in range(args.runs)]
-    longs = [stream_once(args.base, args.model, LONG_PROMPT, 320, args.timeout, args.think) for _ in range(2)]
+    long_max = 320 + (args.max_tokens if args.effort else 0)  # 考えるモデルは考える分も足す
+    longs = [stream_once(args.base, args.model, LONG_PROMPT, long_max, args.timeout, args.think, args.effort)
+             for _ in range(2)]
     ttfts = [r["ttft_ms"] for r in runs if r["ttft_ms"] is not None]
     speeds = [r["tok_s"] for r in runs if r["tok_s"]]
     summary = {
         "model": args.model,
         "think": args.think,
+        "effort": args.effort,
         "runs": len(runs),
         "load_s": load_s,
         "ttft_median_ms": round(statistics.median(ttfts), 1) if ttfts else None,

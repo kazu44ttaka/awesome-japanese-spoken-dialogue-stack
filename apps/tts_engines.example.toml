@@ -16,13 +16,15 @@ runtime_dir = "voicevox_runtime"
 acceleration = "GPU"   # CPU / GPU / AUTO。GPU は CUDA 版の ONNX Runtime と cuDNN 9（PyTorch の CUDA 版が入っていればその DLL を使う）
 cpu_threads = 8        # CPU のとき。省くと遅い
 
-# Irodori-TTS（GPU 推奨）。声は文章で指定する（キャプション）。
-# voicevox_core 0.17.1 のストリーミング合成の測定用（新形式 v2 の VVM。.venv-vvcore で動かす。benchmarks/tts/scripts/stream_tts.py）
+# VOICEVOX Core 0.17.1 のストリーミング合成（約 0.3 秒ずつ届いた音から再生する）。新形式 v2 の VVM の一式が要る。
+# 0.17.0 と同じ環境には入らないので別の環境（.venv-vvcore）に入れ、その python で動かす
 [voicevox_core_v2]
+python = ".venv-vvcore/Scripts/python.exe"
 runtime_dir = "models/voicevox_runtime2"
 acceleration = "GPU"
 dll_dirs = [".venv-tts/Lib/site-packages/torch/lib"]  # .venv-vvcore に torch がないので cuDNN 9 は .venv-tts の torch のものを使う
 
+# Irodori-TTS（GPU 推奨）。声は文章で指定する（キャプション）。
 [irodori]
 checkpoint = "Aratako/Irodori-TTS-v4.1-Small"
 device = "cuda"
@@ -139,3 +141,24 @@ python = ".venv-gptsovits/Scripts/python.exe"
 hf_cache = "models/hf"
 root = "models/src/GPT-SoVITS"
 version = "v2ProPlus"
+
+# Pocket TTS ja（takuma104/pocket-tts-ja-cc。CC BY 4.0 で商用可、表示が要る）。CPU で動く。別の環境 .venv-pocket に pocket-tts を入れる
+["pocket-tts-ja"]
+python = ".venv-pocket/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "japanese"       # 6 層（219 MB）
+threads = 8
+
+["pocket-tts-ja-24l"]
+python = ".venv-pocket/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "japanese_24l"   # 24 層（1.3 GB）
+threads = 8
+
+# Ming-3.0-tts 0.5B（MIT）。公式リポジトリを clone した場所と、別の環境 .venv-ming（apps/README.md）
+["ming-3.0-tts"]
+python = ".venv-ming/Scripts/python.exe"
+hf_cache = "models/hf"
+repo_dir = "models/src/Ming-3.0-tts"
+model = "inclusionAI/Ming-3.0-tts-0.5B"
+device = "cuda"

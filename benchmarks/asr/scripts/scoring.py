@@ -3,7 +3,9 @@
 - cer         : NFKC 正規化と空白の除去だけ（句読点あり。2026-08 の表と同じ）
 - cer_nopunct : さらに句読点・記号を除く（句読点を出さないモデルも公平に比べる）
 - cer_kana    : 句読点を除き、正解と結果の両方をカタカナの読みに直して比べる
-                （「昔々」と「むかしむかし」のような表記の揺れを打ち消す。fugashi + unidic-lite）
+                （「昔々」と「むかしむかし」のような表記の揺れを打ち消す。fugashi + unidic-lite）。
+                英字は e2k で読みに直す（略語は「エヌエイチケー」のように 1 文字ずつ、語は「ツイッター」のように）。
+                e2k の無い環境では英字は表記のまま（rescore.py を e2k を入れた環境で動かして採点し直す）
 
 2 通りの集計を出す:
 - mean_*   : 発話ごとの CER の平均（2026-08 の表と同じ）
@@ -74,12 +76,45 @@ def _num_to_kanji(m: re.Match) -> str:
     return _int_to_kanji(whole) + ("点" + "".join(_DIGITS[int(c)] for c in frac) if frac else "")
 
 
+# 数字のあとの単位の略号（「5 km」と「五キロメートル」を同じ読みにする）
+_UNITS = {"km": "キロメートル", "cm": "センチメートル", "mm": "ミリメートル", "m": "メートル",
+          "kg": "キログラム", "mg": "ミリグラム", "g": "グラム", "ml": "ミリリットル"}
+_UNIT = re.compile(r"(\d)\s*(" + "|".join(sorted(_UNITS, key=len, reverse=True)) + r")(?![A-Za-z])")
+_LATIN = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+
+
+@lru_cache(maxsize=1)
+def _e2k():
+    try:
+        import e2k
+    except ImportError:
+        return None
+    return e2k.C2K(), e2k.NGram()
+
+
+@lru_cache(maxsize=None)
+def _latin_kana(word: str) -> str:
+    """英字の語をカタカナの読みにする。略語（大文字 3 文字以下か、英語の語らしくない綴り）は 1 文字ずつ読む。"""
+    models = _e2k()
+    if models is None:
+        return word
+    c2k, ngram = models
+    lower = word.lower().replace("'", "")
+    if (word.isupper() and len(word) <= 3) or len(word) == 1 or not ngram(lower):
+        return ngram.as_is(lower)
+    return c2k(lower)
+
+
 def norm_kana(text: str) -> str:
-    """句読点を除いてカタカナの読みにする。辞書に読みが無い語（英字など）は表記のまま。
+    """句読点を除いてカタカナの読みにする。辞書に読みが無い語は表記のまま。
 
     算用数字は、句読点を除く前に漢数字に直してから読む（「72 時間」と「七十二時間」を同じ読みにする）。
+    英字は e2k で読みに直す（_latin_kana）。
     """
-    text = _NUM.sub(_num_to_kanji, unicodedata.normalize("NFKC", text or "")).replace("%", "パーセント")
+    text = unicodedata.normalize("NFKC", text or "")
+    text = _UNIT.sub(lambda m: m.group(1) + _UNITS[m.group(2)], text)
+    text = _NUM.sub(_num_to_kanji, text).replace("%", "パーセント")
+    text = _LATIN.sub(lambda m: _latin_kana(m.group(0)), text)
     plain = norm_nopunct(text)
     if not plain:
         return ""

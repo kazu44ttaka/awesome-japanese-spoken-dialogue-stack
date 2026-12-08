@@ -126,6 +126,15 @@ uv pip install --python .venv-sbv2/Scripts/python.exe style-bert-vits2 soundfile
 git clone --depth 1 https://github.com/RVC-Boss/GPT-SoVITS models/src/GPT-SoVITS
 uv venv .venv-gptsovits --python 3.12
 uv pip install --python .venv-gptsovits/Scripts/python.exe torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+# Moonshine Streaming ja の公式の実行系（moonshine-voice。量子化 ONNX・CPU。モデルは models/moonshine に取る）
+uv venv .venv-moonshine --python 3.11 && uv pip install --python .venv-moonshine/Scripts/python.exe moonshine-voice soundfile
+# Pocket TTS ja（pocket-tts 3.3 以降。CPU で動くので PyTorch は PyPI の CPU 版のまま）
+uv venv .venv-pocket --python 3.11 && uv pip install --python .venv-pocket/Scripts/python.exe "pocket-tts>=3.3" soundfile
+# Ming-3.0-tts 0.5B（requirements.txt の torch 2.6 は RTX 50 系で動かないので 2.8 の CUDA 12.8 版にする。pynini は入れない）
+git clone https://github.com/inclusionAI/Ming-3.0-tts models/src/Ming-3.0-tts
+uv venv .venv-ming --python 3.11
+uv pip install --python .venv-ming/Scripts/python.exe torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv-ming/Scripts/python.exe transformers==4.46.3 tokenizers accelerate==1.3.0 "huggingface_hub<1" numpy soundfile     tqdm loguru x_transformers==2.9.2 diffusers==0.33.0 onnxruntime inflect einops packaging
 ```
 
 - 構成の名前は `qwen3-tts-0.6b-base` などで、`apps/tts_engines.toml` の節の `python` にその環境を書く（`apps/tts_engines.example.toml`）。モデルは `models/hf` に取ってくる
@@ -134,6 +143,7 @@ uv pip install --python .venv-gptsovits/Scripts/python.exe torch==2.7.1 torchaud
 - Style-Bert-VITS2 の声は公式の例の JVNV コーパス（CC BY-SA 4.0）のモデル `jvnv-F1-jp`
 - ReazonSpeech NeMo v2 と Parakeet TDT-CTC 0.6B ja は、Haas-ja と同じ `.venv-haas`（NeMo）で動く
 - anime-whisper は transformers・faster-whisper（有志の CTranslate2 変換）・CrispASR（有志の whisper.cpp 変換）の 3 通りで動かす
+- LLM-jp-4.1 8B thinking は、モデルカードでは llm-jp の llama.cpp fork（`llmjp-harmony-handler` ブランチ）が要るとしている。比べるために fork も `models/src/llamacpp-llmjp/build_cuda.bat` でビルドした（CUDA 12.8・`llama-server` だけ。浅い clone では Web 画面の部品を取りに行って失敗するので `-DLLAMA_USE_PREBUILT_UI=OFF`）。手元の本家（build 12567）でも、考える部分と返事が正しく分かれて同じ速さだった
 - Windows の torchaudio 2.9 以降の `load` は torchcodec（FFmpeg の DLL）を使うので、soundfile で読むように差し替えている
 
 ## 既知の問題

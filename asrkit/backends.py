@@ -82,6 +82,14 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("parakeet-tdt-ctc-0.6b-ja-dialogue", "Parakeet TDT-CTC 0.6B ja 対話版・DeNA（NeMo・専用の環境）", "nemo", True),
     BackendInfo("nemotron-nemo-dialogue", "Nemotron 3.5 streaming 0.6B ja 対話版・DeNA（NeMo・真のストリーミング・専用の環境）", "nemo", True, True),
     BackendInfo("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano（transformers・専用の環境）", "transformers", True),
+    # Moonshine Streaming の日本語版（2026-08-24・MIT）。transformers 版は発話ごとに一括、moonshine-voice は公式の
+    # 実行系（量子化 ONNX・CPU）で、VAD で区切りながら約 0.56 秒ごとに途中の文字を出す真のストリーミング
+    BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
+    BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
+    BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
+                "moonshine-voice", False, True),
+    BackendInfo("moonshine-voice-tiny-ja", "Moonshine Streaming tiny-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
+                "moonshine-voice", False, True),
 ]}
 
 
@@ -243,6 +251,29 @@ class VenvASR:
             raise RuntimeError(res["error"])
         return str(res["text"])
 
+    # 真のストリーミングのモデル（moonshine-voice）は、子の start / feed / finish をそのまま呼ぶ
+    def _cmd(self, req: dict) -> str:
+        import json
+
+        self.process.stdin.write(json.dumps(req) + "\n")
+        self.process.stdin.flush()
+        res = json.loads(self.process.stdout.readline() or '{"error": "子プロセスが終了しました"}')
+        if "error" in res:
+            raise RuntimeError(res["error"])
+        return str(res.get("text", ""))
+
+    def start(self) -> None:
+        self._cmd({"cmd": "start"})
+
+    def feed(self, audio: np.ndarray) -> str:
+        import base64
+
+        pcm = base64.b64encode(np.ascontiguousarray(audio, dtype=np.float32).tobytes()).decode("ascii")
+        return self._cmd({"cmd": "feed", "audio": pcm})
+
+    def finish(self) -> str:
+        return self._cmd({"cmd": "finish"})
+
     def close(self) -> None:
         if self.process is not None and self.process.poll() is None:
             try:
@@ -270,6 +301,8 @@ _VENV_MODELS = {
     # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
     "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
+    "moonshine-voice-small-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
+    "moonshine-voice-tiny-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
 }
 
 
@@ -331,6 +364,81 @@ class Moonshine:
         with self.torch.inference_mode():
             ids = self.model.generate(**inputs, max_length=max(8, max_length))
         return self.processor.decode(ids[0], skip_special_tokens=True)
+
+
+class MoonshineStreamingHF:
+    """Moonshine Streaming の日本語版（transformers の MoonshineStreamingForConditionalGeneration）。発話ごとに一括で認識する。
+
+    公式の例どおり attention_mask を渡す（渡さないとスライディング窓が効かず、学習と違うモデルになる）。
+    出力の長さは音声 1 秒あたり 6.5 トークン＋2 まで（繰り返しの暴走を防ぐ。公式の例と同じ）。
+    """
+
+    def __init__(self, model_id: str, device: str) -> None:
+        import torch
+        from transformers import AutoProcessor, MoonshineStreamingForConditionalGeneration
+
+        self.torch = torch
+        self.processor = AutoProcessor.from_pretrained(model_id)
+        self.model = MoonshineStreamingForConditionalGeneration.from_pretrained(model_id).to(device).eval()
+        self.device = device
+
+    def __call__(self, audio: np.ndarray) -> str:
+        inputs = self.processor(np.asarray(audio, dtype=np.float32), sampling_rate=16000, return_tensors="pt").to(self.device)
+        max_new = int((inputs.attention_mask.sum(dim=-1) * 6.5 / 16000).max().item()) + 2
+        with self.torch.inference_mode():
+            ids = self.model.generate(**inputs, max_new_tokens=max_new)
+        return self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
+
+
+class MoonshineVoice:
+    """公式の実行系 moonshine-voice（量子化した ONNX・CPU）。モデルは models/moonshine に取る（MOONSHINE_VOICE_CACHE）。
+
+    一括の認識は transcribe_without_streaming、ストリーミングは create_stream。どちらも中の VAD で区切った行を
+    つなげて返す。途中の文字は約 0.56 秒ごとに更新される（moonshine-voice の既定）。
+    """
+
+    def __init__(self, size: str) -> None:
+        os.environ.setdefault("MOONSHINE_VOICE_CACHE", str(REPO / "models" / "moonshine"))
+        from moonshine_voice import ModelArch, Transcriber, get_model_for_language
+
+        arch = {"small": ModelArch.SMALL_STREAMING, "tiny": ModelArch.TINY_STREAMING}[size]
+        path, arch = get_model_for_language("ja", arch)
+        self.transcriber = Transcriber(path, arch)
+        self.device = "cpu"
+        self.stream = None
+        self._last = None
+
+    @staticmethod
+    def _text(transcript) -> str:
+        return "".join(line.text for line in (transcript.lines if transcript is not None else [])).strip()
+
+    def __call__(self, audio: np.ndarray) -> str:
+        return self._text(self.transcriber.transcribe_without_streaming(np.asarray(audio, dtype=np.float32).tolist(), 16000))
+
+    def start(self) -> None:
+        if self.stream is not None:
+            self.stream.close()
+        self.stream = self.transcriber.create_stream(update_interval=0.08)
+        self._last = None
+        update = self.stream.update_transcription
+
+        def keep(flags: int = 0):  # add_audio の中で更新された結果を取っておく
+            self._last = update(flags)
+            return self._last
+
+        self.stream.update_transcription = keep
+        self.stream.start()
+
+    def feed(self, audio: np.ndarray) -> str:
+        self.stream.add_audio(np.asarray(audio, dtype=np.float32).tolist(), 16000)
+        return self._text(self._last)
+
+    def finish(self) -> str:
+        self.stream.stop()
+        text = self._text(self._last)
+        self.stream.close()
+        self.stream = None
+        return text
 
 
 class FunASRNano:
@@ -724,6 +832,12 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
     runtime, _, key = name.partition("-")
     if runtime in ("crispasr", "speechcpp", "audiocpp"):
         return RuntimeStreaming(runtime, key, device, threads)
+    if name.startswith("moonshine-voice-"):
+        import importlib.util
+
+        if importlib.util.find_spec("moonshine_voice") is None:
+            return VenvASR(name, _VENV_MODELS[name][1], "cpu", threads)
+        return MoonshineVoice(name.split("-")[2])
     if name in ("nemotron-nemo", "nemotron-nemo-dialogue"):
         cfg = dict((config if config is not None else load_config()).get("nemotron_nemo", {}))
         cfg["device"] = "cuda" if device.startswith("cuda") else "cpu"  # アプリで選んだデバイスを使う
@@ -745,6 +859,10 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "granite-nc": lambda: GraniteCTC("ibm-granite/granite-speech-5.0-470m-turboctc-nc", device),
         "moonshine-tiny-ja": lambda: Moonshine("UsefulSensors/moonshine-tiny-ja", device),
         "moonshine-base-ja": lambda: Moonshine("UsefulSensors/moonshine-base-ja", device),
+        "moonshine-streaming-small-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-small-ja", device),
+        "moonshine-streaming-tiny-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-tiny-ja", device),
+        "moonshine-voice-small-ja": lambda: MoonshineVoice("small"),
+        "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),
         "voxtral-realtime": lambda: VoxtralRealtime("mistralai/Voxtral-Mini-4B-Realtime-2602", device),
         "haas-ja": lambda: HaasASR("third-intelligence/Haas-ja-v1.0"),

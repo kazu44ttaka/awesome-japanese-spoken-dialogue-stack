@@ -42,6 +42,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("aivisspeech", "AivisSpeech（エンジンに HTTP で接続）", "AivisSpeech を入れて起動しておく（または「エンジンを起動」）"),
     BackendInfo("voicevox", "VOICEVOX（エンジンに HTTP で接続）", "VOICEVOX を入れて起動しておく（または「エンジンを起動」）"),
     BackendInfo("voicevox_core", "VOICEVOX Core（アプリの中で動かす）", "voicevox_core の wheel と、ダウンローダーで取った一式（runtime_dir）"),
+    BackendInfo("voicevox_core_v2", "VOICEVOX Core 0.17.1（ストリーミング・別の環境）",
+                "voicevox_core 0.17.1 を別の環境に入れ、新形式（v2）の VVM の一式を runtime_dir に置く。約 0.3 秒ずつ届いた音から再生する"),
     BackendInfo("irodori", "Irodori-TTS v4.1 Small（PyTorch）", "irodori-tts（README の手順）。声は文章で指定する"),
     BackendInfo("irodori-v5", "Irodori-TTS v5 Small（PyTorch・別の環境）", "v5 のコードを別の環境に入れ、tts_engines.toml の python に書く。声は文章で指定する"),
     BackendInfo("supertonic", "Supertonic 3（ONNX・CPU）", "pip install supertonic"),
@@ -55,6 +57,12 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("zonos3", "ZONOS3-Mini（C++ サーバー・GPU）", "zonos3-server をビルドし、GGUF を置く（apps/README.md）"),
     BackendInfo("kitten", "Kitten TTS 2（別の環境）", "pip install kittenml（別の環境 .venv-kitten）。商用は登録が要る"),
     BackendInfo("lfm_audio", "LFM2.5-Audio-1.5B-JP（別の環境・GPU）", "pip install liquid-audio（別の環境 .venv-lfm）"),
+    BackendInfo("pocket-tts-ja", "Pocket TTS ja 6 層（CC BY 版・CPU・ストリーミング・別の環境）",
+                "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（219 MB）"),
+    BackendInfo("pocket-tts-ja-24l", "Pocket TTS ja 24 層（CC BY 版・CPU・ストリーミング・別の環境）",
+                "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（1.3 GB）"),
+    BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
+                "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/ref_ja.wav"),
     BackendInfo("moss_nano", "MOSS-TTS-Nano 0.1B（別の環境）", "MOSS-TTS-Nano を clone して入れる（別の環境 .venv-nano）"),
     # ggml の実行系と比べるための元の実装（docs/runtimes.md の「比べるための元の実装」）
     BackendInfo("qwen3-tts-0.6b-base", "Qwen3-TTS 0.6B Base（PyTorch・クローン・別の環境）", "qwen-tts を別の環境に入れ、tts_engines.toml の python に書く"),
@@ -359,9 +367,14 @@ class VoicevoxCore:
         query.pre_phoneme_length = 0.0  # 先頭の無音（既定 0.1 秒）を入れない
         return _read_wav(bytes(self.synth.synthesis(query, style)))
 
-    def synthesize_stream(self, text: str, voice: str = ""):
+    @property
+    def can_stream(self) -> bool:
+        """ストリーミング合成ができるか（voicevox_core 0.17.1 から）。"""
+        return hasattr(self.synth, "streaming_synthesis")
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
         """voicevox_core 0.17.1 のストリーミング合成（新形式 v2 の VVM が要る）。約 0.3 秒ずつ音を返す
-        （benchmarks/tts/scripts/stream_tts.py）。声を省くと最初の声（測定と同じ）。"""
+        （benchmarks/tts/scripts/stream_tts.py とアプリ）。声を省くと最初の声（測定と同じ）。"""
         style = int(voice or self.names[0][0])
         vvm = self.style_to_vvm[style]
         if vvm not in self.loaded:
@@ -369,6 +382,7 @@ class VoicevoxCore:
                 self.synth.load_voice_model(model)
             self.loaded.add(vvm)
         query = self.synth.create_audio_query(text, style)
+        query.speed_scale = float(speed)
         query.pre_phoneme_length = 0.0
         self._rate = int(query.output_sampling_rate)
         chunks = iter(self.synth.streaming_synthesis(query, style))
@@ -949,6 +963,84 @@ class MossNano:
         return np.asarray(result["waveform_numpy"], dtype=np.float32).reshape(-1), int(result["sample_rate"])
 
 
+class PocketTTS:
+    """Kyutai の Pocket TTS を日本語向けに追加学習した pocket-tts-ja（takuma104。公式の pocket-tts 3.3 以降で読める）。
+
+    CPU で動く。声はモデルに付いてくる 10 種類（Irodori-TTS で作った誰のものでもない声）から選ぶ。
+    generate_audio_stream で、できた音から返すストリーミングもできる（アプリでは文の途中から再生する）。
+    設定: repo（既定は CC BY 版の takuma104/pocket-tts-ja-cc）、variant（japanese = 6 層 / japanese_24l = 24 層）、threads。
+    """
+
+    VOICES = [f"female_{i:02d}" for i in range(1, 6)] + [f"male_{i:02d}" for i in range(1, 6)]
+
+    def __init__(self, cfg: dict) -> None:
+        import torch
+        from pocket_tts import TTSModel
+
+        self.torch = torch
+        torch.set_num_threads(int(cfg.get("threads", 8)))
+        self.repo = str(cfg.get("repo", "takuma104/pocket-tts-ja-cc"))
+        self.model = TTSModel.load_model(config=f"hf://{self.repo}/{cfg.get('variant', 'japanese')}.yaml")
+        self.states: dict[str, object] = {}
+        self.can_stream = True
+
+    def _state(self, voice: str):
+        voice = voice or "female_03"  # モデルカードの例の声
+        if voice not in self.states:
+            self.states[voice] = self.model.get_state_for_audio_prompt(f"hf://{self.repo}/voices/{voice}.wav")
+        return self.states[voice]
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("female_03", "female_03（モデルカードの例）")] + [(v, v) for v in self.VOICES if v != "female_03"]
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.model.sample_rate)
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        audio = self.model.generate_audio(self._state(voice), text)
+        return audio.reshape(-1).float().numpy(), self.sample_rate
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        for chunk in self.model.generate_audio_stream(self._state(voice), text):
+            yield chunk.reshape(-1).float().numpy()
+
+
+class MingTTS3:
+    """Ming-3.0-tts-0.5B（inclusionAI。MIT）。公式リポジトリ（GitHub）の ming_tts.MingTTS を使う。
+
+    日本語は MULTILINGUAL のタスクで language_id="Japanese"。参照音声（data/voices/ref_ja.wav と書き起こし）で声を
+    クローンする。数字などの正規化（pynini）は Windows に入れにくいので切る（text_normalization=False）。
+    設定: repo_dir（clone した場所）、model、device。
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        repo_dir = _path(cfg.get("repo_dir", "models/src/Ming-3.0-tts"))
+        sys.path.insert(0, str(repo_dir))
+        from ming_tts import MingTTS
+
+        device = str(cfg.get("device", "cuda"))
+        self.tts = MingTTS(str(cfg.get("model", "inclusionAI/Ming-3.0-tts-0.5B")),
+                           device="cuda:0" if device == "cuda" else device, text_normalization=False)
+        voices = REPO / "data" / "voices"
+        self.ref_wav = str(voices / "ref_ja.wav")
+        self.ref_text = (voices / "ref_ja.txt").read_text(encoding="utf-8").strip()
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("ref_ja", "参照音声をクローン（data/voices/ref_ja.wav）")]
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        wav = self.tts.synthesize(task="MULTILINGUAL", text=text, language_id="Japanese", prompt_wav_path=self.ref_wav,
+                                  prompt_text=self.ref_text, use_spk_emb=True)
+        return wav.reshape(-1).float().cpu().numpy(), int(self.tts.sample_rate)
+
+
 class VenvEngine:
     """エンジンを別の Python 環境の子プロセス（ttskit.worker）で動かす。設定の python にその環境の python を書く。"""
 
@@ -963,6 +1055,7 @@ class VenvEngine:
 
             self.cfg["ref_text"] = _ref_text(kana=True)
         self.lock = threading.Lock()
+        self.can_stream = False  # 子のエンジンがストリーミング合成できるか（起動したときに子が知らせる）
 
     def _start(self) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -982,6 +1075,7 @@ class VenvEngine:
         if "error" in first:
             self.close()
             raise RuntimeError(first["error"])
+        self.can_stream = bool(first.get("stream"))
 
     def _call(self, req: dict) -> dict:
         with self.lock:
@@ -1011,6 +1105,28 @@ class VenvEngine:
         res = self._call({"cmd": "synth", "text": text, "voice": voice, "speed": speed})
         return np.frombuffer(base64.b64decode(res["audio"]), dtype=np.float32).copy(), int(res["rate"])
 
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        """子のストリーミング合成（can_stream のとき）。届いたかたまりから返す。"""
+        import base64
+
+        with self.lock:
+            self._start()
+            self.process.stdin.write(json.dumps({"cmd": "stream", "text": text, "voice": voice, "speed": speed},
+                                                ensure_ascii=False) + "\n")
+            self.process.stdin.flush()
+            while True:
+                res = json.loads(self.process.stdout.readline() or '{"error": "子プロセスが終了しました"}')
+                if "error" in res:
+                    raise RuntimeError(res["error"])
+                if res.get("end"):
+                    return
+                self._rate = int(res["rate"])
+                yield np.frombuffer(base64.b64decode(res["chunk"]), dtype=np.float32).copy()
+
+    @property
+    def sample_rate(self) -> int:
+        return getattr(self, "_rate", 24000)
+
     def close(self) -> None:
         if self.process is not None and self.process.poll() is None:
             try:
@@ -1030,6 +1146,7 @@ _LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",

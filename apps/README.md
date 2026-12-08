@@ -3,12 +3,12 @@
 | アプリ | 内容 |
 |---|---|
 | [asr_demo.py](asr_demo.py)・[asr_web.py](asr_web.py) | マイクの声をその場で認識する。VAD で区切って確定・疑似ストリーミング・真のストリーミング（Nemotron） |
-| [tts_demo.py](tts_demo.py)・[tts_web.py](tts_web.py) | 文を読み上げ、最初の音が出るまでの時間と速さを見る。文ごとに合成して、できた文から再生できる |
+| [tts_demo.py](tts_demo.py)・[tts_web.py](tts_web.py) | 文を読み上げ、最初の音が出るまでの時間と速さを見る。文ごとに合成して、できた文から再生できる（VOICEVOX Core 0.17.1 は文の途中から再生するストリーミング） |
 
 - `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
-- ベンチマークで測った構成は全部選べる（ASR 72・TTS 60）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
+- ベンチマークで測った構成は全部選べる（ASR 76・TTS 64）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う
 - ブラウザのマイクは安全な接続でしか使えない。この PC で開く（127.0.0.1 / localhost）なら使えるが、`--host 0.0.0.0` でほかの PC から開くときは HTTPS が要る（TTS の再生はそのまま使える）
 - Web 版を同時に使えるのは 1 つのページだけ（あとから開いたページが引き継ぐ）
 - 使い方：モデル（エンジン）とデバイスを選んで「起動」し、状態が「稼働」になったら使う。「停止」で閉じる。AivisSpeech / VOICEVOX は、動いていなければ「起動」で立ち上げる
@@ -41,6 +41,8 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | Haas-ja-v1.0・Parakeet CTC 1.1B 日本語 | 別の環境 `.venv-haas`（下の「Haas」）。NeMo 2.7 を使う。`.venv` の asr_demo から選ぶと、`.venv-haas` の子プロセスで自動的に動く（`asrkit/worker.py`） |
 | DeNA の対話版（Parakeet TDT-CTC・Haas-ja） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版は v0.14.0 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 | DeNA の対話版（Nemotron） | Nemotron と同じ NeMo の環境で動く |
+| Moonshine Streaming ja（transformers） | なし（`.venv` の transformers 5.23 で動く） |
+| Moonshine Streaming ja（moonshine-voice・真のストリーミング） | 別の環境 `.venv-moonshine` に `moonshine-voice soundfile`。`.venv` の asr_demo から選ぶと、その子プロセスで動く。モデルは初回に `models/moonshine` に取る（`MOONSHINE_VOICE_CACHE`） |
 | Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.57 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 
 Cohere Transcribe 2（transformers の開発版。2026-12 の時点で、対応はまだリリースに入っていない）:
@@ -89,6 +91,7 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 |---|---|---|
 | AivisSpeech / VOICEVOX | なし | アプリを入れておく（アプリの「エンジンを起動」で既定の場所から起動できる） |
 | VOICEVOX Core | `uv pip install https://github.com/VOICEVOX/voicevox_core/releases/download/0.17.0/voicevox_core-0.17.0-cp310-abi3-win_amd64.whl` | voicevox_core のダウンローダーで取った一式（`runtime_dir`）。声の規約はキャラクターごと |
+| VOICEVOX Core 0.17.1（ストリーミング） | 別の環境 `.venv-vvcore` に voicevox_core 0.17.1 の wheel と `numpy soundfile`（0.17.0 と同じ環境には入らない） | 新形式（v2）の VVM の一式（0.17.1 のダウンローダーで取る）。GPU は cuDNN 9 の場所を `dll_dirs` に書く。文の途中でも約 0.3 秒ずつ届いた音から再生する |
 | Irodori-TTS v4.1 | 下の「Irodori-TTS」 | なし（初回に Hugging Face から取得） |
 | Supertonic 3 | `supertonic` | なし（初回に取得） |
 | mio-tts-cpp | なし | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) をビルドした `mio-tts-server` とモデル |
@@ -100,6 +103,8 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | Kitten TTS 2 | 別の環境 `.venv-kitten` に `kittenml` | なし（初回に約 8 GB 取得）。商用で使うには Stellon Labs への登録が要る |
 | LFM2.5-Audio-1.5B-JP | 別の環境 `.venv-lfm`（Python 3.12）に `liquid-audio` | なし（初回に取得）。声は選べない |
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
+| Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
+| Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |
 | Irodori-TTS v5 | 別の環境 `.venv-irodori5`（Python 3.12）に v5 のコード（下） | なし（初回に取得）。v5 のコードは v4.1 を読めないので、v4.1 とは別の環境にする |
 
 Irodori-TTS v5（v5 のコードは `main`。2cb61fb で確かめた。torch の版の上限は追加の指定にだけあるので、2.11 で動かしている。量子化版は torchao 0.16 が要る）:
