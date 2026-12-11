@@ -46,6 +46,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "voicevox_core 0.17.1 を別の環境に入れ、新形式（v2）の VVM の一式を runtime_dir に置く。約 0.3 秒ずつ届いた音から再生する"),
     BackendInfo("irodori", "Irodori-TTS v4.1 Small（PyTorch）", "irodori-tts（README の手順）。声は文章で指定する"),
     BackendInfo("irodori-v5", "Irodori-TTS v5 Small（PyTorch・別の環境）", "v5 のコードを別の環境に入れ、tts_engines.toml の python に書く。声は文章で指定する"),
+    BackendInfo("irodori-v5-mf", "Irodori-TTS v5 Small MF（PyTorch・BF16・別の環境）", "v5 と同じ環境。4 ステップ。声は参照音声で決める（文章では指定できない）"),
+    BackendInfo("irodori-v5-mf-fp32", "Irodori-TTS v5 Small MF（PyTorch・FP32・別の環境）", "公式の既定の精度。BF16 より GPU メモリを使う"),
     BackendInfo("supertonic", "Supertonic 3（ONNX・CPU）", "pip install supertonic"),
     BackendInfo("supertonic_cpp", "Supertonic 3（audio.cpp のサーバー・GPU）",
                 "audiocpp_server と Supertonic 3 の GGUF を tts_engines.toml に書く（MaAI-SDS と同じ動かし方）"),
@@ -447,19 +449,24 @@ class Irodori:
 class IrodoriV5:
     """Irodori-TTS v5（2026-12-07。v5 専用のコードなので別の環境 .venv-irodori5 で動かす）。
 
-    声は voice_caption（v4.1 の caption と同じ文）で指定し、参照音声は使わない。ステップ数・CFG は公式の既定
-    （40 ステップ、text 3.0・voice 3.0）。透かし（SilentCipher）は入れていない環境で測る。"""
+    v5 Small は声を voice_caption（v4.1 の caption と同じ文）で指定し、参照音声は使わない。ステップ数・CFG は
+    公式の既定（40 ステップ、text 3.0・voice 3.0）。
+    v5 Small MF（MeanFlow で 4 ステップに縮めたもの）は voice_caption を受け付けないので、設定の ref_wav の参照音声で
+    声を決める。ステップ数は設定に steps が無ければモデルの既定（MF は 4、RF は 40）。
+    精度は設定の precision（既定は bf16。公式の CLI の既定は fp32）。透かし（SilentCipher）は入れていない環境で測る。"""
 
     def __init__(self, cfg: dict) -> None:
         import torch
         from irodori_tts.inference_runtime import InferenceRuntime, RuntimeKey, SamplingRequest, download_hf_checkpoint
 
+        _soundfile_without_torchcodec()
         device = str(cfg.get("device", "cuda" if torch.cuda.is_available() else "cpu"))
-        precision = "bf16" if device.startswith("cuda") else "fp32"
+        precision = str(cfg.get("precision", "bf16")) if device.startswith("cuda") else "fp32"
         if device.startswith("cuda"):
             torch.set_float32_matmul_precision("high")
         self.SamplingRequest = SamplingRequest
-        self.steps = int(cfg.get("steps", 40))
+        self.steps = int(cfg["steps"]) if cfg.get("steps") else None
+        self.ref_wav = str(_path(cfg["ref_wav"])) if cfg.get("ref_wav") else ""
         self.captions = list(cfg.get("captions", ["明るく自然な日本語の声"]))
         self.runtime = InferenceRuntime.from_key(RuntimeKey(
             checkpoint=download_hf_checkpoint(str(cfg.get("checkpoint", "Aratako/Irodori-TTS-v5-Small"))),
@@ -470,12 +477,36 @@ class IrodoriV5:
         return True
 
     def voices(self) -> list[tuple[str, str]]:
+        if self.ref_wav:
+            return [("ref", f"参照音声（{Path(self.ref_wav).name}）")]
         return [(c, c) for c in self.captions]
 
     def synthesize(self, text: str, voice: str, speed: float = 1.0) -> tuple[np.ndarray, int]:
-        req = self.SamplingRequest(text=text, voice_caption=voice, num_steps=self.steps, seed=42)
+        if self.ref_wav:
+            req = self.SamplingRequest(text=text, ref_wav=self.ref_wav, num_steps=self.steps, seed=42)
+        else:
+            req = self.SamplingRequest(text=text, voice_caption=voice, num_steps=self.steps or 40, seed=42)
         result = self.runtime.synthesize(req, log_fn=None)
         return result.audio.detach().float().cpu().numpy().reshape(-1), int(result.sample_rate)
+
+
+def _soundfile_without_torchcodec() -> None:
+    """torchaudio 2.9 以降の load は torchcodec（FFmpeg の DLL）を使う。無い Windows では ImportError になり、
+    Irodori-TTS v5 の soundfile への切り替え（RuntimeError しか拾わない）が効かず参照音声を読めないので、差し替える。"""
+    try:
+        import torchcodec  # noqa: F401
+        return
+    except Exception:  # noqa: BLE001
+        pass
+    import soundfile as sf
+    import torch
+    import torchaudio
+
+    def _load(path, *args, **kwargs):
+        data, rate = sf.read(str(path), dtype="float32", always_2d=True)
+        return torch.from_numpy(np.ascontiguousarray(data.T)), int(rate)
+
+    torchaudio.load = _load
 
 
 class SupertonicCpp:
@@ -1142,7 +1173,7 @@ def _program_files(*parts: str) -> list[Path]:
     return [Path(local, "Programs", *parts)] if local else []
 
 
-_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
+_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",

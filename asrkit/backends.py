@@ -84,6 +84,16 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano（transformers・専用の環境）", "transformers", True),
     # Moonshine Streaming の日本語版（2026-08-24・MIT）。transformers 版は発話ごとに一括、moonshine-voice は公式の
     # 実行系（量子化 ONNX・CPU）で、VAD で区切りながら約 0.56 秒ごとに途中の文字を出す真のストリーミング
+    # Parakeet 社の Kanaria v1.0（2026-12-09・Apache-2.0。ReazonSpeech k2-v2 から追加学習した 262M の RNN-T）。
+    # 公式の推論（onnxruntime・CPU・q8 の encoder）と、同じ ONNX を sherpa-onnx で読んだもの
+    BackendInfo("kanaria", "Kanaria v1.0（公式の onnxruntime・CPU・q8）", "onnxruntime", False),
+    BackendInfo("sherpa-kanaria", "Kanaria v1.0（sherpa-onnx）", "sherpa-onnx", True),
+    # Parakeet TDT-CTC 0.6B ja を配信・雑談（関西弁が多め）で追加学習したもの（FazonNexus、2026-12-08、CC-BY-4.0）
+    # Parakeet 社の Nemotron 3.5 ASR Streaming Japanese v0.1（2026-12-08・OpenMDW）。配布の ONNX を sherpa-onnx で読める形に
+    # 写したもの（benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py）。320 ms ずつ
+    BackendInfo("parakeet-nemotron-ja", "Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx・320 ms・真のストリーミング）",
+                "sherpa-onnx", True, True),
+    BackendInfo("parakeet-ja-fazon", "parakeet-ja-fazon（NeMo・専用の環境）", "nemo", True),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -301,6 +311,7 @@ _VENV_MODELS = {
     # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
     "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
+    "parakeet-ja-fazon": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "moonshine-voice-small-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
     "moonshine-voice-tiny-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
 }
@@ -364,6 +375,74 @@ class Moonshine:
         with self.torch.inference_mode():
             ids = self.model.generate(**inputs, max_length=max(8, max_length))
         return self.processor.decode(ids[0], skip_special_tokens=True)
+
+
+KANARIA_REPO, KANARIA_REV = "Parakeet-Inc/kanaria", "f3a3e7d8d36931e281bebc41764d705b64895339"
+
+
+def kanaria_dir() -> Path:
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(KANARIA_REPO, revision=KANARIA_REV, allow_patterns=["onnx/v1_0/*"])) / "onnx" / "v1_0"
+
+
+class KanariaONNX:
+    """Kanaria v1.0 の公式の推論（examples/v1_0/python/recognize.py と同じ。kaldi-native-fbank の特徴量・
+    2 トークンの文脈 [-1, 0] から始める貪欲デコード）。公式の例どおり CPU で、encoder は q8。"""
+
+    def __init__(self, threads: int = 8, encoder: str = "encoder.q8.onnx") -> None:
+        import kaldi_native_fbank as knf
+        import onnxruntime as ort
+
+        d = kanaria_dir()
+        self.knf = knf
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = threads
+        one = ort.SessionOptions()
+        one.intra_op_num_threads = 1
+        cpu = ["CPUExecutionProvider"]
+        self.encoder = ort.InferenceSession(str(d / encoder), opts, providers=cpu)
+        self.decoder = ort.InferenceSession(str(d / "decoder.onnx"), one, providers=cpu)
+        self.joiner = ort.InferenceSession(str(d / "joiner.onnx"), one, providers=cpu)
+        pairs = (line.rsplit(" ", 1) for line in (d / "tokens.txt").read_text(encoding="utf-8").splitlines())
+        self.tokens = {int(i): t for t, i in pairs}
+        self.device = "cpu"
+
+    def _features(self, audio: np.ndarray) -> np.ndarray:
+        knf = self.knf
+        o = knf.FbankOptions()
+        o.frame_opts.samp_freq = 16000
+        o.frame_opts.frame_length_ms = 25
+        o.frame_opts.frame_shift_ms = 10
+        o.frame_opts.dither = 0
+        o.frame_opts.snip_edges = False
+        o.frame_opts.window_type = "povey"
+        o.frame_opts.preemph_coeff = 0.97
+        o.mel_opts.num_bins = 80
+        o.mel_opts.low_freq = 20
+        o.mel_opts.high_freq = 7600
+        fb = knf.OnlineFbank(o)
+        fb.accept_waveform(16000, np.asarray(audio, dtype=np.float32).tolist())
+        fb.input_finished()
+        return np.asarray([fb.get_frame(i) for i in range(fb.num_frames_ready)], dtype=np.float32)
+
+    def __call__(self, audio: np.ndarray) -> str:
+        feats = self._features(audio)
+        if len(feats) < 9:  # 公式の例は 0.09 秒未満を受け付けない
+            return ""
+        frames, lengths = self.encoder.run(["encoder_out", "encoder_out_lens"],
+                                           {"x": feats[None], "x_lens": np.array([len(feats)], dtype=np.int64)})
+        context = np.array([[-1, 0]], dtype=np.int64)
+        dec = self.decoder.run(["decoder_out"], {"y": context})[0]
+        out = []
+        for i in range(int(lengths[0])):
+            logits = self.joiner.run(["logit"], {"encoder_out": frames[0, i:i + 1], "decoder_out": dec})[0]
+            tok = int(logits.argmax())
+            if tok != 0:
+                out.append(self.tokens[tok])
+                context[0] = [context[0, 1], tok]
+                dec = self.decoder.run(["decoder_out"], {"y": context})[0]
+        return "".join(out).replace("▁", " ").strip()
 
 
 class MoonshineStreamingHF:
@@ -535,10 +614,12 @@ class Sherpa:
             add_cuda_dll_dirs()
         self.device = provider
         self.kind = kind
-        fp32 = provider == "cuda" and kind in ("sensevoice", "reazonspeech-k2", "funasr-nano")
+        fp32 = provider == "cuda" and kind in ("sensevoice", "reazonspeech-k2", "funasr-nano", "kanaria")
         self.precision = "fp32" if fp32 else "int8"
         q = "" if fp32 else ".int8"
-        if model_dir:
+        if kind == "kanaria":
+            d = kanaria_dir()
+        elif model_dir:
             d = Path(model_dir)
         elif fp32 and kind != "reazonspeech-k2":
             d = ensure_sherpa_model(f"{kind}-fp32")
@@ -555,6 +636,10 @@ class Sherpa:
             self.rec = R.from_transducer(
                 encoder=str(d / f"encoder-epoch-99-avg-1{q}.onnx"), decoder=str(d / "decoder-epoch-99-avg-1.onnx"),
                 joiner=str(d / f"joiner-epoch-99-avg-1{q}.onnx"), tokens=str(d / "tokens.txt"), num_threads=threads, provider=provider)
+        elif kind == "kanaria":  # 公式は文脈を [-1, 0] から始めるが、sherpa-onnx は [0, 0] から始める
+            self.rec = R.from_transducer(
+                encoder=str(d / ("encoder.onnx" if fp32 else "encoder.q8.onnx")), decoder=str(d / "decoder.onnx"),
+                joiner=str(d / "joiner.onnx"), tokens=str(d / "tokens.txt"), num_threads=threads, provider=provider)
         elif kind == "cohere":
             self.rec = R.from_cohere_transcribe(encoder=str(d / "encoder.int8.onnx"), decoder=str(d / "decoder.int8.onnx"),
                                                 tokens=str(d / "tokens.txt"), num_threads=threads, provider=provider, language="ja",
@@ -738,7 +823,9 @@ class NemotronStreaming:
     PyPI の sherpa-onnx 2.0.1 で、MaAI-SDS のカスタムビルドと同じくらいの精度（JSUT 20 発話で確認）。
     """
 
-    def __init__(self, chunk_ms: int = 560, threads: int = 4, model_dir: Path | None = None, provider: str = "cpu") -> None:
+    def __init__(self, chunk_ms: int = 560, threads: int = 4, model_dir: Path | None = None, provider: str = "cpu",
+                 files: tuple[str, str, str] = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx"),
+                 prompt: bool = True) -> None:
         import sherpa_onnx
 
         if provider == "cuda":
@@ -747,15 +834,17 @@ class NemotronStreaming:
 
         d = Path(model_dir) if model_dir else ensure_sherpa_model(f"nemotron-{chunk_ms}ms")
         self.chunk_ms = chunk_ms
+        self.prompt = prompt  # 多言語の元の版は言語を指定する。日本語だけの版（Parakeet）には指定が無い
         self.rec = sherpa_onnx.OnlineRecognizer.from_transducer(
-            tokens=str(d / "tokens.txt"), encoder=str(d / "encoder.int8.onnx"), decoder=str(d / "decoder.int8.onnx"),
-            joiner=str(d / "joiner.int8.onnx"), num_threads=threads, sample_rate=16000, feature_dim=128,
+            tokens=str(d / "tokens.txt"), encoder=str(d / files[0]), decoder=str(d / files[1]),
+            joiner=str(d / files[2]), num_threads=threads, sample_rate=16000, feature_dim=128,
             decoding_method="greedy_search", dither=0.0, provider=provider)
         self.stream = None
 
     def start(self) -> None:
         self.stream = self.rec.create_stream()
-        self.stream.set_option("language", "ja")
+        if self.prompt:
+            self.stream.set_option("language", "ja")
 
     def feed(self, audio: np.ndarray) -> str:
         self.stream.accept_waveform(16000, np.ascontiguousarray(audio, dtype=np.float32))
@@ -847,6 +936,12 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
             cfg["model"] = hf_hub_download("dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue",
                                            "nemotron-3.5-asr-streaming-0.6b-ja-dialogue.nemo")
         return NemoNemotron(cfg)
+    if name == "parakeet-nemotron-ja":
+        d = REPO / "models" / "parakeet-nemotron-ja-sherpa"
+        if not (d / "encoder.q8.onnx").is_file():
+            raise RuntimeError("先に python benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py で写しを作る")
+        provider = "cuda" if device.startswith("cuda") and sherpa_has_cuda() else "cpu"
+        return NemotronStreaming(320, threads, d, provider, ("encoder.q8.onnx", "decoder.onnx", "joiner.onnx"), prompt=False)
     chunk = {"nemotron-560ms": 560, "nemotron-80ms": 80}[name]
     provider = "cuda" if device.startswith("cuda") and sherpa_has_cuda() else "cpu"
     return NemotronStreaming(chunk, threads, model_dir, provider)
@@ -862,6 +957,8 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "moonshine-streaming-small-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-small-ja", device),
         "moonshine-streaming-tiny-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-tiny-ja", device),
         "moonshine-voice-small-ja": lambda: MoonshineVoice("small"),
+        "kanaria": lambda: KanariaONNX(threads),
+        "parakeet-ja-fazon": lambda: NemoASR("FazonNexus/parakeet-ja-fazon", "parakeet-ja-fazon.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),
         "voxtral-realtime": lambda: VoxtralRealtime("mistralai/Voxtral-Mini-4B-Realtime-2602", device),

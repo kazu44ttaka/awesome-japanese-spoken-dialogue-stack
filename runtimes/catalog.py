@@ -128,6 +128,12 @@ TTS: dict[str, dict[str, dict]] = {
         "irodori-tts-v4-small": {"model": "irodori-tts", "voices": ["none"]},  # none = 参照音声なし
         "irodori-tts-v4-small-mf": {"model": "irodori-tts-mf", "voices": ["none"]},
         "irodori-tts-large": {"model": "irodori-tts-large", "voices": ["none"]},
+        # Irodori-TTS v5（2026-12。speech.cpp 0.15.0 から）と v5 Small MF（0.16.0 から）。ほかの構成の値を変えないよう、
+        # この 2 つだけ v0.16.0 で動かす。v5 は PyTorch 版と同じキャプションで、v5 MF（キャプション不可）は参照音声で声を決める
+        "irodori-tts-v5": {"model": "irodori-tts-v5", "exe": "v0.16.0", "voices": ["none"],
+                           "options": {"voice_caption": "明るく自然な日本語の声", "seed": 42}},
+        "irodori-tts-v5-mf": {"model": "irodori-tts-v5-mf", "exe": "v0.16.0", "add_ref_voice": True, "voices": ["ref"],
+                              "options": {"seed": 42}},
     },
     "audiocpp": {
         "qwen3-tts-0.6b-base": {"family": "qwen3_tts", "package": "qwen3_tts_0_6b_base_q8_0", "clone": True},
@@ -187,7 +193,7 @@ MODEL_LABELS = {
     "cosyvoice3": "CosyVoice3 0.5B", "confucius4-tts": "Confucius4-TTS", "irodori-tts-500m-v3": "Irodori-TTS 500M v3",
     "irodori-tts-600m-v3-voicedesign": "Irodori-TTS 600M v3 VoiceDesign", "irodori-tts-v4-small": "Irodori-TTS v4 Small",
     "irodori-tts-v4-small-mf": "Irodori-TTS v4.1 Small MF", "irodori-tts-v4-anime": "Irodori-TTS v4.1 Anime",
-    "irodori-tts-large": "Irodori-TTS Large", "fish-s2-pro": "Fish Audio S2 Pro", "higgs-audio-v3-4b": "Higgs Audio TTS 3 4B",
+    "irodori-tts-large": "Irodori-TTS Large", "irodori-tts-v5": "Irodori-TTS v5 Small", "irodori-tts-v5-mf": "Irodori-TTS v5 Small MF", "fish-s2-pro": "Fish Audio S2 Pro", "higgs-audio-v3-4b": "Higgs Audio TTS 3 4B",
     "outetts-1.0-1b": "OuteTTS 1.0 1B",
     "moonshine-tiny-ja": "Moonshine tiny-ja", "moonshine-base-ja": "Moonshine base-ja",
     "granite-4.1-plus": "Granite Speech 4.1 2B Plus", "granite-4.1-nar": "Granite Speech 4.1 2B NAR",

@@ -8,7 +8,7 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 - Latency that matters in dialogue: end of speech to text, time to first audio
 - Apps to try every measured configuration with your microphone or speakers ([apps/](apps/README.md))
 
-**Updates**: 2026-12-08 Cohere Transcribe 2, Irodori-TTS v5, DeNA's three dialogue ASR models, Moonshine Streaming, Pocket TTS ja, Ming-3.0-tts, LLM-jp-4.1, VOICEVOX streaming, and Latin letters now scored as readings / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
+**Updates**: 2026-12-12 Irodori-TTS v5 Small MF, Kanaria, Parakeet's Japanese Nemotron and parakeet-ja-fazon / 2026-12-08 Cohere Transcribe 2, Irodori-TTS v5, DeNA's three dialogue ASR models, Moonshine Streaming, Pocket TTS ja, Ming-3.0-tts, LLM-jp-4.1, VOICEVOX streaming, and Latin letters now scored as readings / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
 
 [Picks](#quick-picks) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
 
@@ -17,13 +17,13 @@ ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本�
 | Goal | Pick | Numbers |
 |---|---|---|
 | Fast, accurate ASR on GPU | Haas-ja v1.0, Parakeet TDT-CTC 0.6B ja | ~40 ms per utterance, FLEURS CER 0.019 / 0.032 |
-| ASR on CPU only | ReazonSpeech k2-v2 | ~90 ms per utterance, CER 0.033 |
-| Casual conversation | Qwen3-ASR 1.7B, Cohere Transcribe 2 | Conversation CER 0.086 |
+| ASR on CPU only | ReazonSpeech k2-v2, Kanaria v1.0 | ~90 ms / ~110 ms per utterance, FLEURS CER 0.033 / 0.024 |
+| Casual conversation | Qwen3-ASR 1.7B, Cohere Transcribe 2, Kanaria v1.0 (CPU) | Conversation CER 0.086-0.087 |
 | Text while the user speaks | Pseudo-streaming Parakeet TDT-CTC or Haas-ja | ~60-130 ms from phoneme to text |
-| True streaming that keeps short backchannels | Nemotron 3.5 ASR streaming 0.6B ja dialogue (DeNA) | Conversation CER 0.126, ~640 ms from phoneme to text |
+| True streaming | Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet), dialogue version (DeNA) | Conversation CER 0.097 / 0.126, ~570 / 640 ms from phoneme to text |
 | Fast TTS | VOICEVOX (voicevox_core), Supertonic 3 (audio.cpp) | ~50 ms / ~90 ms per sentence |
 | TTS on CPU only | Pocket TTS ja (6 layers) | 47 ms to first audio (streaming), reading CER 0.004 |
-| Voice cloning | Qwen3-TTS (audio.cpp, speech.cpp) | ~0.6 s per sentence, 32-92 ms to first audio |
+| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp), Qwen3-TTS (audio.cpp, speech.cpp) | ~0.16 s / ~0.6 s per sentence, 68 ms / 32-92 ms to first audio |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp) | ~0.7 s per sentence, 25 ms to first audio |
 | Fast first LLM reply | LFM2.5 1.2B JP, ELYZA-Shortcut 7B | 39 ms / 45 ms to first token |
 

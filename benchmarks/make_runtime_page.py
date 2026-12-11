@@ -63,6 +63,11 @@ ASR_GROUPS = [
                                          ("crispasr-nemotron-streaming", "", "F16")]),
     ("Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）", [("nemotron-nemo-dialogue", "NeMo", ""),
                                                       ("speechcpp-nemotron-streaming-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
+    ("Nemotron 3.5 ASR streaming ja v0.1（Parakeet）", [("parakeet-nemotron-ja", "sherpa-onnx（q8・320 ms・CPU）",
+                                                    "配布の ONNX を sherpa-onnx 用に写した")]),
+    ("Kanaria v1.0（Parakeet）", [("kanaria", "公式の onnxruntime（q8・CPU）", ""),
+                                 ("sherpa-kanaria", "sherpa-onnx（CPU は q8・GPU は fp32）", "文脈の初めの埋め方が公式と違う")]),
+    ("parakeet-ja-fazon", [("parakeet-ja-fazon", "NeMo", "Parakeet TDT-CTC 0.6B ja を配信の雑談で追加学習")]),
     ("Whisper large-v3-turbo", [("whisper-large-v3-turbo", "transformers", ""),
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
                                 ("crispasr-whisper-large-v3-turbo", "", "whisper.cpp の ggml")]),
@@ -89,7 +94,11 @@ TTS_GROUPS = [
                               ("irodori-v5-int8-dynamic", "同・torchao INT8（重みと活性）", "Quantized 版"),
                               ("irodori-v5-int4-weight-only", "同・torchao INT4（重みだけ）", "Quantized 版"),
                               ("irodori-v5-float8-weight-only", "同・torchao FP8（重みだけ）", "Quantized 版"),
-                              ("irodori-v5-float8-dynamic", "同・torchao FP8（重みと活性）", "Quantized 版")]),
+                              ("irodori-v5-float8-dynamic", "同・torchao FP8（重みと活性）", "Quantized 版"),
+                              ("speechcpp-irodori-tts-v5", "speech.cpp v0.16.0（Vulkan）", "同じキャプション・40 ステップ")]),
+    ("Irodori-TTS v5 Small MF（クローン）", [("irodori-v5-mf", "Irodori-TTS v5（PyTorch・BF16）", "4 ステップ"),
+                                         ("irodori-v5-mf-fp32", "Irodori-TTS v5（PyTorch・FP32）", "公式の既定の精度"),
+                                         ("speechcpp-irodori-tts-v5-mf", "speech.cpp v0.16.0（Vulkan）", "Q8_0")]),
     ("Irodori-TTS v4.1 Small MF", [("speechcpp-irodori-tts-v4-small-mf", "", ""),
                                    ("audiocpp-irodori-tts-v4-small-mf", "", "")]),
     ("Irodori-TTS v4.1 Anime", [("audiocpp-irodori-tts-v4-anime", "", "")]),
@@ -228,6 +237,8 @@ STREAM_ASR = [
     ("Moonshine Streaming ja", [
         ("moonshine-voice-small-ja", "moonshine-voice（small・CPU）", "", "真のストリーミング。約 0.56 秒ごとに途中の文字"),
         ("moonshine-voice-tiny-ja", "moonshine-voice（tiny・CPU）", "", "真のストリーミング。約 0.56 秒ごとに途中の文字")]),
+    ("Nemotron 3.5 ASR streaming ja v0.1（Parakeet）", [
+        ("parakeet-nemotron-ja", "sherpa-onnx（q8・320 ms・CPU）", "", "真のストリーミング")]),
     ("Voxtral Mini 4B Realtime", [("audiocpp-voxtral-realtime", "", "audiocpp-voxtral-realtime", "80 ms ずつ")]),
     ("Haas-ja v1.0", [
         ("audiocpp-haas-ja", "", "audiocpp-haas-ja", "2 秒の窓で認識し直す（右に 2 秒待つ）"),

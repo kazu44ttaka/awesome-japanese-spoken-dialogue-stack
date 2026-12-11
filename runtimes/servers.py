@@ -33,7 +33,8 @@ CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/cris
 CRISPASR_EXES = {"v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe"}
 SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 # 新しい版でしか動かないモデル（DeNA の対話向けの 3 種など）だけに使う版（catalog の "exe"）
-SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe"}
+SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
+                  "v0.16.0": REPO / "models/src/speechcpp-bin-0160/speech.exe"}
 AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
 CRISPASR_CACHE = REPO / "models/crispasr"
 SPEECHCPP_MODELS = REPO / "models/speechcpp"
@@ -329,7 +330,8 @@ def create_tts(runtime: str, key: str, device: str = "cuda", threads: int = 8, m
         options.setdefault("language", spec.get("language", "ja"))
     elif runtime == "speechcpp":
         extra = ["--add-voice", f"ref={REF_WAV_24K}"] if spec.get("add_ref_voice") else []  # 参照音声を声 ref として足す
-        server, url = start_speechcpp([spec["model"]], device, threads, ["--language", "ja", *extra, *spec.get("args", [])])
+        server, url = start_speechcpp([spec["model"]], device, threads, ["--language", "ja", *extra, *spec.get("args", [])],
+                                      exe=spec.get("exe"))
         model = ""
     elif runtime == "audiocpp":
         path = audiocpp_install(spec["package"])

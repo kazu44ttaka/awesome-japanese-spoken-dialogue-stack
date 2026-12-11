@@ -2,6 +2,14 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-12
+
+- Irodori-TTS v5 Small MF（2026-12-10 公開、MIT。v5 を MeanFlow で 4 ステップにしたもの）を、PyTorch（BF16・FP32）と speech.cpp 0.16.0 で測った。speech.cpp で 1 文 161 ms・最初の声まで 68 ms・GPU メモリ 1.9 GB、読みの CER 0.002。声は文章で指定できないので参照音声でクローンした。Irodori-TTS v5 Small も speech.cpp 0.16.0 で測った（632 ms。PyTorch は 1028 ms）
+- Kanaria v1.0（Parakeet、2026-12-09 公開、Apache-2.0）を、公式の onnxruntime（CPU・q8）と sherpa-onnx で測った。CPU で 1 発話 約 110 ms、会話の CER 0.087 は全構成で上位。ReazonSpeech は、正解の区切りの外の声まで書き起こすので 0.129 と悪く出る
+- Parakeet の Nemotron 3.5 ASR Streaming Japanese v0.1（2026-12-08 公開、OpenMDW）を、sherpa-onnx で読める形に写して測った（CPU・320 ms）。会話の CER 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）
+- parakeet-ja-fazon（Parakeet TDT-CTC 0.6B ja を配信の雑談で追加学習、CC-BY-4.0）を測った。どの評価データでも元のモデルより悪かった
+- speech.cpp の TTS でも、構成ごとに版を選べるようにした（v0.16.0 は v5 の 2 構成だけに使う。ほかの値は変わらない）
+
 ## 2026-12-08
 
 - Cohere Transcribe 2（2B）と Nano（450M）を追加（2026-12-07 公開、Apache-2.0）。PyTorch（transformers の開発版）と CrispASR v0.8.57 で、4 つの評価データ・速さ・メモリを測った。2B は FLEURS 0.011・Common Voice 0.012、会話 0.086 と上位（学習データは非公開。値は下の英字の直しのあと）

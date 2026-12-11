@@ -46,6 +46,23 @@ device = "cuda"
 steps = 40
 captions = ["明るく自然な日本語の声", "落ち着いた低めの男性の声", "元気で若い女性の声", "ささやくような優しい声"]
 
+# Irodori-TTS v5 Small MF（MeanFlow で 4 ステップ）。v5 と同じ環境。声は文章で指定できないので参照音声を使う
+[irodori-v5-mf]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "Aratako/Irodori-TTS-v5-Small-MF"
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "bf16"
+
+[irodori-v5-mf-fp32]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "Aratako/Irodori-TTS-v5-Small-MF"
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "fp32"
+
 [mio]
 url = "http://127.0.0.1:18089"
 server_exe = "mio-tts-cpp/build/mio-tts-server.exe"

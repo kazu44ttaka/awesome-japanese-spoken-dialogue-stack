@@ -8,7 +8,7 @@
 - 話し終わってから文字が出るまで、最初の声が出るまでなど、対話で効く遅延も測定
 - 測った構成をマイクや読み上げでその場で試せるアプリ（[apps/](apps/README.md)）
 
-**更新**：2026-12-08 Cohere Transcribe 2・Irodori-TTS v5・DeNA の対話向け ASR 3 種・Moonshine Streaming・Pocket TTS ja・Ming-3.0-tts・LLM-jp-4.1 を追加、VOICEVOX のストリーミング、英字も読みに直して採点 ／ 2026-11-22 CPU での測定と、空いていた構成を追加（[履歴](CHANGELOG.md)）
+**更新**：2026-12-12 Irodori-TTS v5 Small MF・Kanaria・Parakeet の Nemotron 日本語版・parakeet-ja-fazon を追加 ／ 2026-12-08 Cohere Transcribe 2・Irodori-TTS v5・DeNA の対話向け ASR 3 種・Moonshine Streaming・Pocket TTS ja・Ming-3.0-tts・LLM-jp-4.1 を追加、VOICEVOX のストリーミング、英字も読みに直して採点 ／ 2026-11-22 CPU での測定と、空いていた構成を追加（[履歴](CHANGELOG.md)）
 
 [おすすめ](#目的別のおすすめ) ・ [ASR](#asr音声認識) ・ [TTS](#tts音声合成) ・ [LLM](#llm) ・ [対話の周辺](#音声対話の周辺) ・ [実行系](#実行系) ・ [試す](#動かして試す) ・ [ベンチマーク](#ベンチマーク)
 
@@ -17,13 +17,13 @@
 | やりたいこと | 候補 | 目安 |
 |---|---|---|
 | GPU で速く正確に認識 | Haas-ja v1.0、Parakeet TDT-CTC 0.6B ja | 1 発話 約 40 ms、FLEURS の CER 0.019・0.032 |
-| CPU だけで認識 | ReazonSpeech k2-v2 | 1 発話 約 90 ms、CER 0.033 |
-| くだけた会話を認識 | Qwen3-ASR 1.7B、Cohere Transcribe 2 | 会話の CER 0.086 |
+| CPU だけで認識 | ReazonSpeech k2-v2、Kanaria v1.0 | 1 発話 約 90 ms・約 110 ms、FLEURS の CER 0.033・0.024 |
+| くだけた会話を認識 | Qwen3-ASR 1.7B、Cohere Transcribe 2、Kanaria v1.0（CPU） | 会話の CER 0.086〜0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC・Haas-ja の疑似ストリーミング | 音素から文字まで 約 60〜130 ms |
-| 真のストリーミングで認識（相づちも拾う） | Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA） | 会話の CER 0.126、音素から文字まで 約 640 ms |
+| 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese v0.1（Parakeet）、同 対話版（DeNA） | 会話の CER 0.097・0.126、音素から文字まで 約 570 ms・640 ms |
 | 速く読み上げ | VOICEVOX（voicevox_core）、Supertonic 3（audio.cpp） | 1 文 約 50 ms・約 90 ms |
 | CPU だけで読み上げ | Pocket TTS ja（6 層） | 最初の声まで 47 ms（ストリーミング）、読みの CER 0.004 |
-| 声を真似て読み上げ | Qwen3-TTS（audio.cpp・speech.cpp） | 1 文 約 0.6 秒、最初の声まで 32〜92 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small MF（speech.cpp）、Qwen3-TTS（audio.cpp・speech.cpp） | 1 文 約 0.16 秒・約 0.6 秒、最初の声まで 68 ms・32〜92 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp） | 1 文 約 0.7 秒、最初の声まで 25 ms |
 | LLM の返事を速く始める | LFM2.5 1.2B JP、ELYZA-Shortcut 7B | 最初の文字まで 39 ms・45 ms |
 

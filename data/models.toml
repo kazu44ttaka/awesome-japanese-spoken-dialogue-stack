@@ -95,6 +95,25 @@ note_ja = "2026-11-25 公開。Parakeet を相づち・雑音・数字に強く�
 note_en = "Released 2026-11-25. Parakeet fine-tuned for backchannels, noise and numbers (training includes FLEURS and CV). Slightly worse than the original on our conversation set, as it more often outputs nothing for short backchannels (0.122 to 0.131). ~45 ms on GPU with speech.cpp"
 
 [[asr]]
+name = "parakeet-ja-fazon"
+url = "https://huggingface.co/FazonNexus/parakeet-ja-fazon"
+org = "FazonNexus"
+ja = "native"
+streaming = "pseudo"
+runtime = "NeMo, ONNX（ブラウザの WebGPU）"
+runtime_en = "NeMo, ONNX (WebGPU in the browser)"
+size = "0.6B"
+license = "CC-BY-4.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.065, 0.216, 0.104, 0.184]
+overlap = ["reazonspeech"]
+measured = "NeMo"
+measured_en = "NeMo"
+note_ja = "Parakeet TDT-CTC 0.6B ja を配信の雑談（関西弁が多め）で追加学習。どの評価データでも元より悪く、短い発話に聞こえない文を足すことがある"
+note_en = "Parakeet TDT-CTC 0.6B ja fine-tuned on livestream chat (much Kansai dialect). Worse than the base on every test set; adds sentences that are not in short clips"
+
+[[asr]]
 name = "Cohere Transcribe 2"
 url = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
 org = "Cohere"
@@ -224,6 +243,25 @@ note_ja = "CPU で 約 90 ms と速い。ReazonSpeech で 1 位（同じコー�
 note_en = "Fast on CPU (~90 ms). Best on ReazonSpeech, which it was trained on. Drops the first word when audio starts abruptly; pad leading silence"
 
 [[asr]]
+name = "Kanaria v1.0"
+url = "https://huggingface.co/Parakeet-Inc/kanaria"
+org = "Parakeet"
+ja = "native"
+streaming = "pseudo"
+runtime = "ONNX（公式の onnxruntime）, sherpa-onnx"
+runtime_en = "ONNX (official onnxruntime), sherpa-onnx"
+size = "262M"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.024, 0.129, 0.026, 0.087]
+overlap = ["reazonspeech", "cv"]
+measured = "公式の onnxruntime・CPU・q8"
+measured_en = "official onnxruntime, CPU, q8"
+note_ja = "2026-12-09 公開。ReazonSpeech k2-v2 から追加学習。CPU で 1 発話 約 110 ms、会話 0.087 は全構成で上位。ReazonSpeech の値は、正解の区切りの外の声まで書き起こすため悪く出る"
+note_en = "Released 2026-12-09. Fine-tuned from ReazonSpeech k2-v2. ~110 ms per utterance on CPU; conversation 0.087 is among the best. Its ReazonSpeech score suffers because it also transcribes speech outside the labeled segment"
+
+[[asr]]
 name = "Nemotron Speech ASR 0.6B (streaming)"
 url = "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"
 org = "NVIDIA"
@@ -259,6 +297,26 @@ measured = "NeMo（GPU）"
 measured_en = "NeMo (GPU)"
 note_ja = "2026-11-25 公開。Nemotron を日本語の対話向けに追加学習（FLEURS・CV の学習データを含む）。短い相づちを落とさなくなり、会話の CER が元の版の 0.183 から 0.128 に下がった。文字が出るまでの遅れは元と同じ 約 0.64 秒。speech.cpp なら GPU 約 150 ms"
 note_en = "Released 2026-11-25. Nemotron fine-tuned for Japanese dialogue (training includes FLEURS and CV). No longer drops short backchannels; conversation CER drops from 0.183 to 0.128. Text still appears ~0.64 s after each phoneme. ~150 ms on GPU with speech.cpp"
+
+[[asr]]
+name = "Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)"
+url = "https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese"
+org = "Parakeet"
+ja = "native"
+streaming = "true"
+runtime = "ONNX（Parapper。sherpa-onnx で読める形に写して測った）"
+runtime_en = "ONNX (Parapper; measured after converting it for sherpa-onnx)"
+size = "0.6B（q8 の encoder 620 MB）"
+size_en = "0.6B (q8 encoder 620 MB)"
+license = "OpenMDW-1.1"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.047, 0.144, 0.043, 0.097]
+overlap = ["reazonspeech", "cv"]
+measured = "sherpa-onnx・CPU・320 ms"
+measured_en = "sherpa-onnx, CPU, 320 ms"
+note_ja = "2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms"
+note_en = "Released 2026-12-08. Nemotron fine-tuned on ~44k hours of Japanese. Conversation 0.097 is the best true-streaming result (DeNA's dialogue model: 0.126). ~850 ms per utterance on CPU, ~570 ms from phoneme to text"
 
 [[asr]]
 name = "Kotoba-Whisper v2.2"
@@ -586,8 +644,8 @@ url = "https://huggingface.co/Aratako/Irodori-TTS-v5-Small"
 org = "Aratako"
 ja = "native"
 streaming = "no"
-runtime = "PyTorch（v5 のコード）"
-runtime_en = "PyTorch (v5 code)"
+runtime = "PyTorch（v5 のコード）, speech.cpp 0.15.0 以降（GGUF）"
+runtime_en = "PyTorch (v5 code), speech.cpp 0.15.0+ (GGUF)"
 size = "1.19B（FP32 約 4.5 GB、torchao の量子化版 約 1.2〜1.4 GB）"
 size_en = "1.19B (FP32 ~4.5 GB, torchao quantized ~1.2-1.4 GB)"
 license = "MIT（なりすましなどの禁止事項つき）"
@@ -600,8 +658,31 @@ utmos = 3.45
 first_voice_ms = nan
 measured = "PyTorch・BF16・40 ステップ"
 measured_en = "PyTorch, BF16, 40 steps"
-note_ja = "2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない"
-note_en = "Released 2026-12-07. Separate captions for voice and style, fine control with tags, and continuation. Slightly faster and more accurate than v4.1. Quantized builds halve GPU memory but are not faster"
+note_ja = "2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない。speech.cpp 0.16.0 なら 1 文 632 ms・GPU メモリ 2.0 GB"
+note_en = "Released 2026-12-07. Separate captions for voice and style, fine control with tags, and continuation. Slightly faster and more accurate than v4.1. Quantized builds halve GPU memory but are not faster. speech.cpp 0.16.0: 632 ms per sentence, 2.0 GB GPU"
+
+[[tts]]
+name = "Irodori-TTS v5 Small MF"
+url = "https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF"
+org = "Aratako"
+ja = "native"
+streaming = "true"
+runtime = "PyTorch（v5 のコード）, speech.cpp 0.16.0（GGUF）"
+runtime_en = "PyTorch (v5 code), speech.cpp 0.16.0 (GGUF)"
+size = "1.19B（speech.cpp の Q8_0 1.65 GB）"
+size_en = "1.19B (speech.cpp Q8_0 1.65 GB)"
+license = "MIT（なりすましなどの禁止事項つき）"
+license_en = "MIT (with restrictions such as no impersonation)"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+tts_ms = 161
+tts_cer = 0.002
+utmos = 3.11
+first_voice_ms = 68
+measured = "speech.cpp 0.16.0・Q8_0・クローン"
+measured_en = "speech.cpp 0.16.0, Q8_0, cloning"
+note_ja = "2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 225 ms・UTMOS 3.33（GPU メモリ 5.4 GB）、speech.cpp は 161 ms・1.9 GB"
+note_en = "Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB"
 
 [[tts]]
 name = "Irodori-TTS v4.1 Small"
