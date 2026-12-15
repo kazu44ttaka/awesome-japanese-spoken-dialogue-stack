@@ -50,6 +50,7 @@
 | Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA） | speech.cpp（150 ms） | speech.cpp（656 ms） |
 | Nemotron 3.5 ASR streaming ja v0.1（Parakeet） | sherpa-onnx（1.4 秒） | sherpa-onnx（846 ms） |
 | Kanaria v1.0（Parakeet） | sherpa-onnx（57 ms） | sherpa-onnx（85 ms） |
+| KLab-ASR v1.0 | speech.cpp（40 ms） | speech.cpp（286 ms） |
 | parakeet-ja-fazon | NeMo（55 ms） | NeMo（380 ms） |
 | Whisper large-v3-turbo | CrispASR（195 ms） | transformers（6.5 秒） |
 | LFM2.5-Audio-1.5B-JP | audio.cpp（143 ms） | audio.cpp（1.3 秒） |
@@ -275,12 +276,22 @@
 
 ### Kanaria v1.0（Parakeet）
 
-**精度が落ちない中で最も速いのは、GPU・CPU とも sherpa-onnx（57 ms・85 ms）。** CPU でも GPU とあまり変わらない速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。
+**精度が落ちない中で最も速いのは、GPU・CPU とも sherpa-onnx（57 ms・85 ms）。** CPU でも GPU とあまり変わらない速さ。GPU メモリを減らすなら speech.cpp（0.4 GB）だが、CPU では sherpa-onnx の 3 分の 1 の速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 公式の onnxruntime（CPU は q8・GPU は fp32） | 95 | 111 | 0.051 | 1.9 | 2.3 | 1.5 |  |
 | sherpa-onnx（CPU は q8・GPU は fp32） | 57 | 85 | 0.057 | 1.9 | 2.3 | 1.4 | ONNX Runtime 1.28 |
+| speech.cpp v0.18.1（Vulkan） | 60 | 257 | 0.054 | 0.5 | 0.4 | 0.3 |  |
+
+### KLab-ASR v1.0
+
+**精度が落ちない中で最も速いのは、GPU・CPU とも speech.cpp（40 ms・286 ms）。** Haas-ja と同じくらい速く、会話ではずっと正確。speech.cpp は精度が NeMo と同じで、GPU メモリは 5.1 → 0.8 GB。非商用。
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| NeMo | 48 | 331 | 0.022 | 14.8 | 4.9 | 3.4 |  |
+| speech.cpp v0.18.1（Vulkan） | 40 | 286 | 0.022 | 0.5 | 0.7 | 0.2 |  |
 
 ### parakeet-ja-fazon
 
@@ -396,6 +407,7 @@
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp（328 ms） | — |
 | ZONOS3-Mini | audio.cpp（225 ms） | — |
 | Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.4 秒） | — |
+| Phonon 40M ja（付属の声） | — | ptts（280 ms） |
 | Pocket TTS ja（CC BY 版・声 female_03） | — | pocket-tts（754 ms） |
 
 ### VOICEVOX（四国めたん）
@@ -692,6 +704,14 @@
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Ming-3.0-tts（PyTorch・BF16） | 4420 | — | 3899 ＊ | 0.002 | 2.96 | 0.96 | 1.341 | 9.6 | 3.3 | 2.9 | 数字などの正規化なし |
 
+### Phonon 40M ja（付属の声）
+
+**CPU は ptts（280 ms）。** CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。
+
+| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| ptts（Rust・CPU 8 スレッド） | — | 280 | 24 | 0.004 | 3.46 | — | 1.7 | 0.0 | 0.3 | q8 |
+
 ### Pocket TTS ja（CC BY 版・声 female_03）
 
 **精度が落ちない中で最も速いのは、CPU は pocket-tts（754 ms）。** CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。
@@ -798,14 +818,17 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | sherpa-kanaria-gpu | sherpa-onnx（fp32・GPU） | アプリの疑似ストリーミング | 149 / 304 | 149 / 307 | 286 / 332 | 0.018 | 100% |
 | speechcpp-qwen3-asr-0.6b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 151 / 314 | 155 / 323 | 320 / 369 | 0.047 | 99% |
 | crispasr-reazonspeech-nemo-v2 | CrispASR | アプリの疑似ストリーミング | 152 / 370 | 159 / 462 | 316 / 349 | 0.051 | 99% |
+| klab-asr | NeMo | アプリの疑似ストリーミング | 156 / 360 | 159 / 364 | 284 / 336 | 0.025 | 100% |
 | kanaria-gpu | 公式の onnxruntime（fp32・GPU） | アプリの疑似ストリーミング | 158 / 310 | 159 / 312 | 317 / 369 | 0.018 | 100% |
 | parakeet-ctc-1.1b-ja | parakeet-ctc-1.1b-ja | アプリの疑似ストリーミング | 163 / 327 | 171 / 372 | 309 / 356 | 0.044 | 99% |
+| speechcpp-kanaria | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 163 / 312 | 163 / 316 | 341 / 407 | 0.015 | 100% |
 | sherpa-sensevoice | sherpa-sensevoice | アプリの疑似ストリーミング | 166 / 310 | 168 / 324 | 304 / 341 | 0.036 | 99% |
 | crispasr-cohere-transcribe-2 | CrispASR | アプリの疑似ストリーミング | 167 / 322 | 168 / 324 | 420 / 508 | 0.011 | 100% |
 | speechcpp-qwen3-asr-1.7b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 167 / 341 | 170 / 348 | 378 / 454 | 0.038 | 99% |
 | crispasr-cohere-asr-ja-v0.1 | CrispASR | アプリの疑似ストリーミング | 172 / 351 | 177 / 365 | 427 / 508 | 0.017 | 100% |
 | crispasr-cohere-transcribe | CrispASR | アプリの疑似ストリーミング | 176 / 386 | 190 / 492 | 438 / 521 | 0.036 | 99% |
 | crispasr-sensevoice | CrispASR | アプリの疑似ストリーミング | 180 / 321 | 181 / 326 | 308 / 348 | 0.047 | 99% |
+| speechcpp-klab-asr | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 186 / 404 | 189 / 410 | 313 / 364 | 0.025 | 100% |
 | audiocpp-sensevoice | audio.cpp | アプリの疑似ストリーミング | 188 / 327 | 192 / 336 | 328 / 356 | 0.047 | 99% |
 | faster-whisper | faster-whisper | アプリの疑似ストリーミング | 194 / 397 | 219 / 421 | 457 / 532 | 0.026 | 100% |
 | cohere-transcribe-2-nano | cohere-transcribe-2-nano | アプリの疑似ストリーミング | 195 / 369 | 199 / 384 | 457 / 584 | 0.019 | 100% |
@@ -895,6 +918,7 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Qwen3-TTS 1.7B VoiceDesign（声を文章で指定） | audio.cpp | 24 | 25 / 40 | 753 | 710 | 逐次に届く・説明：落ち着いた若い女性の声 |
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp | 22 | 51 / 54 | 331 | 328 | 逐次に届く |
 | ZONOS3-Mini | audio.cpp | 61 | 88 / 97 | 240 | 225 | 逐次に届く |
+| Phonon 40M ja（付属の声） | ptts（Rust・CPU 8 スレッド） | 24 | 24 / 25 | 277 | 280 | 逐次に届く・q8 |
 | Pocket TTS ja（CC BY 版・声 female_03） | pocket-tts（PyTorch・CPU 8 スレッド） | 47 | 47 / 48 | 732 | 754 | 逐次に届く・6 層 |
 | Pocket TTS ja（CC BY 版・声 female_03） | pocket-tts（PyTorch・CPU 8 スレッド） | 123 | 123 / 126 | 1817 | 1876 | 逐次に届く・24 層 |
 

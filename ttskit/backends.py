@@ -63,6 +63,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（219 MB）"),
     BackendInfo("pocket-tts-ja-24l", "Pocket TTS ja 24 層（CC BY 版・CPU・ストリーミング・別の環境）",
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（1.3 GB）"),
+    BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
+                "ptts を別の環境 .venv-phonon に入れる。Hugging Face で利用条件に同意してログインしておく（75 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
                 "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/ref_ja.wav"),
     BackendInfo("moss_nano", "MOSS-TTS-Nano 0.1B（別の環境）", "MOSS-TTS-Nano を clone して入れる（別の環境 .venv-nano）"),
@@ -1040,6 +1042,38 @@ class PocketTTS:
             yield chunk.reshape(-1).float().numpy()
 
 
+class Phonon:
+    """Gradium の Phonon 40M ja（Pocket TTS と Mimi を基にした 4,000 万パラメータ。CC BY-NC 4.0）。
+
+    公式の実行系 ptts（Rust。PyTorch は要らない）で、CPU で動く。声はモデルに付いてくる 1 つ。
+    設定: quant（q8 / q4k）、threads。
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        import ptts
+
+        ptts.set_num_threads(int(cfg.get("threads", 8)))
+        self.tts = ptts.TTS("hf://gradium/phonon-40m-ja", device="cpu", lang="ja", quant=str(cfg.get("quant", "q8")))
+        self.can_stream = True
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("", "付属の声")]
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.tts.sample_rate)
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        return np.asarray(self.tts.synth(text), dtype=np.float32), self.sample_rate
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        with self.tts.stream(text) as chunks:
+            yield from (np.asarray(c, dtype=np.float32) for c in chunks)
+
+
 class MingTTS3:
     """Ming-3.0-tts-0.5B（inclusionAI。MIT）。公式リポジトリ（GitHub）の ming_tts.MingTTS を使う。
 
@@ -1177,7 +1211,7 @@ _LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "ming-3.0-tts": "MingTTS3",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",

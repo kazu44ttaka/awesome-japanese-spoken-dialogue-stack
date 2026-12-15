@@ -15,18 +15,22 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
-| Fast, accurate ASR on GPU | Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
+| Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
 | ASR on CPU only | Kanaria v1.0 (sherpa-onnx): 85 ms per utterance<br>ReazonSpeech k2-v2 (sherpa-onnx): 94 ms |
 | Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 62 ms from phoneme to text<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 94 ms |
 | True streaming ASR | Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): conversation CER 0.097<br>Nemotron 0.6B ja dialogue, DeNA (speech.cpp): 0.126 |
 | Fast TTS | VOICEVOX (voicevox_core): 53 ms per sentence<br>Supertonic 3 (audio.cpp): 91 ms<br>Style-Bert-VITS2: 114 ms |
-| TTS on CPU only | Pocket TTS ja (pocket-tts): 47 ms to first audio<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
+| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
 | Voice cloning | Irodori-TTS v5 Small MF (speech.cpp): 68 ms to first audio<br>Qwen3-TTS 1.7B (audio.cpp): 92 ms |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 25 ms to first audio<br>Irodori-TTS v5 Small (speech.cpp): 531 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-16**
+- ASR: added KLab-ASR v1.0; measured Kanaria v1.0 on speech.cpp too
+- TTS: added Phonon 40M ja
 
 **2026-12-15**
 - Rewrote the README and model details for readability
@@ -78,13 +82,14 @@ See the [changelog](CHANGELOG.md) (in Japanese) for how values changed.
 
 ## ASR
 
-Ten main models, sorted by conversation CER. **[All models and all four test sets →](docs/models.en.md#asr)**
+Main models, sorted by conversation CER. **[All models and all four test sets →](docs/models.en.md#asr)**
 
 | Model | Conversation CER | Read speech CER | GPU ms | CPU ms | Phoneme→text ms | Streaming | Commercial | In short |
 |---|---:|---:|---:|---:|---:|---|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | pseudo | yes | Among the best on both conversation and read speech |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | pseudo | yes | Strong on conversation; degrades on broadcast speech |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | pseudo | yes | Fast even on CPU; strong on conversation |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 40 | 286 | 156 | pseudo | no | Fast and strong on conversation; no punctuation |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | pseudo | yes | High accuracy on every set; slow even on GPU |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | yes | yes | Best true-streaming model on conversation |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | pseudo | yes | Earliest text while the user is speaking |
@@ -101,7 +106,7 @@ Ten main models, sorted by conversation CER. **[All models and all four test set
 
 ## TTS
 
-Ten main models, sorted by time per sentence. **[All models →](docs/models.en.md#tts)**
+Main models, sorted by time per sentence. **[All models →](docs/models.en.md#tts)**
 
 | Model | ms/sentence | First audio ms | Reading CER | Naturalness (UTMOS) | Commercial | In short |
 |---|---:|---:|---:|---:|---|---|
@@ -109,11 +114,12 @@ Ten main models, sorted by time per sentence. **[All models →](docs/models.en.
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | yes | Highest estimated naturalness |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | per voice/model | Fast and accurate; voices per trained model |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 68 | 0.002 | 3.11 | yes | Fast cloning from reference audio |
+| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | **24** | 0.004 | 3.46 | no | Earliest first audio, on CPU alone |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 398 ＊ | 0.004 | 3.85 | per voice/model | Easy to install; natural voices |
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 399 | 0.013 | 3.39 | yes | Cloning; needs katakana input |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 531 | 0.005 | 3.29 | yes | Voice and style set by captions and tags |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 92 | 0.005 | 4.00 | yes | Cloning, or a voice described in words |
-| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | **47** | 0.004 | 3.24 | yes | Runs on CPU only (times are on CPU) |
+| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 47 | 0.004 | 3.24 | yes | Runs on CPU only (times are on CPU) |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | yes | Cloning from ~5 s of audio |
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done

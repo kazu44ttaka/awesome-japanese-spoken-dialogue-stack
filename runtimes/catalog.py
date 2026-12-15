@@ -74,6 +74,9 @@ ASR: dict[str, dict[str, dict]] = {
         "haas-ja-dialogue": {"model": "haas-ja-v1.0-dialogue", "exe": "v0.14.0"},
         "parakeet-tdt-ctc-0.6b-ja-dialogue": {"model": "parakeet-tdt_ctc-0.6b-ja-dialogue", "exe": "v0.14.0"},
         "nemotron-streaming-ja-dialogue": {"model": "nemotron-3.5-asr-streaming-0.6b-ja-dialogue", "exe": "v0.14.0"},
+        # KLab-ASR（0.17.0 から）と Kanaria（0.18.0 から、公式のアプリと同じく前後に 0.32 秒の無音を足す）
+        "klab-asr": {"model": "klab-asr-v1.0", "exe": "v0.18.1"},
+        "kanaria": {"model": "kanaria-v1.0", "exe": "v0.18.1"},
     },
     "audiocpp": {
         # ライブ認識（ストリーミング）は language を付けると「知らないオプション」で断られる
@@ -183,7 +186,7 @@ MODEL_LABELS = {
     "nemotron-streaming-ja-dialogue": "Nemotron 3.5 streaming 0.6B ja 対話版（DeNA）",
     "granite-4.0-1b": "Granite 4.0 1B Speech", "granite-4.1-2b": "Granite Speech 4.1 2B",
     "voxtral-realtime": "Voxtral Mini 4B Realtime", "nemotron-streaming": "Nemotron 3.5 streaming 0.6B",
-    "vibevoice-asr": "VibeVoice-ASR", "lfm2.5-audio-jp": "LFM2.5-Audio-1.5B-JP", "anime-whisper": "anime-whisper",
+    "vibevoice-asr": "VibeVoice-ASR", "klab-asr": "KLab-ASR v1.0", "kanaria": "Kanaria v1.0", "lfm2.5-audio-jp": "LFM2.5-Audio-1.5B-JP", "anime-whisper": "anime-whisper",
     "whisper-large-v3-turbo": "Whisper large-v3-turbo",
     # TTS
     "qwen3-tts-0.6b-base": "Qwen3-TTS 0.6B Base", "qwen3-tts-0.6b-customvoice": "Qwen3-TTS 0.6B CustomVoice",

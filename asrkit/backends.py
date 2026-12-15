@@ -94,6 +94,7 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("parakeet-nemotron-ja", "Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx・320 ms・真のストリーミング）",
                 "sherpa-onnx", True, True),
     BackendInfo("parakeet-ja-fazon", "parakeet-ja-fazon（NeMo・専用の環境）", "nemo", True),
+    BackendInfo("klab-asr", "KLab-ASR v1.0（NeMo・専用の環境・非商用）", "nemo", True),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -312,6 +313,7 @@ _VENV_MODELS = {
     "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "parakeet-ja-fazon": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    "klab-asr": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "moonshine-voice-small-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
     "moonshine-voice-tiny-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
 }
@@ -988,6 +990,7 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "moonshine-voice-small-ja": lambda: MoonshineVoice("small"),
         "kanaria": lambda: KanariaONNX(threads, device=device),
         "parakeet-ja-fazon": lambda: NemoASR("FazonNexus/parakeet-ja-fazon", "parakeet-ja-fazon.nemo", device),
+        "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),
         "voxtral-realtime": lambda: VoxtralRealtime("mistralai/Voxtral-Mini-4B-Realtime-2602", device),

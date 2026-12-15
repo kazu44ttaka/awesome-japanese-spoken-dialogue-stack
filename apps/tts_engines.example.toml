@@ -179,3 +179,11 @@ hf_cache = "models/hf"
 repo_dir = "models/src/Ming-3.0-tts"
 model = "inclusionAI/Ming-3.0-tts-0.5B"
 device = "cuda"
+
+# Phonon 40M ja（gradium/phonon-40m-ja。CC BY-NC 4.0 で非商用）。CPU で動く。別の環境 .venv-phonon に ptts を入れ、
+# Hugging Face で利用条件に同意してログインしておく
+["phonon-40m-ja"]
+python = ".venv-phonon/Scripts/python.exe"
+hf_cache = "models/hf"
+quant = "q8"   # q4k もある
+threads = 8

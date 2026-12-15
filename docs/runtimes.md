@@ -66,6 +66,7 @@ export SPEECH_MODEL_DIR="$PWD/../../speechcpp"   # モデルの置き場所（�
 - サーバーの `model` に名前を渡すと 404 になることがあるので、1 モデルだけ読み込んで `model` を省く
 - Irodori は声の指定が必須。参照音声なしなら `voice` に `none` を渡す
 - DeNA の対話版 3 種（Haas-ja・Parakeet TDT-CTC・Nemotron streaming）は v0.14.0 から。ほかの構成の値を変えないよう、v0.14.0 は `models/src/speechcpp-bin-0140/` に別に入れ、この 3 つだけに使っている（`runtimes/servers.py` の `SPEECHCPP_EXES`。`speech-0.14.0-windows-x64-vulkan.zip` の sha256 fab2f6b64809ac5087a157d6f886f33cf25f0180c6b4db9ea7af0109d86f09d0）
+- KLab-ASR（`klab-asr-v1.0`。0.17.0 から）と Kanaria（`kanaria-v1.0`。0.18.0 から、公式のアプリと同じく前後に 0.32 秒の無音を足す）は v0.18.1 で動かし、`models/src/speechcpp-bin-0181/` に別に入れた（`speech-0.18.1-windows-x64-vulkan.zip` の sha256 aa4221da68a04693195ee534a5370d54c0a5564728d98b71d80e46a391bf3695）
 - Irodori-TTS v5（`irodori-tts-v5`。0.15.0 から）と v5 Small MF（`irodori-tts-v5-mf`。0.16.0 から）は v0.16.0 で動かし、`models/src/speechcpp-bin-0160/` に別に入れた（`speech-0.16.0-windows-x64-vulkan.zip` の sha256 b659f3cefd35909c14749cb8f7fff4c75550dd4bd510e0954d0b8393412e6e03）。TTS も catalog の `"exe"` で版を選ぶ。v5 MF は声の文章指定を受け付けない（`voice_caption` は `unsupported`）ので、参照音声を声 `ref` として足して使う
 
 ## このリポジトリから使う
@@ -129,6 +130,8 @@ uv venv .venv-gptsovits --python 3.12
 uv pip install --python .venv-gptsovits/Scripts/python.exe torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
 # Moonshine Streaming ja の公式の実行系（moonshine-voice。量子化 ONNX・CPU。モデルは models/moonshine に取る）
 uv venv .venv-moonshine --python 3.11 && uv pip install --python .venv-moonshine/Scripts/python.exe moonshine-voice soundfile
+# Phonon 40M ja（公式の実行系 ptts。CPU。Hugging Face で利用条件に同意し、hf auth login しておく）
+uv venv .venv-phonon --python 3.11 && uv pip install --python .venv-phonon/Scripts/python.exe ptts numpy soundfile psutil huggingface_hub
 # Pocket TTS ja（pocket-tts 3.3 以降。CPU で動くので PyTorch は PyPI の CPU 版のまま）
 uv venv .venv-pocket --python 3.11 && uv pip install --python .venv-pocket/Scripts/python.exe "pocket-tts>=3.3" soundfile
 # Ming-3.0-tts 0.5B（requirements.txt の torch 2.6 は RTX 50 系で動かないので 2.8 の CUDA 12.8 版にする。pynini は入れない）

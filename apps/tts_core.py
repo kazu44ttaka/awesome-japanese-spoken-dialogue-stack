@@ -9,7 +9,7 @@
 - 状態は MaAI-SDS と同じ 4 つ: 停止（stopped）・起動中（starting）・稼働（running）・異常（error）
 - 「デバイス」は、エンジンが GPU / CPU を選べるときだけ選べる（設定の device / acceleration / --use_gpu に入れる）
 - 「文ごとに合成」を入れると、文に分けて 1 文ずつ合成し、できた文から渡す（音声対話と同じ）
-- ストリーミング合成ができるエンジン（can_stream。いまは voicevox_core 0.17.1 と Pocket TTS ja）は、文の途中でも届いた音から渡す
+- ストリーミング合成ができるエンジン（can_stream。いまは voicevox_core 0.17.1 と Pocket TTS ja・Phonon 40M ja）は、文の途中でも届いた音から渡す
 
 結果は emit(kind, ...) で知らせる（別のスレッドから呼ばれる）:
     ("state", state, 説明)  ("voices", [(id, 表示名), ...])  ("status", 文)  ("error", 文)
@@ -59,6 +59,7 @@ FIXED_DEVICE: dict[str, str] = {
     "supertonic": "CPU",
     "pocket-tts-ja": "CPU",
     "pocket-tts-ja-24l": "CPU",
+    "phonon-40m-ja": "CPU",
     "supertonic_cpp": "GPU（CUDA のサーバー）",
     "mio": "サーバーのビルドによる",
     "zonos3": "GPU（CUDA のサーバー）",

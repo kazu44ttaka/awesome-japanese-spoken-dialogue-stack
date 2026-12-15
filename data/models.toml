@@ -576,6 +576,35 @@ note_ja = "どの評価データでも上位（FLEURS は学習との重なり�
 note_en = "Top tier everywhere (FLEURS may overlap its training data). ~160 ms with CrispASR (0.4-1 s with funasr). Recognition cannot keep up with the 0.25 s interval, so partial text lags by ~540 ms and the final text takes ~1.3 s after speech ends"
 
 [[asr]]
+name = "KLab-ASR v1.0"
+url = "https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0"
+org = "豊橋技術科学大学"
+org_en = "Toyohashi University of Technology"
+ja = "native"
+streaming = "pseudo"
+runtime = "NeMo, speech.cpp"
+size = "0.6B（q8 約 0.65 GB）"
+size_en = "0.6B (q8 ~0.65 GB)"
+license = "CC-BY-NC-4.0"
+commercial = "no"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.017, 0.089, 0.018, 0.091]
+gpu_ms = 40
+cpu_ms = 286
+phoneme_ms = 156
+phoneme_p90_ms = 360
+phoneme_runtime = "NeMo"
+speed_runtime = "GPU speech.cpp・CPU speech.cpp"
+overlap = ["reazonspeech"]
+measured = "NeMo"
+measured_en = "NeMo"
+main = true
+short_ja = "速くて会話に強い。句読点なし"
+short_en = "Fast and strong on conversation; no punctuation"
+note_ja = "2026-12-11 公開。日本語専用で、ReazonSpeech・J-CHAT・YODAS の約 5.8 万時間で学習。会話 0.091 は Haas-ja（0.123）よりはっきりよく、GPU の速さは同じくらい。句読点を出さず、フィラーや冒頭の感動詞を落とすことがある。非商用"
+note_en = "Released 2026-12-11. Japanese-only, trained on ~58k hours (ReazonSpeech, J-CHAT, YODAS). Conversation 0.091 is clearly better than Haas-ja (0.123) at about the same GPU speed. No punctuation; may drop fillers and leading interjections. Non-commercial"
+
+[[asr]]
 name = "Haas-ja v1.0"
 url = "https://huggingface.co/third-intelligence/Haas-ja-v1.0"
 org = "Third Intelligence"
@@ -1299,6 +1328,32 @@ measured = "PyTorch"
 measured_en = "PyTorch"
 note_ja = "CPU で動く 0.1B。漢字の読み間違いが多い"
 note_en = "0.1B model that runs on CPU. Frequent kanji misreadings"
+
+[[tts]]
+name = "Phonon 40M ja"
+url = "https://huggingface.co/gradium/phonon-40m-ja"
+org = "Gradium"
+ja = "native"
+streaming = "true"
+runtime = "ptts（Rust・Python・ブラウザ）, PyTorch（transformers）"
+runtime_en = "ptts (Rust, Python, browser), PyTorch (transformers)"
+size = "40M（q8 75 MB）"
+size_en = "40M (q8 75 MB)"
+license = "CC-BY-NC-4.0（Hugging Face で利用条件への同意が要る）"
+license_en = "CC-BY-NC-4.0 (gated on Hugging Face)"
+commercial = "no"
+bench = "benchmarks/2026-11-runtimes.md"
+tts_ms = 280
+tts_cer = 0.004
+utmos = 3.46
+first_voice_ms = 24
+measured = "ptts・CPU 8 スレッド・q8"
+measured_en = "ptts, CPU, 8 threads, q8"
+main = true
+short_ja = "CPU だけで最も早く声が出る"
+short_en = "Earliest first audio, on CPU alone"
+note_ja = "2026-12-09 公開。Pocket TTS と Mimi を基にした小型モデル。CPU だけで最初の声まで 24 ms、RAM 約 0.3 GB、読みもほぼ正確。時間は CPU の値。声は付属の 1 つ。非商用"
+note_en = "Released 2026-12-09. A small model built on Pocket TTS and Mimi. 24 ms to first audio on CPU alone with ~0.3 GB RAM and near-perfect readings. Times are on CPU. One built-in voice. Non-commercial"
 
 [[tts]]
 name = "Pocket TTS ja"

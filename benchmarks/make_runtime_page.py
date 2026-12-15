@@ -67,7 +67,9 @@ ASR_GROUPS = [
     ("Nemotron 3.5 ASR streaming ja v0.1（Parakeet）", [("parakeet-nemotron-ja", "sherpa-onnx（q8・320 ms）",
                                                     "配布の ONNX を sherpa-onnx 用に写した")]),
     ("Kanaria v1.0（Parakeet）", [("kanaria", "公式の onnxruntime（CPU は q8・GPU は fp32）", ""),
-                                 ("sherpa-kanaria", "sherpa-onnx（CPU は q8・GPU は fp32）", "ONNX Runtime 1.28")]),
+                                 ("sherpa-kanaria", "sherpa-onnx（CPU は q8・GPU は fp32）", "ONNX Runtime 1.28"),
+                                 ("speechcpp-kanaria", "speech.cpp v0.18.1（Vulkan）", "")]),
+    ("KLab-ASR v1.0", [("klab-asr", "NeMo", ""), ("speechcpp-klab-asr", "speech.cpp v0.18.1（Vulkan）", "")]),
     ("parakeet-ja-fazon", [("parakeet-ja-fazon", "NeMo", "Parakeet TDT-CTC 0.6B ja を配信の雑談で追加学習")]),
     ("Whisper large-v3-turbo", [("whisper-large-v3-turbo", "transformers", ""),
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
@@ -141,6 +143,7 @@ TTS_GROUPS = [
     ("LFM2.5-Audio-1.5B-JP（TTS）", [("lfm_audio", "liquid-audio（PyTorch）", ""), ("audiocpp-lfm2.5-audio-jp", "", "")]),
     ("ZONOS3-Mini", [("zonos3", "ZONOS3 の ggml サーバー", ""), ("audiocpp-zonos3-mini", "", "")]),
     ("Ming-3.0-tts 0.5B（クローン）", [("ming-3.0-tts", "Ming-3.0-tts（PyTorch・BF16）", "数字などの正規化なし")]),
+    ("Phonon 40M ja（付属の声）", [("phonon-40m-ja", "ptts（Rust・CPU 8 スレッド）", "q8")]),
     ("Pocket TTS ja（CC BY 版・声 female_03）", [("pocket-tts-ja", "pocket-tts（PyTorch・CPU 8 スレッド）", "6 層"),
                                              ("pocket-tts-ja-24l", "pocket-tts（PyTorch・CPU 8 スレッド）", "24 層")]),
 ]
@@ -148,8 +151,8 @@ TTS_GROUPS = [
 
 # GPU では測っていない構成 → CPU の結果の名前（表の CPU の欄に入れる）
 TTS_CPU_NAME = {"supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
-                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l"}
-TTS_CPU_ONLY = {"supertonic", "pocket-tts-ja", "pocket-tts-ja-24l"}
+                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja"}
+TTS_CPU_ONLY = {"supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
 
 
 def load(*parts: str) -> dict | None:
@@ -198,7 +201,8 @@ ASR_NOTE = {
     "Nemotron 3.5 ASR streaming 0.6B": "audio.cpp が飛び抜けて速いが、精度は NeMo より落ちる。",
     "Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）": "短い相づちをほとんど落とさなくなり、会話が元の版より大きくよい。",
     "Nemotron 3.5 ASR streaming ja v0.1（Parakeet）": "会話の精度は、真のストリーミングのモデルで最もよい。配布が CPU 向けの q8 だけなので、GPU ではかえって遅い。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。",
-    "Kanaria v1.0（Parakeet）": "CPU でも GPU とあまり変わらない速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。",
+    "Kanaria v1.0（Parakeet）": "CPU でも GPU とあまり変わらない速さ。GPU メモリを減らすなら speech.cpp（0.4 GB）だが、CPU では sherpa-onnx の 3 分の 1 の速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。",
+    "KLab-ASR v1.0": "Haas-ja と同じくらい速く、会話ではずっと正確。speech.cpp は精度が NeMo と同じで、GPU メモリは 5.1 → 0.8 GB。非商用。",
     "parakeet-ja-fazon": "短い発話に聞こえない文を足すことがあり、どの評価データでも元のモデルより悪い。",
     "Whisper large-v3-turbo": "faster-whisper はさらに速い（GPU 180 ms・CPU 3.5 秒）が、CER が少し悪い。",
     "LFM2.5-Audio-1.5B-JP": "CrispASR は同じ句をくり返すので、使うなら audio.cpp。",
@@ -226,6 +230,7 @@ TTS_NOTE = {
     "Kitten TTS 2": "audio.cpp で 3 倍以上速くなり、読みの正確さは同じ。",
     "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 8 倍速くなる。声は選べない。",
     "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、実時間より遅い。",
+    "Phonon 40M ja（付属の声）": "CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。",
     "Pocket TTS ja（CC BY 版・声 female_03）": "CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。",
 }
 TOL = 0.015  # 精度が落ちたとみなす CER の差（先頭の構成と比べる）
@@ -385,7 +390,7 @@ def stream_asr_table() -> str:
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
-APP_LABEL = {"fun-asr-mlt-nano": "funasr（PyTorch）", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
+APP_LABEL = {"fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 

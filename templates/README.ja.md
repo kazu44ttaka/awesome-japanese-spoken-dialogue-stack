@@ -14,18 +14,22 @@
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
-| GPU で速く正確に認識 | Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
+| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
 | CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
 | 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
 | 速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
-| CPU だけで読み上げ | Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
+| CPU だけで読み上げ | Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
 | 声を真似て読み上げ | Irodori-TTS v5 Small MF（speech.cpp）：最初の声まで 68 ms<br>Qwen3-TTS 1.7B（audio.cpp）：92 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 25 ms<br>Irodori-TTS v5 Small（speech.cpp）：531 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-16**
+- ASR：KLab-ASR v1.0 を追加。Kanaria v1.0 を speech.cpp でも測定
+- TTS：Phonon 40M ja を追加
 
 **2026-12-15**
 - README とモデルの詳細を読みやすく作り直し
@@ -77,7 +81,7 @@
 
 ## ASR（音声認識）
 
-主な 10 モデル。会話の CER が小さい順です。**[全モデルと 4 つの評価データの値 →](docs/models.md#asr音声認識)**
+主なモデル。会話の CER が小さい順です。**[全モデルと 4 つの評価データの値 →](docs/models.md#asr音声認識)**
 
 <!-- table:asr -->
 
@@ -89,7 +93,7 @@
 
 ## TTS（音声合成）
 
-主な 10 モデル。1 文の時間が短い順です。**[全モデル →](docs/models.md#tts音声合成)**
+主なモデル。1 文の時間が短い順です。**[全モデル →](docs/models.md#tts音声合成)**
 
 <!-- table:tts -->
 

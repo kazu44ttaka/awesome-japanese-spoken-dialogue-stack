@@ -44,6 +44,7 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | Moonshine Streaming ja（transformers） | なし（`.venv` の transformers 5.23 で動く） |
 | Kanaria v1.0（公式の onnxruntime） | `uv pip install --python .venv kaldi-native-fbank`。GPU で動かすには別の環境 `.venv-ort-gpu` に `"onnxruntime-gpu[cuda,cudnn]" kaldi-native-fbank numpy soundfile huggingface_hub`。重みは初回に取得。sherpa-onnx 版は追加なし |
 | Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx） | `uv pip install --python .venv onnx` のあと `python benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py` で、配布の ONNX を sherpa-onnx で読める形に写す（`models/parakeet-nemotron-ja-sherpa`） |
+| KLab-ASR v1.0（NeMo・非商用） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版（`speechcpp-klab-asr`）は v0.18.1 の実行ファイルが要る |
 | parakeet-ja-fazon（NeMo） | Haas-ja と同じ `.venv-haas` の子プロセスで動く |
 | Moonshine Streaming ja（moonshine-voice・真のストリーミング） | 別の環境 `.venv-moonshine` に `moonshine-voice soundfile`。`.venv` の asr_demo から選ぶと、その子プロセスで動く。モデルは初回に `models/moonshine` に取る（`MOONSHINE_VOICE_CACHE`） |
 | Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.57 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
@@ -106,6 +107,7 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | Kitten TTS 2 | 別の環境 `.venv-kitten` に `kittenml` | なし（初回に約 8 GB 取得）。商用で使うには Stellon Labs への登録が要る |
 | LFM2.5-Audio-1.5B-JP | 別の環境 `.venv-lfm`（Python 3.12）に `liquid-audio` | なし（初回に取得）。声は選べない |
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
+| Phonon 40M ja | 別の環境 `.venv-phonon` に `ptts numpy soundfile` | なし（初回に取得、75 MB）。CPU で動く。非商用で、Hugging Face で利用条件に同意してログインしておく。文の途中から再生するストリーミング |
 | Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
 | Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |
 | Irodori-TTS v5 | 別の環境 `.venv-irodori5`（Python 3.12）に v5 のコード（下） | なし（初回に取得）。v5 のコードは v4.1 を読めないので、v4.1 とは別の環境にする |
