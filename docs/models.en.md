@@ -3,7 +3,7 @@
 
 Scores, developer, size, license and notes for every listed model. Generated from data/models.toml by scripts/build_readme.py; do not edit.
 
-ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best without †. Streaming: "pseudo" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within +0.015 of the reference configuration on every test set. Phoneme→text is the time from the end of a phoneme until its text first appears, measured with the method in the Streaming column and picked by the same rule.
+ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best without †. Streaming: "pseudo" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within +0.015 of the reference configuration on every test set. Phoneme→text is the time from the end of a phoneme until its text first appears, measured with the method in the Streaming column and picked by the same rule. First audio marked ＊ arrives only when the whole sentence is done (median time per sentence).
 
 Commercial "conditional" means allowed under conditions such as a revenue cap; "unknown" means no license is stated. Licenses were checked on 2026-11-21; check the official page before use.
 
@@ -123,35 +123,35 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 
 ## TTS
 
-| Model | ms/sentence | Reading CER | UTMOS | First audio ms | Streaming | Measured with |
-|---|---:|---:|---:|---:|---|---|
-| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | yes | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
-| [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | — | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | — | — | [PyTorch, JVNV voice](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 0.002 | 3.11 | 68 | yes | [speech.cpp 0.16.0, Q8_0, cloning](../benchmarks/2026-11-runtimes.md) |
-| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | — | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 328 | 0.007 | 3.63 | 51 | yes | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | — | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 0.004 | 3.85 | — | — | [engine](../benchmarks/tts/2026-11-tts.md) |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | — | yes | [CrispASR, katakana](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | — | [speech.cpp 0.16.0, 40 steps](../benchmarks/2026-11-runtimes.md) |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | yes | [audio.cpp, 1.7B Base, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | **47** | yes | [CPU, 8 threads, 6 layers, CC BY version](../benchmarks/2026-11-runtimes.md) |
-| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | — | — | [C++ server](../benchmarks/tts/2026-11-tts.md) |
-| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | — | — | [audio.cpp, 1.7B, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 910 | 0.011 | 1.60 | — | — | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 1292 | 0.004 | 4.01 | 205 | — | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1334 | **0.000** | 3.45 | — | — | [PyTorch, 40 steps](../benchmarks/tts/2026-11-tts.md) |
-| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1364 | 0.006 | 3.85 | — | — | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
-| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1368 | 0.011 | 3.66 | — | yes | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 0.011 | 3.88 | 382 | yes | [PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | yes | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | — | yes | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
-| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | — | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | — | — | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
-| [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | — | — | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
-| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | — | — | — | — | yes | [—](../benchmarks/tts/2026-08-19.md) |
+| Model | ms/sentence | Reading CER | UTMOS | First audio ms | Measured with |
+|---|---:|---:|---:|---:|---|
+| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
+| [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch, JVNV voice](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 0.002 | 3.11 | 68 | [speech.cpp 0.16.0, Q8_0, cloning](../benchmarks/2026-11-runtimes.md) |
+| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 328 | 0.007 | 3.63 | 51 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 0.004 | 3.85 | 398 ＊ | [engine](../benchmarks/tts/2026-11-tts.md) |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | 399 | [CrispASR, katakana](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0, 40 steps](../benchmarks/2026-11-runtimes.md) |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | [audio.cpp, 1.7B Base, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | **47** | [CPU, 8 threads, 6 layers, CC BY version](../benchmarks/2026-11-runtimes.md) |
+| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ server](../benchmarks/tts/2026-11-tts.md) |
+| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | 764 ＊ | [audio.cpp, 1.7B, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 910 | 0.011 | 1.60 | 905 ＊ | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 1292 | 0.004 | 4.01 | 205 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1334 | **0.000** | 3.45 | 1474 ＊ | [PyTorch, 40 steps](../benchmarks/tts/2026-11-tts.md) |
+| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1364 | 0.006 | 3.85 | 1286 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1368 | 0.011 | 3.66 | 1327 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 0.011 | 3.88 | 382 | [PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
+| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
+| [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
 
 ### Developer, size and license (TTS)
 

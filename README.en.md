@@ -105,16 +105,16 @@ Ten main models, sorted by time per sentence. **[All models →](docs/models.en.
 |---|---:|---:|---:|---:|---|---|
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | 50 | **0.000** | 2.74 | per voice/model | Fastest, with no reading errors |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | yes | Highest estimated naturalness |
-| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | — | 0.002 | 2.61 | per voice/model | Fast and accurate; voices per trained model |
+| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | per voice/model | Fast and accurate; voices per trained model |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 68 | 0.002 | 3.11 | yes | Fast cloning from reference audio |
-| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | — | 0.004 | 3.85 | per voice/model | Easy to install; natural voices |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | — | 0.013 | 3.39 | yes | Cloning; needs katakana input |
+| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 398 ＊ | 0.004 | 3.85 | per voice/model | Easy to install; natural voices |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 399 | 0.013 | 3.39 | yes | Cloning; needs katakana input |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 531 | 0.005 | 3.29 | yes | Voice and style set by captions and tags |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 92 | 0.005 | 4.00 | yes | Cloning, or a voice described in words |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | **47** | 0.004 | 3.24 | yes | Runs on CPU only (times are on CPU) |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | yes | Cloning from ~5 s of audio |
 
-- **ms/sentence**: mean over 20 sentences. **First audio**: time until speech starts when streaming
+- **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
 - **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
 
 ## LLM

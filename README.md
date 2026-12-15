@@ -105,16 +105,16 @@
 |---|---:|---:|---:|---:|---|---|
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | 50 | **0.000** | 2.74 | 声・モデルごと | 最も速く、読みの誤りなし |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | 可 | 自然さの推定値が最も高い |
-| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | — | 0.002 | 2.61 | 声・モデルごと | 速く正確。声は学習したモデルごと |
+| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | 声・モデルごと | 速く正確。声は学習したモデルごと |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 68 | 0.002 | 3.11 | 可 | 参照音声の声を速く真似る |
-| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | — | 0.004 | 3.85 | 声・モデルごと | 導入が楽で、声が自然 |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | — | 0.013 | 3.39 | 可 | クローン。日本語はカタカナで渡す |
+| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 398 ＊ | 0.004 | 3.85 | 声・モデルごと | 導入が楽で、声が自然 |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 399 | 0.013 | 3.39 | 可 | クローン。日本語はカタカナで渡す |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 531 | 0.005 | 3.29 | 可 | 声と話し方を文章とタグで指定 |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 92 | 0.005 | 4.00 | 可 | クローンも、文章での声の指定もできる |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | **47** | 0.004 | 3.24 | 可 | CPU だけで動く（時間も CPU の値） |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | 可 | 5 秒の参照音声でクローン |
 
-- **1 文**：20 文の平均。**最初の声**：ストリーミングで声が出始めるまで
+- **1 文**：20 文の平均。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
 - **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので目安）
 
 ## LLM

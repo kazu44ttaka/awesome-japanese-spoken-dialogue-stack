@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -287,6 +288,14 @@ def asr_table() -> str:
     return "\n".join([*_overview(over), *out])
 
 
+def _first_voice(st: dict | None, d: dict | None) -> str:
+    """最初の声まで。ストリーミングを測っていない構成は、1 文を作り終えたときに届くので、1 文の時間の中央値に ＊ を付ける。"""
+    if st:
+        return ms(st, "p50_first_voice_ms")
+    synth = [r["synth_s"] for r in (d or {}).get("rows", []) if r.get("synth_s")]
+    return f"{int(statistics.median(synth) * 1000 + 0.5)} ＊" if synth else "—"
+
+
 def tts_table() -> str:
     out, over = [], []
     for model, rows in TTS_GROUPS:
@@ -311,7 +320,7 @@ def tts_table() -> str:
             st = load("tts_stream", f"{name}.json")
             rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
             sim = (f" {q['mean_spk_sim']:.2f} |" if q else " — |") if clone else ""
-            out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {ms(st, 'p50_first_voice_ms')} | {cer(d or c)} | "
+            out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {_first_voice(st, d)} | {cer(d or c)} | "
                        f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
         out.append("")
     return "\n".join([*_overview(over), *out])

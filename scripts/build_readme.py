@@ -123,11 +123,12 @@ def _score_cells(rows: list[dict], kind: str | None) -> list[list[str]]:
         known = [v for v, d in zip(vals, dagger) if v is not None and not d]
         best = round(better(known), nd) if known else None
         cells = []
-        for v, d in zip(vals, dagger):
+        for r, v, d in zip(rows, vals, dagger):
             if v is None:
                 cells.append("—")
             else:
-                text = f"{v:.{nd}f}" + ("†" if d else "")
+                star = field == "first_voice_ms" and r.get("first_voice_full")  # 1 文を作り終えてから届く
+                text = f"{v:.{nd}f}" + ("†" if d else "") + (" ＊" if star else "")
                 cells.append(f"**{text}**" if not d and round(v, nd) == best else text)
         cols.append(cells)
     return [list(c) for c in zip(*cols)]
@@ -229,9 +230,9 @@ def render_detail(rows: list[dict], lang: str, kind: str, prefix: str) -> str:
             if r.get("bench"):
                 measured = f"[{_cell(measured)}]({prefix}{r['bench']})"
             lines.append([_link(r, lang), *sc, *([_num(_score(r, k, None)) for k in ("gpu_ms", "cpu_ms")] + [_phoneme(r)] if extra else []),
-                          lab["streaming"][r["streaming"]], measured])
-        out += [_table([h[0], *lab["score_cols"][kind], *extra, h[3], "値を測った構成" if ja else "Measured with"],
-                       [False] + [True] * (n + len(extra)) + [False, False], lines), ""]
+                          *([lab["streaming"][r["streaming"]]] if extra else []), measured])
+        out += [_table([h[0], *lab["score_cols"][kind], *extra, *([h[3]] if extra else []), "値を測った構成" if ja else "Measured with"],
+                       [False] + [True] * (n + len(extra)) + [False] * (2 if extra else 1), lines), ""]
         out += [("### 開発元・大きさ・ライセンス" if ja else "### Developer, size and license") + f"（{kind.upper()}）" * ja + f" ({kind.upper()})" * (not ja), ""]
     out += [_table([h[0], h[1], h[2], h[4], h[5], h[6], h[7]], [False] * 7,
                    [[_link(r, lang), conv(r, "org"), lab["ja"].get(r.get("ja", ""), r.get("ja", "")), conv(r, "runtime"), conv(r, "size"),
@@ -257,7 +258,8 @@ DETAIL = {
                      "ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はその評価データで学習していて有利なもの、太字は † を除いた最良。"
                      "ストリーミングの ○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミングで測ったもの、— は測っていないもの。"
                      "速さ（GPU・CPU の ms）は、どの評価データでも CER の差が元の構成の +0.015 以内の実行系の中で最も速い値です。"
-                     "音素→文字は、音素を話し終えてから対応する文字が初めて出るまでの時間で、ストリーミングの列の方式で測りました（選び方は速さと同じ）。",
+                     "音素→文字は、音素を話し終えてから対応する文字が初めて出るまでの時間で、ストリーミングの列の方式で測りました（選び方は速さと同じ）。"
+                     "最初の声の ＊ は、ストリーミングせず 1 文を作り終えたときに届く時間（1 文の時間の中央値）です。",
                      "商用の「条件つき」は年商などの条件を満たせば使えるもの、「不明」はライセンスの記載が無いもの。"
                      "ライセンスは 2026-11-21 に公式ページで確かめました。使う前に公式ページを見てください。",
                      "[README に戻る](../README.md)"],
@@ -269,7 +271,8 @@ DETAIL = {
                      "ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best "
                      "without †. Streaming: \"pseudo\" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within "
                      "+0.015 of the reference configuration on every test set. Phoneme→text is the time from the end of a phoneme until its text first "
-                     "appears, measured with the method in the Streaming column and picked by the same rule.",
+                     "appears, measured with the method in the Streaming column and picked by the same rule. "
+                     "First audio marked ＊ arrives only when the whole sentence is done (median time per sentence).",
                      "Commercial \"conditional\" means allowed under conditions such as a revenue cap; \"unknown\" means no license "
                      "is stated. Licenses were checked on 2026-11-21; check the official page before use.",
                      "[Back to the README](../README.en.md)"],

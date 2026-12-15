@@ -91,7 +91,7 @@ Ten main models, sorted by time per sentence. **[All models →](docs/models.en.
 
 <!-- table:tts -->
 
-- **ms/sentence**: mean over 20 sentences. **First audio**: time until speech starts when streaming
+- **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
 - **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
 
 ## LLM
