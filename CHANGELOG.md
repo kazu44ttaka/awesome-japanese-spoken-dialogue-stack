@@ -10,6 +10,7 @@
 - README とモデルの詳細の ASR の表に、音素を話し終えてから文字が出るまでの時間を足した
 - TTS の「最初の声」の空欄を埋めた。ストリーミングしない構成は、1 文を作り終えたときに届く時間を ＊ 付きで載せた。CosyVoice3・VoxCPM2・MOSS-TTS-Local は測ってあった値の入れ忘れ
 - Fun-ASR-MLT-Nano-2512 の疑似ストリーミングを測った（音素→文字 538 ms）。測定スクリプトが遅いモデルの確定を待たずに次の発話へ進んでいたのを直した（ほかに影響があったのは、一覧に載せていない CrispASR の LFM2.5-Audio JP だけ）
+- [examples/tts/](examples/tts/README.md) を追加（Pocket TTS ja・Supertonic 3・VOICEVOX / AivisSpeech・Qwen3-TTS）。[examples/asr/](examples/asr/README.md) の sherpa-onnx の例に Kanaria v1.0 を足し、既定にした
 - **値の訂正**：Parakeet CTC 1.1B ja（CrispASR）の CPU の時間を 67 ms から 539 ms に直した。CPU の指定（`-ng`）が効かず GPU で動いていた。CPU で測るときは GPU を見えなくし、GPU メモリが増えたら警告を出すようにした
 - **説明の訂正**：Kanaria の公式の推論と sherpa-onnx で文字が変わる原因は、文脈の初めの埋め方ではなく、ONNX Runtime の版による量子化の計算の差だった
 - TTS の一覧の値を、読みの CER の差が +0.015 以内の実行系の中で最も速いものにそろえた。LFM2.5-Audio JP 2535 → 328 ms、Kitten TTS 2 3065 → 910 ms、ZONOS3-Mini 270 → 225 ms（どれも audio.cpp）、Irodori-TTS v5 Small 1028 → 632 ms（speech.cpp）

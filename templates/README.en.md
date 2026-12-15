@@ -30,7 +30,9 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 **2026-12-15**
 - Rewrote the README and model details for readability
 - ASR: measured Kanaria v1.0 on GPU and with pseudo-streaming; corrected the CPU time of Parakeet CTC 1.1B ja (CrispASR)
-- TTS: scores now follow the same rule as ASR, the fastest runtime without an accuracy loss
+- ASR: added phoneme-to-text latency to the table, including Fun-ASR-MLT-Nano
+- TTS: scores now follow the same rule as ASR, the fastest runtime without an accuracy loss; filled the missing first-audio times
+- Examples: added minimal TTS scripts and Kanaria v1.0 for ASR
 
 **2026-12-12**
 - ASR: added Kanaria v1.0, Nemotron 3.5 ASR Streaming Japanese (Parakeet) and parakeet-ja-fazon
@@ -120,7 +122,7 @@ Setup: [docs/runtimes.md](docs/runtimes.md) (in Japanese).
 ## Try it
 
 - [apps/](apps/README.md): a microphone ASR app and a TTS app (desktop and browser)
-- [examples/asr/](examples/asr/): minimal scripts that transcribe one WAV file
+- Minimal examples: [ASR](examples/asr/README.md) (transcribe one WAV file), [TTS](examples/tts/README.md) (save one sentence as WAV)
 
 ## Benchmarks
 

@@ -1,6 +1,7 @@
 """sherpa-onnx（CPU）の日本語対応モデルで WAV を 1 つ書き起こす。モデルは初回に自動でダウンロードする。
 
     pip install sherpa-onnx soundfile
+    python sherpa_onnx_ja.py input.wav                 # Kanaria v1.0（約 290 MB。huggingface_hub も要る）
     python sherpa_onnx_ja.py input.wav sensevoice
     python sherpa_onnx_ja.py input.wav parakeet-ctc
     python sherpa_onnx_ja.py input.wav reazonspeech-k2
@@ -29,6 +30,11 @@ MODELS = {
 
 
 def download(name: str, root: Path = Path("models")) -> Path:
+    if name == "kanaria":  # Parakeet 社が Hugging Face で配布している ONNX
+        from huggingface_hub import snapshot_download
+
+        files = [f"onnx/v1_0/{f}" for f in ("encoder.q8.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")]
+        return Path(snapshot_download("Parakeet-Inc/kanaria", allow_patterns=files)) / "onnx" / "v1_0"
     folder = root / MODELS[name]
     if not folder.is_dir():
         root.mkdir(exist_ok=True)
@@ -43,6 +49,9 @@ def download(name: str, root: Path = Path("models")) -> Path:
 
 def recognizer(name: str, d: Path) -> sherpa_onnx.OfflineRecognizer:
     R = sherpa_onnx.OfflineRecognizer
+    if name == "kanaria":
+        return R.from_transducer(encoder=str(d / "encoder.q8.onnx"), decoder=str(d / "decoder.onnx"),
+                                 joiner=str(d / "joiner.onnx"), tokens=str(d / "tokens.txt"), num_threads=8)
     if name == "sensevoice":
         return R.from_sense_voice(model=str(d / "model.int8.onnx"), tokens=str(d / "tokens.txt"),
                                   language="ja", use_itn=True)  # ITN を有効にすると句読点が付く
@@ -60,10 +69,10 @@ def recognizer(name: str, d: Path) -> sherpa_onnx.OfflineRecognizer:
         return R.from_funasr_nano(encoder_adaptor=str(d / "encoder_adaptor.int8.onnx"), llm=str(d / "llm.int8.onnx"),
                                   embedding=str(d / "embedding.int8.onnx"), tokenizer=str(d / "Qwen3-0.6B"),
                                   language="ja", itn=True, max_new_tokens=128)
-    raise SystemExit(f"model must be one of {', '.join(MODELS)}")
+    raise SystemExit(f"model must be one of kanaria, {', '.join(MODELS)}")
 
 
-wav, name = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "sensevoice"
+wav, name = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "kanaria"
 rec = recognizer(name, download(name))
 audio, sr = sf.read(wav, dtype="float32", always_2d=True)
 stream = rec.create_stream()

@@ -30,7 +30,9 @@
 **2026-12-15**
 - README とモデルの詳細を読みやすく作り直し
 - ASR：Kanaria v1.0 を GPU と疑似ストリーミングでも測定。Parakeet CTC 1.1B ja（CrispASR）の CPU の値を訂正
-- TTS：代表の値を、ASR と同じ決め方（精度が落ちない中で最も速い実行系）にそろえた
+- ASR：音素から文字が出るまでの時間を表に追加。Fun-ASR-MLT-Nano も測定
+- TTS：代表の値を、ASR と同じ決め方（精度が落ちない中で最も速い実行系）にそろえ、最初の声の空欄を埋めた
+- 例：TTS の最小の例を追加。ASR の例に Kanaria v1.0 を追加
 
 **2026-12-12**
 - ASR：Kanaria v1.0、Nemotron 3.5 ASR Streaming Japanese（Parakeet）、parakeet-ja-fazon を追加
@@ -120,7 +122,7 @@
 ## 動かして試す
 
 - [apps/](apps/README.md)：マイクで試す ASR アプリと、読み上げる TTS アプリ（デスクトップ・ブラウザ）
-- [examples/asr/](examples/asr/)：WAV を 1 つ書き起こす最小の例
+- 最小の例：[ASR](examples/asr/README.md)（WAV を 1 つ書き起こす）・[TTS](examples/tts/README.md)（文を 1 つ読み上げて WAV に保存）
 
 ## ベンチマーク
 
