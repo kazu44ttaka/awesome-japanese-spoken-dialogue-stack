@@ -247,7 +247,7 @@ DETAIL = {
            "intro": ["一覧に載せている全モデルの、測った値・開発元・大きさ・ライセンス・メモです。"
                      "data/models.toml から scripts/build_readme.py で作るので、直接は編集しません。",
                      "ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はその評価データで学習していて有利なもの、太字は † を除いた最良。"
-                     "ストリーミングの ○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミングで測ったもの。"
+                     "ストリーミングの ○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミングで測ったもの、— は測っていないもの。"
                      "速さ（GPU・CPU の ms）は、どの評価データでも CER の差が元の構成の +0.015 以内の実行系の中で最も速い値です。",
                      "商用の「条件つき」は年商などの条件を満たせば使えるもの、「不明」はライセンスの記載が無いもの。"
                      "ライセンスは 2026-11-21 に公式ページで確かめました。使う前に公式ページを見てください。",
@@ -258,7 +258,7 @@ DETAIL = {
            "intro": ["Scores, developer, size, license and notes for every listed model. "
                      "Generated from data/models.toml by scripts/build_readme.py; do not edit.",
                      "ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best "
-                     "without †. Streaming: \"pseudo\" re-recognises short segments. GPU/CPU ms is the fastest runtime whose CER stays within "
+                     "without †. Streaming: \"pseudo\" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within "
                      "+0.015 of the reference configuration on every test set.",
                      "Commercial \"conditional\" means allowed under conditions such as a revenue cap; \"unknown\" means no license "
                      "is stated. Licenses were checked on 2026-11-21; check the official page before use.",

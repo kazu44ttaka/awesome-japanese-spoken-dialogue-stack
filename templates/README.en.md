@@ -12,18 +12,18 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 
 ## Quick picks
 
-| Goal | Model (runtime) | Rough number |
-|---|---|---|
-| Fast, accurate ASR on GPU | Haas-ja v1.0 (speech.cpp) | ~40 ms per utterance |
-| ASR on CPU only | Kanaria v1.0 (sherpa-onnx) | ~85 ms per utterance |
-| Casual conversation | Cohere Transcribe 2 (CrispASR) | Conversation CER 0.086 |
-| Text while the user speaks | Parakeet TDT-CTC 0.6B ja (pseudo-streaming) | ~70 ms from phoneme to text |
-| True streaming ASR | Nemotron 3.5 ASR Streaming Japanese (sherpa-onnx) | Conversation CER 0.097 |
-| Fast TTS | VOICEVOX (voicevox_core) | ~50 ms per sentence |
-| TTS on CPU only | Pocket TTS ja (pocket-tts) | ~50 ms to first audio |
-| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp) | ~70 ms to first audio |
-| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp) | ~25 ms to first audio |
-| Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio) | ~30 ms to first token |
+| Goal | Models (runtime) and rough numbers |
+|---|---|
+| Fast, accurate ASR on GPU | Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
+| ASR on CPU only | Kanaria v1.0 (sherpa-onnx): 85 ms per utterance<br>ReazonSpeech k2-v2 (sherpa-onnx): 94 ms |
+| Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
+| Text while the user speaks | Parakeet TDT-CTC 0.6B ja (pseudo-streaming): ~70 ms from phoneme to text<br>Haas-ja v1.0 (pseudo-streaming): ~100 ms |
+| True streaming ASR | Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): conversation CER 0.097<br>Nemotron 0.6B ja dialogue, DeNA (speech.cpp): 0.126 |
+| Fast TTS | VOICEVOX (voicevox_core): 53 ms per sentence<br>Supertonic 3 (audio.cpp): 91 ms<br>Style-Bert-VITS2: 114 ms |
+| TTS on CPU only | Pocket TTS ja (pocket-tts): 47 ms to first audio<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
+| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp): 68 ms to first audio<br>Qwen3-TTS 1.7B (audio.cpp): 92 ms |
+| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 25 ms to first audio<br>Irodori-TTS v5 Small (speech.cpp): 531 ms |
+| Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
 
@@ -81,7 +81,7 @@ Ten main models, sorted by conversation CER. **[All models and all four test set
 
 - **CER**: character error rate on katakana readings; lower is better. "Conversation" is free two-person talk, "read speech" is FLEURS
 - **ms**: time to recognise one utterance (8.5 s on average), on the fastest runtime without an accuracy loss
-- **Streaming**: "pseudo" re-recognises short segments
+- **Streaming**: "pseudo" re-recognises short segments; — means not measured
 - **Bold** is the best of all models. Do not read small gaps as a ranking ([caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## TTS

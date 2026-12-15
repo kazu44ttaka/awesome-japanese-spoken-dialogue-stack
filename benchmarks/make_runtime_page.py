@@ -22,18 +22,18 @@ RT = {"crispasr": "CrispASR", "speechcpp": "speech.cpp（Vulkan）", "audiocpp":
 # (モデル, [(構成, 実行系の表示, 注)])
 ASR_GROUPS = [
     ("Haas-ja v1.0", [("haas-ja", "haas-asr（PyTorch・NeMo）", ""), ("speechcpp-haas-ja", "", ""),
-                      ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "", "※1")]),
+                      ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "", "前後の小さな別の声まで書き起こす")]),
     ("Haas-ja v1.0 対話版（DeNA）", [("haas-ja-dialogue", "haas-asr（PyTorch・NeMo）", ""),
                                   ("speechcpp-haas-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("ReazonSpeech NeMo v2", [("reazonspeech-nemo-v2", "NeMo", ""), ("speechcpp-reazonspeech-nemo-v2", "", ""),
-                              ("crispasr-reazonspeech-nemo-v2", "", "※1")]),
+                              ("crispasr-reazonspeech-nemo-v2", "", "前後の小さな別の声まで書き起こす")]),
     ("Parakeet TDT-CTC 0.6B ja", [("parakeet-tdt-ctc-0.6b-ja", "NeMo", ""),
                                   ("sherpa-parakeet-ctc", "sherpa-onnx（int8）", ""),
                                   ("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", ""),
-                                  ("crispasr-parakeet-tdt-ctc-0.6b-ja", "", "※1")]),
+                                  ("crispasr-parakeet-tdt-ctc-0.6b-ja", "", "前後の小さな別の声まで書き起こす")]),
     ("Parakeet TDT-CTC 0.6B ja 対話版（DeNA）", [("parakeet-tdt-ctc-0.6b-ja-dialogue", "NeMo", ""),
                                              ("speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
-    ("Parakeet CTC 1.1B ja", [("parakeet-ctc-1.1b-ja", "NeMo", ""), ("crispasr-parakeet-ctc-1.1b-ja", "", "※2")]),
+    ("Parakeet CTC 1.1B ja", [("parakeet-ctc-1.1b-ja", "NeMo", ""), ("crispasr-parakeet-ctc-1.1b-ja", "", "ギャルゲーの音声の版から変換された GGUF とみられる")]),
     ("Qwen3-ASR 0.6B", [("qwen3-asr-0.6b", "qwen-asr（PyTorch）", ""), ("sherpa-qwen3-asr", "sherpa-onnx（int8）", ""),
                         ("speechcpp-qwen3-asr-0.6b", "", ""), ("audiocpp-qwen3-asr-0.6b", "", ""),
                         ("crispasr-qwen3-asr-0.6b", "", "")]),
@@ -53,7 +53,7 @@ ASR_GROUPS = [
                                   ("crispasr-cohere-transcribe-2-nano", "CrispASR v0.8.57", "")]),
     ("Cohere ASR ja v0.1", [("crispasr-cohere-asr-ja-v0.1", "", "")]),
     ("Granite 4.0 1B Speech", [("granite-4.0-1b", "transformers", ""), ("crispasr-granite-4.0-1b", "", "Q4_K")]),
-    ("Granite 4.1 2B Speech", [("crispasr-granite-4.1-2b", "", "Q4_K・※3"), ("crispasr-granite-4.1-plus", "", "Plus 版"),
+    ("Granite 4.1 2B Speech", [("crispasr-granite-4.1-2b", "", "Q4_K。同じ句をくり返すことがある"), ("crispasr-granite-4.1-plus", "", "Plus 版"),
                                ("crispasr-granite-4.1-nar", "", "NAR 版。日本語に非対応（ローマ字の断片を出す）")]),
     ("Voxtral Mini 4B Realtime", [("voxtral-realtime", "transformers", ""), ("audiocpp-voxtral-realtime", "", ""),
                                   ("crispasr-voxtral-realtime", "", "")]),
@@ -71,7 +71,7 @@ ASR_GROUPS = [
     ("Whisper large-v3-turbo", [("whisper-large-v3-turbo", "transformers", ""),
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
                                 ("crispasr-whisper-large-v3-turbo", "", "whisper.cpp の ggml")]),
-    ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K・※3"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
+    ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K。同じ句をくり返すことがある"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
     ("Moonshine tiny-ja", [("moonshine-tiny-ja", "transformers", ""), ("crispasr-moonshine-tiny-ja", "", "F16・言語は auto で渡す")]),
     ("Moonshine base-ja", [("moonshine-base-ja", "transformers", ""), ("crispasr-moonshine-base-ja", "", "F16・言語は auto で渡す")]),
     ("Moonshine Streaming small-ja", [("moonshine-streaming-small-ja", "transformers", ""),
@@ -163,7 +163,7 @@ def runtime_label(name: str, label: str) -> str:
 
 
 def ms(d: dict | None, key: str = "mean_ms") -> str:
-    return "—" if not d or d.get(key) is None else f"{d[key]:.0f}"
+    return "—" if not d or d.get(key) is None else str(int(d[key] + 0.5))
 
 
 def cer(d: dict | None, key: str = "corpus_cer_kana") -> str:
@@ -178,49 +178,143 @@ def load_s(d: dict | None) -> str:
     return "—" if not d or d.get("load_s") is None else f"{d['load_s']:.1f}"
 
 
+# 表の上に置く、モデルごとの結論（1〜2 文）。どの実行系が最も速いかは結果から自動で書くので、ここには書かない
+ASR_NOTE = {
+    "Haas-ja v1.0": "元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。",
+    "Haas-ja v1.0 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
+    "ReazonSpeech NeMo v2": "speech.cpp にすると、精度は同じまま NeMo の 3 倍以上速い。",
+    "Parakeet TDT-CTC 0.6B ja": "話している途中の文字が最も早く出る（疑似ストリーミング）。",
+    "Parakeet TDT-CTC 0.6B ja 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
+    "Parakeet CTC 1.1B ja": "CrispASR 向けに配布されている GGUF は別の版からの変換とみられ、精度が大きく悪い。",
+    "Qwen3-ASR 0.6B": "LLM 型なので、ggml の実行系で大きく速くなる。",
+    "Qwen3-ASR 1.7B": "LLM 型なので、ggml の実行系で大きく速くなる。",
+    "Fun-ASR-Nano-2512": "audio.cpp と sherpa-onnx は、元の実装より精度が落ちる。",
+    "Fun-ASR-MLT-Nano-2512": "CrispASR は GPU で 4 倍速いが、精度が落ちる評価データがある。",
+    "Cohere Transcribe 2": "CrispASR は精度が PyTorch と同じで、約 2 倍速い。",
+    "Cohere Transcribe 2 Nano": "CrispASR は精度が PyTorch と同じで、約 2 倍速い。CPU でも使える速さ。",
+    "Granite 4.1 2B Speech": "Plus 版は 2B と同じくらい。NAR 版は日本語に対応していない。",
+    "Voxtral Mini 4B Realtime": "PyTorch は遅すぎて対話に使えないが、ggml の実行系なら 1.3 秒ほど。",
+    "Nemotron 3.5 ASR streaming 0.6B": "audio.cpp が飛び抜けて速いが、精度は NeMo より落ちる。",
+    "Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）": "短い相づちをほとんど落とさなくなり、会話が元の版より大きくよい。",
+    "Nemotron 3.5 ASR streaming ja v0.1（Parakeet）": "会話の精度は、真のストリーミングのモデルで最もよい。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。",
+    "Kanaria v1.0（Parakeet）": "CPU でも GPU とあまり変わらない速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。",
+    "parakeet-ja-fazon": "短い発話に聞こえない文を足すことがあり、どの評価データでも元のモデルより悪い。",
+    "Whisper large-v3-turbo": "faster-whisper はさらに速い（GPU 180 ms・CPU 3.5 秒）が、CER が少し悪い。",
+    "LFM2.5-Audio-1.5B-JP": "CrispASR は同じ句をくり返すので、使うなら audio.cpp。",
+    "Moonshine tiny-ja": "CrispASR は GPU で約 3 倍速いが、放送の話し言葉の精度が落ちる。",
+    "Moonshine base-ja": "CrispASR は GPU で 2 倍以上速いが、放送の話し言葉の精度が落ちる。",
+    "Moonshine Streaming small-ja": "公式の moonshine-voice は、途中の文字を約 0.56 秒ごとにしか出さない。",
+    "anime-whisper": "CrispASR 向けの変換版は精度が大きく落ちる。",
+}
+TTS_NOTE = {
+    "VOICEVOX（四国めたん）": "0.17.1 からストリーミングできるが、1 文がもともと約 50 ms なので短い文ではほとんど早まらない。",
+    "Irodori-TTS v5 Small": "torchao の量子化版は GPU メモリが約半分になるが、速くはならない。",
+    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。",
+    "Irodori-TTS v4.1 Small MF": "CPU では 1 文 4 秒以上かかり、対話には向かない。",
+    "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
+    "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
+    "CosyVoice3 0.5B（クローン・カタカナで入力）": "日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。",
+    "MOSS-TTS-Nano（クローン）": "audio.cpp は 10 倍速いが、もともと多い漢字の読み間違いがさらに増える。",
+    "MOSS-TTS-Local v1.5（クローン）": "audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR。",
+    "VoxCPM2（クローン）": "audio.cpp のほうが速く、最初の声も早い（58 ms）が、読みの CER が悪い。",
+    "MioTTS": "CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。",
+    "Confucius4-TTS（クローン）": "日本語は読みが大きく崩れた。",
+    "Style-Bert-VITS2 JP-Extra": "声と自然さは学習したモデルで変わる。ここの値は例の声（JVNV）のもの。",
+    "GPT-SoVITS v2ProPlus（クローン）": "学習なしのクローンで自然さの推定値が高いが、1 文 2 秒ほどかかる。",
+    "Qwen3-TTS 1.7B VoiceDesign（声を文章で指定）": "最初の声が出るのが特に早い。",
+    "Kitten TTS 2": "audio.cpp で 3 倍以上速くなり、読みの正確さは同じ。",
+    "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 8 倍速くなる。声は選べない。",
+    "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、実時間より遅い。",
+    "Pocket TTS ja（CC BY 版・声 female_03）": "CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。",
+}
+TOL = 0.015  # 精度が落ちたとみなす CER の差（先頭の構成と比べる）
+
+
+def _fastest(cands: list[tuple[str, float | None, float | None]], ref: float | None) -> tuple[str, float] | None:
+    """(実行系, ms, CER) から、CER が ref +TOL 以内で最も速いもの。"""
+    ok = [(t, n) for n, t, c in cands if t is not None and (c is None or ref is None or c - ref <= TOL)]
+    return (min(ok)[1], min(ok)[0]) if ok else None
+
+
+def _worst_gap(name: str, ref: str) -> float:
+    """4 つの評価データの中で、先頭の構成より CER が最も悪くなった差（両方で測ったものだけ）。"""
+    gaps = [0.0]
+    for ds in ("fleurs-ja", "reazonspeech-test", "cv8-ja", "magichub-conv"):
+        a, b = load(ds, f"{name}.json"), load(ds, f"{ref}.json")
+        if a and b:
+            gaps.append(a["corpus_cer_kana"] - b["corpus_cer_kana"])
+    return max(gaps)
+
+
+def _short_rt(label: str) -> str:
+    return label.split("（")[0].split(" v0.")[0]
+
+
+def _t(v: float) -> str:
+    return f"{v / 1000:.1f} 秒" if v >= 1000 else f"{int(v + 0.5)} ms"
+
+
+def _conclusion(gpu, cpu, note: str, many: bool) -> str:
+    if gpu and cpu and gpu[0] == cpu[0]:
+        x = [f"GPU・CPU とも {gpu[0]}（{_t(gpu[1])}・{_t(cpu[1])}）"]
+    else:
+        x = [f"{d} は {r}（{_t(v)}）" for d, b in (("GPU", gpu), ("CPU", cpu)) if b for r, v in [b]]
+    auto = ("精度が落ちない中で最も速いのは、" if many else "") + "、".join(x) + ("。" if x else "")
+    return f"**{auto}** {note}".strip()
+
+
+def _overview(rows: list[tuple]) -> list[str]:
+    f = lambda b: "—" if not b else f"{b[0]}（{_t(b[1])}）"  # noqa: E731
+    return ["| モデル | GPU で最速 | CPU で最速 |", "|---|---|---|", *(f"| {m} | {f(g)} | {f(c)} |" for m, g, c in rows), ""]
+
+
 def asr_table() -> str:
-    out = []
+    out, over = [], []
     for model, rows in ASR_GROUPS:
-        out.append(f"### {model}\n")
-        out.append("| 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice "
-                   "| 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |")
-        out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
-        for name, label, note in rows:
-            g, c = load("timing_gpu", f"{name}.json"), load("timing_cpu", f"{name}.json")
+        out += [f"### {model}\n"]
+        res = [(runtime_label(n, lab), load("timing_gpu", f"{n}.json"), load("timing_cpu", f"{n}.json"), n, note) for n, lab, note in rows]
+        val = lambda d, k: d.get(k) if d else None  # noqa: E731
+        ref = val(res[0][1] or res[0][2], "corpus_cer_kana")
+        keep = [r for r in res if _worst_gap(r[3], rows[0][0]) <= TOL]  # 4 つの評価データのどれかで精度が落ちるものは除く
+        gpu, cpu = (_fastest([(_short_rt(r[0]), val(r[i], "mean_ms"), val(r[i], "corpus_cer_kana")) for r in keep], ref) for i in (1, 2))
+        over.append((model, gpu, cpu))
+        out += [_conclusion(gpu, cpu, ASR_NOTE.get(model, ""), len(rows) > 1) + "\n",
+                "| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+        for label, g, c, name, note in res:
             m = load("mem_gpu", f"{name}.json") or g
-            base = g or c
-            sets = [cer(load(ds, f"{name}.json")) for ds in ("fleurs-ja", "reazonspeech-test", "cv8-ja")]
-            out.append(f"| {runtime_label(name, label)} | {ms(g)} | {ms(c)} | {cer(base)} | {' | '.join(sets)} | "
-                       f"{load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
+            out.append(f"| {label} | {ms(g)} | {ms(c)} | {cer(g or c)} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
         out.append("")
-    return "\n".join(out)
+    return "\n".join([*_overview(over), *out])
 
 
 def tts_table() -> str:
-    out = []
+    out, over = [], []
     for model, rows in TTS_GROUPS:
-        out.append(f"### {model}\n")
-        out.append("| 実行系 | 1 文の平均 ms | 最初の声 ms | RTF | 読みの CER | UTMOS | 話者の近さ | CPU 1 文の平均 ms "
-                   "| 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |")
-        out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+        clone = "クローン" in model
+        out += [f"### {model}\n"]
+        res = []
         for name, label, note in rows:
             d = None if name in TTS_CPU_ONLY else load("tts", f"{name}.json")
-            c = load("tts", f"{TTS_CPU_NAME.get(name, name + '-cpu')}.json")
-            if c is not None and d is None:  # CPU でだけ測ったものは、読みの CER も CPU の結果から
-                d_cer = c
-            else:
-                d_cer = d
+            res.append((name, runtime_label(name, label), note, d, load("tts", f"{TTS_CPU_NAME.get(name, name + '-cpu')}.json")))
+        val = lambda d, k: d.get(k) if d else None  # noqa: E731
+        # TTS は元の実装を測っていないモデルがあるので、最も正確な構成と比べる
+        ref = min((val(r[i], "corpus_cer_kana") for r in res for i in (3, 4) if val(r[i], "corpus_cer_kana") is not None), default=None)
+        gpu, cpu = (_fastest([(_short_rt(r[1]), val(r[i], "mean_synth_ms"), val(r[i], "corpus_cer_kana")) for r in res], ref) for i in (3, 4))
+        over.append((model, gpu, cpu))
+        sim_h, sim_l = ((" 話者の近さ |", "---:|") if clone else ("", ""))
+        out += [_conclusion(gpu, cpu, TTS_NOTE.get(model, ""), len(rows) > 1) + "\n",
+                f"| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS |{sim_h} RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |",
+                f"|---|---:|---:|---:|---:|---:|{sim_l}---:|---:|---:|---:|---|"]
+        for name, label, note, d, c in res:
             m = load("mem_tts", f"{name}.json")
-            rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
             q = load("tts_quality", f"{name}.json") or load("tts_quality", f"{TTS_CPU_NAME.get(name, name)}.json")
             st = load("tts_stream", f"{name}.json")
-            utmos = "—" if not q else f"{q['mean_utmos']:.2f}"
-            sim = "—" if not q or "クローン" not in model else f"{q['mean_spk_sim']:.2f}"
-            out.append(f"| {runtime_label(name, label)} | {ms(d, 'mean_synth_ms')} | {ms(st, 'p50_first_voice_ms')} | {rtf} | "
-                       f"{cer(d_cer)} | {utmos} | {sim} | {ms(c, 'mean_synth_ms')} | {load_s(m)} | "
-                       f"{mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
+            rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
+            sim = (f" {q['mean_spk_sim']:.2f} |" if q else " — |") if clone else ""
+            out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {ms(st, 'p50_first_voice_ms')} | {cer(d or c)} | "
+                       f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
         out.append("")
-    return "\n".join(out)
+    return "\n".join([*_overview(over), *out])
 
 
 # ストリーミングの ASR（stream_asr.py）。(構成, 実行系の表示, 話し終えてから 1 回で認識したときの構成, 注)
@@ -359,7 +453,7 @@ def main() -> None:
         head, rest = text.split(start, 1)
         _, tail = rest.split(end, 1)
         text = f"{head}{start}\n{body}\n{end}{tail}"
-    PAGE.write_text(text, encoding="utf-8")
+    PAGE.write_text(text, encoding="utf-8", newline="\n")
     print("wrote", PAGE.relative_to(REPO))
 
 

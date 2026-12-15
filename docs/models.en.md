@@ -3,7 +3,7 @@
 
 Scores, developer, size, license and notes for every listed model. Generated from data/models.toml by scripts/build_readme.py; do not edit.
 
-ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best without †. Streaming: "pseudo" re-recognises short segments. GPU/CPU ms is the fastest runtime whose CER stays within +0.015 of the reference configuration on every test set.
+ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best without †. Streaming: "pseudo" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within +0.015 of the reference configuration on every test set.
 
 Commercial "conditional" means allowed under conditions such as a revenue cap; "unknown" means no license is stated. Licenses were checked on 2026-11-21; check the official page before use.
 
