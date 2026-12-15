@@ -385,7 +385,7 @@ def stream_asr_table() -> str:
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
-APP_LABEL = {"kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
+APP_LABEL = {"fun-asr-mlt-nano": "funasr（PyTorch）", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 

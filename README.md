@@ -83,7 +83,7 @@
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | △ | 可 | 会話・読み上げとも最上位級 |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | △ | 可 | 会話に強い。放送の音声では崩れる |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | △ | 可 | CPU でも速く、会話に強い |
-| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | — | — | 可 | どの評価データでも上位。GPU でも遅め |
+| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | △ | 可 | どの評価データでも上位。GPU でも遅め |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | ○ | 可 | 真のストリーミングで会話が最もよい |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | △ | 可 | 話している途中の文字が最も早く出る |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | 94 | △ | 可 | 速く、読み上げに強い |

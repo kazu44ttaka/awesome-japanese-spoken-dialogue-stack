@@ -83,7 +83,7 @@ Ten main models, sorted by conversation CER. **[All models and all four test set
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | pseudo | yes | Among the best on both conversation and read speech |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | pseudo | yes | Strong on conversation; degrades on broadcast speech |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | pseudo | yes | Fast even on CPU; strong on conversation |
-| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | — | — | yes | High accuracy on every set; slow even on GPU |
+| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | pseudo | yes | High accuracy on every set; slow even on GPU |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | yes | yes | Best true-streaming model on conversation |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | pseudo | yes | Earliest text while the user is speaking |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | 94 | pseudo | yes | Fast; strong on read speech |

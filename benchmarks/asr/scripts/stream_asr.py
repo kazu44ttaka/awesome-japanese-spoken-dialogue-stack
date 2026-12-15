@@ -130,7 +130,20 @@ class _AppStream:
     def feed(self, audio: np.ndarray) -> None:
         self.session.feed(audio)
 
+    def _idle(self) -> bool:
+        """待っている認識も、動いている認識も無いか。"""
+        if self.session._jobs or not self.session._lock.acquire(blocking=False):
+            return False
+        self.session._lock.release()
+        return True
+
     def finish(self) -> str:
+        # 遅いモデルでは、確定の認識が無音を送り終えたあとまでかかる。終わるまで待たないと、次の発話の結果に混ざる
+        limit = time.monotonic() + 30
+        idle = 0
+        while idle < 3 and time.monotonic() < limit:
+            idle = idle + 1 if self._idle() else 0
+            time.sleep(0.02)
         with self._lock:
             if self.t_final is None:
                 self.t_final = time.perf_counter()
