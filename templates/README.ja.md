@@ -17,7 +17,7 @@
 | GPU で速く正確に認識 | Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
 | CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
-| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（疑似ストリーミング）：音素から文字まで 約 70 ms<br>Haas-ja v1.0（疑似ストリーミング）：約 100 ms |
+| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
 | 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
 | 速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
 | CPU だけで読み上げ | Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
@@ -81,6 +81,7 @@
 
 - **CER**：読みに直した文字誤り率。小さいほどよい。「会話」は 2 人の自由会話、「読み上げ」は FLEURS
 - **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値
+- **音素→文字**：話している途中で、音素を話し終えてから文字が出るまでの中央値。右の列の方式で測定（疑似は 0.25 秒ごとに認識）。— は測っていないもの（[測り方](benchmarks/2026-11-runtimes.md#ストリーミング)）
 - **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの
 - **太字** は全モデルで最もよい値。差が小さいときは順位とみなさないでください（[比べるときの注意](benchmarks/README.md#比べるときの注意)）
 

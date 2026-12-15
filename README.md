@@ -18,7 +18,7 @@
 | GPU で速く正確に認識 | Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
 | CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
-| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（疑似ストリーミング）：音素から文字まで 約 70 ms<br>Haas-ja v1.0（疑似ストリーミング）：約 100 ms |
+| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
 | 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
 | 速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
 | CPU だけで読み上げ | Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
@@ -78,21 +78,22 @@
 
 主な 10 モデル。会話の CER が小さい順です。**[全モデルと 4 つの評価データの値 →](docs/models.md#asr音声認識)**
 
-| モデル | 会話 CER | 読み上げ CER | GPU ms | CPU ms | ストリーミング | 商用 | ひとこと |
-|---|---:|---:|---:|---:|---|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | △ | 可 | 会話・読み上げとも最上位級 |
-| [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | △ | 可 | 会話に強い。放送の音声では崩れる |
-| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | △ | 可 | CPU でも速く、会話に強い |
-| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | — | 可 | どの評価データでも上位。GPU でも遅め |
-| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | ○ | 可 | 真のストリーミングで会話が最もよい |
-| [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | △ | 可 | 話している途中の文字が最も早く出る |
-| [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | △ | 可 | 速く、読み上げに強い |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.129 | 0.017 | 112 | 230 | △ | 可 | Cohere Transcribe 2 の小型版 |
-| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 195 | 6513 | △ | 可 | 比較の基準 |
-| [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 72 | 94 | △ | 可 | CPU で速く、放送の音声に強い |
+| モデル | 会話 CER | 読み上げ CER | GPU ms | CPU ms | 音素→文字 ms | ストリーミング | 商用 | ひとこと |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | △ | 可 | 会話・読み上げとも最上位級 |
+| [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | △ | 可 | 会話に強い。放送の音声では崩れる |
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | △ | 可 | CPU でも速く、会話に強い |
+| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | — | — | 可 | どの評価データでも上位。GPU でも遅め |
+| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | ○ | 可 | 真のストリーミングで会話が最もよい |
+| [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | △ | 可 | 話している途中の文字が最も早く出る |
+| [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | 94 | △ | 可 | 速く、読み上げに強い |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.129 | 0.017 | 112 | 230 | 147 | △ | 可 | Cohere Transcribe 2 の小型版 |
+| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 195 | 6513 | 206 | △ | 可 | 比較の基準 |
+| [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 72 | 94 | 147 | △ | 可 | CPU で速く、放送の音声に強い |
 
 - **CER**：読みに直した文字誤り率。小さいほどよい。「会話」は 2 人の自由会話、「読み上げ」は FLEURS
 - **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値
+- **音素→文字**：話している途中で、音素を話し終えてから文字が出るまでの中央値。右の列の方式で測定（疑似は 0.25 秒ごとに認識）。— は測っていないもの（[測り方](benchmarks/2026-11-runtimes.md#ストリーミング)）
 - **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの
 - **太字** は全モデルで最もよい値。差が小さいときは順位とみなさないでください（[比べるときの注意](benchmarks/README.md#比べるときの注意)）
 

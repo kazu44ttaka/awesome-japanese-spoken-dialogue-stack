@@ -138,7 +138,8 @@ SHORT_MAX = {"ja": 28, "en": 60}  # README の「ひとこと」の文字数の�
 # README の短い表：(列の見出し 日本語, 英語, 値の種類, 右寄せか)。種類は SCORES の列か、下の _brief_cells を参照
 BRIEF = {
     "asr": [("会話 CER", "Conversation CER", "cer3", True), ("読み上げ CER", "Read speech CER", "cer0", True),
-            ("GPU ms", "GPU ms", "gpu_ms", True), ("CPU ms", "CPU ms", "cpu_ms", True), ("ストリーミング", "Streaming", "streaming", False)],
+            ("GPU ms", "GPU ms", "gpu_ms", True), ("CPU ms", "CPU ms", "cpu_ms", True), ("音素→文字 ms", "Phoneme→text ms", "phoneme_ms", True),
+            ("ストリーミング", "Streaming", "streaming", False)],
     "tts": [("1 文 ms", "ms/sentence", "tts_ms", True), ("最初の声 ms", "First audio ms", "first_voice_ms", True),
             ("読みの CER", "Reading CER", "tts_cer", True), ("自然さ（UTMOS）", "Naturalness (UTMOS)", "utmos", True)],
     "llm": [("最初の文字 ms", "First token ms", "ttft_ms", True), ("tok/s", "tok/s", "tok_s", True)],
@@ -158,6 +159,11 @@ def _sorted(rows: list[dict], key: tuple[str, int | None] | None) -> list[dict]:
 
 def _num(v: float | None) -> str:
     return "—" if v is None else f"{v:.0f}"
+
+
+def _phoneme(r: dict) -> str:
+    """音素を話し終えてから文字が出るまで（中央値 / p90）。"""
+    return f"{r['phoneme_ms']} / {r['phoneme_p90_ms']}" if r.get("phoneme_ms") else "—"
 
 
 def _link(row: dict, lang: str) -> str:
@@ -211,16 +217,18 @@ def render_detail(rows: list[dict], lang: str, kind: str, prefix: str) -> str:
 
     out = []
     if kind in SCORES:
-        extra = ["GPU ms", "CPU ms"] if kind == "asr" else []
+        extra = ["GPU ms", "CPU ms", "音素→文字 ms（中央値 / p90）" if ja else "Phoneme→text ms (median / p90)"] if kind == "asr" else []
         n = len(lab["score_cols"][kind])
         lines = []
         for r, sc in zip(rows, _score_cells(rows, kind)):
             measured = r.get("measured" if ja else "measured_en", "—") or "—"
             if r.get("speed_runtime"):
                 measured += (f"（速さ：{r['speed_runtime']}）" if ja else f" (speed: {_en(r['speed_runtime'])})")
+            if r.get("phoneme_runtime"):
+                measured += f"（音素→文字：{r['phoneme_runtime']}）" if ja else f" (phoneme→text: {r['phoneme_runtime']})"
             if r.get("bench"):
                 measured = f"[{_cell(measured)}]({prefix}{r['bench']})"
-            lines.append([_link(r, lang), *sc, *([_num(_score(r, k, None)) for k in ("gpu_ms", "cpu_ms")] if extra else []),
+            lines.append([_link(r, lang), *sc, *([_num(_score(r, k, None)) for k in ("gpu_ms", "cpu_ms")] + [_phoneme(r)] if extra else []),
                           lab["streaming"][r["streaming"]], measured])
         out += [_table([h[0], *lab["score_cols"][kind], *extra, h[3], "値を測った構成" if ja else "Measured with"],
                        [False] + [True] * (n + len(extra)) + [False, False], lines), ""]
@@ -248,7 +256,8 @@ DETAIL = {
                      "data/models.toml から scripts/build_readme.py で作るので、直接は編集しません。",
                      "ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はその評価データで学習していて有利なもの、太字は † を除いた最良。"
                      "ストリーミングの ○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミングで測ったもの、— は測っていないもの。"
-                     "速さ（GPU・CPU の ms）は、どの評価データでも CER の差が元の構成の +0.015 以内の実行系の中で最も速い値です。",
+                     "速さ（GPU・CPU の ms）は、どの評価データでも CER の差が元の構成の +0.015 以内の実行系の中で最も速い値です。"
+                     "音素→文字は、音素を話し終えてから対応する文字が初めて出るまでの時間で、ストリーミングの列の方式で測りました（選び方は速さと同じ）。",
                      "商用の「条件つき」は年商などの条件を満たせば使えるもの、「不明」はライセンスの記載が無いもの。"
                      "ライセンスは 2026-11-21 に公式ページで確かめました。使う前に公式ページを見てください。",
                      "[README に戻る](../README.md)"],
@@ -259,7 +268,8 @@ DETAIL = {
                      "Generated from data/models.toml by scripts/build_readme.py; do not edit.",
                      "ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best "
                      "without †. Streaming: \"pseudo\" re-recognises short segments; — means not measured. GPU/CPU ms is the fastest runtime whose CER stays within "
-                     "+0.015 of the reference configuration on every test set.",
+                     "+0.015 of the reference configuration on every test set. Phoneme→text is the time from the end of a phoneme until its text first "
+                     "appears, measured with the method in the Streaming column and picked by the same rule.",
                      "Commercial \"conditional\" means allowed under conditions such as a revenue cap; \"unknown\" means no license "
                      "is stated. Licenses were checked on 2026-11-21; check the official page before use.",
                      "[Back to the README](../README.en.md)"],
