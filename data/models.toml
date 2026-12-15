@@ -380,17 +380,17 @@ license = "OpenMDW-1.1"
 commercial = "yes"
 bench = "benchmarks/asr/2026-11-3sets.md"
 cer = [0.047, 0.144, 0.043, 0.097]
-gpu_ms = nan
+gpu_ms = 1431
 cpu_ms = 846
-speed_runtime = "CPU sherpa-onnx"
+speed_runtime = "GPU sherpa-onnx・CPU sherpa-onnx"
 overlap = ["reazonspeech", "cv"]
 measured = "sherpa-onnx・CPU・320 ms"
 measured_en = "sherpa-onnx, CPU, 320 ms"
 main = true
 short_ja = "真のストリーミングで会話が最もよい"
 short_en = "Best true-streaming model on conversation"
-note_ja = "2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms"
-note_en = "Released 2026-12-08. Nemotron fine-tuned on ~44k hours of Japanese. Conversation 0.097 is the best true-streaming result (DeNA's dialogue model: 0.126). ~850 ms per utterance on CPU, ~570 ms from phoneme to text"
+note_ja = "2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms。配布は CPU 向けの q8 の ONNX だけなので、GPU では約 1430 ms とかえって遅い"
+note_en = "Released 2026-12-08. Nemotron fine-tuned on ~44k hours of Japanese. Conversation 0.097 is the best true-streaming result (DeNA's dialogue model: 0.126). ~850 ms per utterance on CPU, ~570 ms from phoneme to text. Only a CPU-oriented q8 ONNX is released, so GPU is slower (~1430 ms)"
 
 [[asr]]
 name = "Kotoba-Whisper v2.2"

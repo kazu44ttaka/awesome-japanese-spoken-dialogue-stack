@@ -48,7 +48,7 @@
 | Voxtral Mini 4B Realtime | CrispASR（1.3 秒） | — |
 | Nemotron 3.5 ASR streaming 0.6B | NeMo（475 ms） | NeMo（2.0 秒） |
 | Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA） | speech.cpp（150 ms） | speech.cpp（656 ms） |
-| Nemotron 3.5 ASR streaming ja v0.1（Parakeet） | — | sherpa-onnx（846 ms） |
+| Nemotron 3.5 ASR streaming ja v0.1（Parakeet） | sherpa-onnx（1.4 秒） | sherpa-onnx（846 ms） |
 | Kanaria v1.0（Parakeet） | sherpa-onnx（57 ms） | sherpa-onnx（85 ms） |
 | parakeet-ja-fazon | NeMo（55 ms） | NeMo（380 ms） |
 | Whisper large-v3-turbo | CrispASR（195 ms） | transformers（6.5 秒） |
@@ -267,11 +267,11 @@
 
 ### Nemotron 3.5 ASR streaming ja v0.1（Parakeet）
 
-**CPU は sherpa-onnx（846 ms）。** 会話の精度は、真のストリーミングのモデルで最もよい。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。
+**GPU・CPU とも sherpa-onnx（1.4 秒・846 ms）。** 会話の精度は、真のストリーミングのモデルで最もよい。配布が CPU 向けの q8 だけなので、GPU ではかえって遅い。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| sherpa-onnx（q8・320 ms・CPU） | — | 846 | 0.076 | — | — | — | 配布の ONNX を sherpa-onnx 用に写した |
+| sherpa-onnx（q8・320 ms） | 1431 | 846 | 0.082 | 3.5 | 0.4 | 1.6 | 配布の ONNX を sherpa-onnx 用に写した |
 
 ### Kanaria v1.0（Parakeet）
 

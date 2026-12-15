@@ -17,7 +17,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.027 | 0.180 | 0.035 | 0.087 | 165 | 2321 | △ | [speech.cpp・1.7B（速さ：GPU speech.cpp・CPU speech.cpp）](../benchmarks/2026-11-runtimes.md) |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.024 | 0.129† | 0.026† | 0.087 | 57 | 85 | △ | [公式の onnxruntime・CPU・q8（速さ：GPU sherpa-onnx・CPU sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.012 | 0.058 | 0.020 | 0.095 | 639 | 1755 | — | [funasr（速さ：GPU funasr・CPU funasr）](../benchmarks/asr/2026-11-3sets.md) |
-| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.047 | 0.144† | 0.043† | 0.097 | — | 846 | ○ | [sherpa-onnx・CPU・320 ms（速さ：CPU sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
+| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.047 | 0.144† | 0.043† | 0.097 | 1431 | 846 | ○ | [sherpa-onnx・CPU・320 ms（速さ：GPU sherpa-onnx・CPU sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.032 | 0.090† | 0.021 | 0.116 | 42 | 180 | △ | [NeMo（速さ：GPU speech.cpp・CPU sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
 | [Cohere ASR ja v0.1](https://huggingface.co/efwkjn/cohere-asr-ja-v0.1) | 0.022 | 0.091 | 0.016 | 0.122 | 188 | 1766 | △ | [CrispASR（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/2026-11-runtimes.md) |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.019 | 0.036† | 0.006† | 0.123 | 42 | 314 | △ | [haas-asr（速さ：GPU haas-asr・CPU speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
@@ -87,7 +87,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 - **Qwen3-ASR (1.7B / 0.6B)**：会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 165 ms（PyTorch の 5 倍以上速い）。0.6B は会話 0.098。sherpa-onnx では言語の指定が必要
 - **Kanaria v1.0**：2026-12-09 公開。ReazonSpeech k2-v2 から追加学習。CPU で 1 発話 約 110 ms、会話 0.087 は全構成で上位。ReazonSpeech の値は、正解の区切りの外の声まで書き起こすため悪く出る
 - **Fun-ASR-MLT-Nano-2512**：どの評価データでも上位（FLEURS は学習との重なりの疑い）。CrispASR で 約 160 ms（funasr は 0.4〜1 秒）
-- **Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)**：2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms
+- **Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)**：2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms。配布は CPU 向けの q8 の ONNX だけなので、GPU では約 1430 ms とかえって遅い
 - **Parakeet TDT-CTC 0.6B ja**：GPU 約 40〜55 ms・CPU 約 180 ms。疑似ストリーミングで文字が出るまで 約 70 ms と最も速い
 - **Cohere ASR ja v0.1**：Cohere Transcribe の日本語の追加学習版。放送の話し言葉では元より悪い。GPU 約 190 ms
 - **Haas-ja v1.0**：3 つの評価データの平均順位で 1 位・GPU 約 40 ms。ReazonSpeech と Common Voice で学習しているので、その 2 つは有利

@@ -14,6 +14,7 @@
 - 採点の直しの前の古い値が残っていたメモを直した（DeNA の 3 種・Qwen3-ASR 0.6B など）
 - [比べるときの注意](benchmarks/README.md#比べるときの注意) を追加。測定中のプロセスを Windows の省電力扱いにしないようにした
 - Kanaria v1.0 の公式の推論の GPU と、疑似ストリーミング（sherpa-onnx・GPU）を測った
+- Nemotron 3.5 ASR Streaming Japanese v0.1（Parakeet）の GPU の時間を測った（1431 ms。CPU は 846 ms）
 
 ## 2026-12-12
 
