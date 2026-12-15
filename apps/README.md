@@ -42,7 +42,7 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | DeNA の対話版（Parakeet TDT-CTC・Haas-ja） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版は v0.14.0 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 | DeNA の対話版（Nemotron） | Nemotron と同じ NeMo の環境で動く |
 | Moonshine Streaming ja（transformers） | なし（`.venv` の transformers 5.23 で動く） |
-| Kanaria v1.0（公式の onnxruntime） | `uv pip install --python .venv kaldi-native-fbank`。重みは初回に取得。sherpa-onnx 版は追加なし |
+| Kanaria v1.0（公式の onnxruntime） | `uv pip install --python .venv kaldi-native-fbank`。GPU で動かすには別の環境 `.venv-ort-gpu` に `"onnxruntime-gpu[cuda,cudnn]" kaldi-native-fbank numpy soundfile huggingface_hub`。重みは初回に取得。sherpa-onnx 版は追加なし |
 | Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx） | `uv pip install --python .venv onnx` のあと `python benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py` で、配布の ONNX を sherpa-onnx で読める形に写す（`models/parakeet-nemotron-ja-sherpa`） |
 | parakeet-ja-fazon（NeMo） | Haas-ja と同じ `.venv-haas` の子プロセスで動く |
 | Moonshine Streaming ja（moonshine-voice・真のストリーミング） | 別の環境 `.venv-moonshine` に `moonshine-voice soundfile`。`.venv` の asr_demo から選ぶと、その子プロセスで動く。モデルは初回に `models/moonshine` に取る（`MOONSHINE_VOICE_CACHE`） |

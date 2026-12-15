@@ -224,6 +224,8 @@ def main() -> None:
         print(f"{item['utt']} CER={item['cer']:.3f} kana={item['cer_kana']:.3f} {ms:.0f} ms | {hyp}", flush=True)
 
     mem = watch.stop()
+    if args.device == "cpu" and (mem["gpu_mem_mb"] or 0) > 300:  # CPU の指定を無視して GPU で動く構成があった
+        print(f"注意: CPU の測定なのに GPU メモリが {mem['gpu_mem_mb']} MB 増えた（GPU で動いていないか確かめる）", file=sys.stderr)
     ms_sorted = sorted(r["ms"] for r in results)
     summary = {
         "backend": args.backend,

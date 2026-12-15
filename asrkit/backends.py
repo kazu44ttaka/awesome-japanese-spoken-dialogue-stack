@@ -85,8 +85,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     # Moonshine Streaming の日本語版（2026-08-24・MIT）。transformers 版は発話ごとに一括、moonshine-voice は公式の
     # 実行系（量子化 ONNX・CPU）で、VAD で区切りながら約 0.56 秒ごとに途中の文字を出す真のストリーミング
     # Parakeet 社の Kanaria v1.0（2026-12-09・Apache-2.0。ReazonSpeech k2-v2 から追加学習した 262M の RNN-T）。
-    # 公式の推論（onnxruntime・CPU・q8 の encoder）と、同じ ONNX を sherpa-onnx で読んだもの
-    BackendInfo("kanaria", "Kanaria v1.0（公式の onnxruntime・CPU・q8）", "onnxruntime", False),
+    # 公式の推論（onnxruntime。CPU は q8、GPU は fp32 の encoder）と、同じ ONNX を sherpa-onnx で読んだもの
+    BackendInfo("kanaria", "Kanaria v1.0（公式の onnxruntime）", "onnxruntime", True),
     BackendInfo("sherpa-kanaria", "Kanaria v1.0（sherpa-onnx）", "sherpa-onnx", True),
     # Parakeet TDT-CTC 0.6B ja を配信・雑談（関西弁が多め）で追加学習したもの（FazonNexus、2026-12-08、CC-BY-4.0）
     # Parakeet 社の Nemotron 3.5 ASR Streaming Japanese v0.1（2026-12-08・OpenMDW）。配布の ONNX を sherpa-onnx で読める形に
@@ -317,6 +317,13 @@ _VENV_MODELS = {
 }
 
 
+# GPU で動かすときだけ専用の環境を使うモデル → (いまの環境で GPU が使えるか, 専用の環境の python)
+_GPU_VENV_MODELS = {
+    "kanaria": (lambda: ort_has_cuda(), REPO / ".venv-ort-gpu" / "Scripts" / "python.exe"),
+    "sherpa-kanaria": (lambda: sherpa_has_cuda(), REPO / ".venv-sherpa-gpu" / "Scripts" / "python.exe"),
+}
+
+
 class HaasASR:
     """Third Intelligence の Haas-ja-v1.0（haas-asr。NeMo 2.7 と flash-linear-attention を使う）。
 
@@ -386,14 +393,30 @@ def kanaria_dir() -> Path:
     return Path(snapshot_download(KANARIA_REPO, revision=KANARIA_REV, allow_patterns=["onnx/v1_0/*"])) / "onnx" / "v1_0"
 
 
+def ort_has_cuda() -> bool:
+    import importlib.util
+
+    if importlib.util.find_spec("onnxruntime") is None:
+        return False
+    import onnxruntime as ort
+
+    return "CUDAExecutionProvider" in ort.get_available_providers()
+
+
 class KanariaONNX:
     """Kanaria v1.0 の公式の推論（examples/v1_0/python/recognize.py と同じ。kaldi-native-fbank の特徴量・
-    2 トークンの文脈 [-1, 0] から始める貪欲デコード）。公式の例どおり CPU で、encoder は q8。"""
+    2 トークンの文脈 [-1, 0] から始める貪欲デコード）。公式の例は CPU で、encoder は q8。
 
-    def __init__(self, threads: int = 8, encoder: str = "encoder.q8.onnx") -> None:
+    device="cuda" では encoder だけ GPU（fp32）で動かす（CUDA 版の onnxruntime。文字は CPU の fp32 と同じ）。
+    q8 の結果は ONNX Runtime の版で変わる（1.28.0 と 1.32.0 で、timing100 の 100 発話中 13 の文字が違う）。fp32 では変わらない。
+    """
+
+    def __init__(self, threads: int = 8, encoder: str = "", device: str = "cpu") -> None:
         import kaldi_native_fbank as knf
         import onnxruntime as ort
 
+        gpu = device.startswith("cuda")
+        encoder = encoder or ("encoder.onnx" if gpu else "encoder.q8.onnx")
         d = kanaria_dir()
         self.knf = knf
         opts = ort.SessionOptions()
@@ -401,12 +424,18 @@ class KanariaONNX:
         one = ort.SessionOptions()
         one.intra_op_num_threads = 1
         cpu = ["CPUExecutionProvider"]
-        self.encoder = ort.InferenceSession(str(d / encoder), opts, providers=cpu)
+        if gpu:
+            ort.preload_dlls(directory="")  # nvidia-* の wheel の CUDA・cuDNN の DLL を先に読む
+        self.encoder = ort.InferenceSession(str(d / encoder), opts,
+                                            providers=["CUDAExecutionProvider", *cpu] if gpu else cpu)
+        if gpu and self.encoder.get_providers()[0] != "CUDAExecutionProvider":  # 黙って CPU に落ちるのを防ぐ
+            raise RuntimeError("onnxruntime が GPU を使えません（onnxruntime-gpu[cuda,cudnn] を入れる）")
         self.decoder = ort.InferenceSession(str(d / "decoder.onnx"), one, providers=cpu)
         self.joiner = ort.InferenceSession(str(d / "joiner.onnx"), one, providers=cpu)
         pairs = (line.rsplit(" ", 1) for line in (d / "tokens.txt").read_text(encoding="utf-8").splitlines())
         self.tokens = {int(i): t for t, i in pairs}
-        self.device = "cpu"
+        self.device = "cuda" if gpu else "cpu"
+        self.precision = "fp32" if encoder == "encoder.onnx" else "q8"
 
     def _features(self, audio: np.ndarray) -> np.ndarray:
         knf = self.knf
@@ -636,7 +665,7 @@ class Sherpa:
             self.rec = R.from_transducer(
                 encoder=str(d / f"encoder-epoch-99-avg-1{q}.onnx"), decoder=str(d / "decoder-epoch-99-avg-1.onnx"),
                 joiner=str(d / f"joiner-epoch-99-avg-1{q}.onnx"), tokens=str(d / "tokens.txt"), num_threads=threads, provider=provider)
-        elif kind == "kanaria":  # 公式は文脈を [-1, 0] から始めるが、sherpa-onnx は [0, 0] から始める
+        elif kind == "kanaria":
             self.rec = R.from_transducer(
                 encoder=str(d / ("encoder.onnx" if fp32 else "encoder.q8.onnx")), decoder=str(d / "decoder.onnx"),
                 joiner=str(d / "joiner.onnx"), tokens=str(d / "tokens.txt"), num_threads=threads, provider=provider)
@@ -957,7 +986,7 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "moonshine-streaming-small-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-small-ja", device),
         "moonshine-streaming-tiny-ja": lambda: MoonshineStreamingHF("moonshine-ai/moonshine-streaming-tiny-ja", device),
         "moonshine-voice-small-ja": lambda: MoonshineVoice("small"),
-        "kanaria": lambda: KanariaONNX(threads),
+        "kanaria": lambda: KanariaONNX(threads, device=device),
         "parakeet-ja-fazon": lambda: NemoASR("FazonNexus/parakeet-ja-fazon", "parakeet-ja-fazon.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),
@@ -994,6 +1023,14 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         from runtimes.servers import create_asr as create_runtime_asr
 
         return create_runtime_asr(runtime, key, device=device, threads=threads)
+    if name in _GPU_VENV_MODELS and device.startswith("cuda"):
+        has_gpu, python = _GPU_VENV_MODELS[name]
+        if not has_gpu():
+            if python.is_file():
+                return VenvASR(name, python, device, threads)
+            device = "cpu"  # GPU 用の環境が無ければ CPU で動かす
+            if name == "kanaria":
+                return KanariaONNX(threads)
     if name in _VENV_MODELS:
         import importlib.util
 

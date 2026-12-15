@@ -25,6 +25,8 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
+from runtimes.memwatch import high_qos_tree  # noqa: E402
+
 
 def summarize(rows: list[dict], key: str) -> dict:
     v = [r[key] for r in rows if r.get(key) is not None]
@@ -44,6 +46,7 @@ def run_runtime(engine: str, sentences: list[str], out_dir: Path, warmup: int) -
     for s in sentences[:warmup]:
         stream_speech(tts, s, voice)
     load_s = time.perf_counter() - t0
+    high_qos_tree()  # 省電力扱いで遅くならないようにする
     rows = []
     try:
         for i, text in enumerate(sentences):
@@ -77,6 +80,7 @@ def run_python(engine: str, sentences: list[str], out_dir: Path, warmup: int, th
     for s in sentences[:warmup]:
         list(eng.synthesize_stream(s))
     load_s = time.perf_counter() - t0
+    high_qos_tree()  # 省電力扱いで遅くならないようにする
     rate = eng.sample_rate
     rows = []
     for i, text in enumerate(sentences):

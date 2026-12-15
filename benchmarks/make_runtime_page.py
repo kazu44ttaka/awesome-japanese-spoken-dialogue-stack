@@ -65,8 +65,8 @@ ASR_GROUPS = [
                                                       ("speechcpp-nemotron-streaming-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("Nemotron 3.5 ASR streaming ja v0.1（Parakeet）", [("parakeet-nemotron-ja", "sherpa-onnx（q8・320 ms・CPU）",
                                                     "配布の ONNX を sherpa-onnx 用に写した")]),
-    ("Kanaria v1.0（Parakeet）", [("kanaria", "公式の onnxruntime（q8・CPU）", ""),
-                                 ("sherpa-kanaria", "sherpa-onnx（CPU は q8・GPU は fp32）", "文脈の初めの埋め方が公式と違う")]),
+    ("Kanaria v1.0（Parakeet）", [("kanaria", "公式の onnxruntime（CPU は q8・GPU は fp32）", ""),
+                                 ("sherpa-kanaria", "sherpa-onnx（CPU は q8・GPU は fp32）", "ONNX Runtime 1.28")]),
     ("parakeet-ja-fazon", [("parakeet-ja-fazon", "NeMo", "Parakeet TDT-CTC 0.6B ja を配信の雑談で追加学習")]),
     ("Whisper large-v3-turbo", [("whisper-large-v3-turbo", "transformers", ""),
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
@@ -281,6 +281,9 @@ def stream_asr_table() -> str:
 
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
+# 疑似ストリーミングで、CPU と GPU の両方を測った構成
+APP_LABEL = {"kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
+             "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 
 
@@ -297,7 +300,7 @@ def jsut_asr_table() -> str:
             how = "アプリの疑似ストリーミング"
         else:
             base, how = name, "ストリーミング：" + STREAM_HOW.get(name, "")
-        label = STREAM_LABEL.get(base) or (runtime_label(base, "") if base.split("-", 1)[0] in RT else base)
+        label = APP_LABEL.get(base) or STREAM_LABEL.get(base) or (runtime_label(base, "") if base.split("-", 1)[0] in RT else base)
         rows.append((e["first_p50_ms"], f"| {base} | {label} | {how} | {e['first_p50_ms']} / {e['first_p90_ms']} | "
                      f"{e['stable_p50_ms']} / {e['stable_p90_ms']} | {e['final_after_speech_p50_ms']} / "
                      f"{e['final_after_speech_p90_ms']} | {cer(e)} | {e['matched'] * 100:.0f}% |"))

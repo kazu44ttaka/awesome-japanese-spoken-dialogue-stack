@@ -219,6 +219,9 @@ def main() -> None:
     global PSEUDO, PRE_ROLL
     PSEUDO, PRE_ROLL = args.pseudo, args.pre_roll
     s = make(args.backend, args.device, args.threads)
+    from runtimes.memwatch import high_qos_tree
+
+    high_qos_tree()  # 省電力扱いで遅くならないようにする
     load_s = time.perf_counter() - t0
     rows = []
     try:

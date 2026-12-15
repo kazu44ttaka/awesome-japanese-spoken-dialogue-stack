@@ -201,10 +201,12 @@ def start_crispasr(backend: str, model: str = "auto", device: str = "cuda", thre
         args += ["--model-quant", quant]
     if language:
         args += ["-l", language]
+    env = None
     if not device.startswith("cuda"):
         args.append("-ng")
+        env = {"CUDA_VISIBLE_DEVICES": "-1"}  # -ng を無視して GPU で動くバックエンド（fastconformer-ctc）がある
     url = f"http://127.0.0.1:{port}"
-    return Server(args, url + "/health", log=REPO / "data" / "runtime_crispasr.log"), url
+    return Server(args, url + "/health", env=env, log=REPO / "data" / "runtime_crispasr.log"), url
 
 
 def start_speechcpp(models: list[str], device: str = "cuda", threads: int = 8,

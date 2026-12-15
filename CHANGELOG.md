@@ -2,6 +2,17 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-15
+
+- README を作り直した。表は主な 10 モデルずつにし、会話の CER 順・速さの順に並べ、ASR に速さの列を足した。全モデルの値とメモは [モデルの詳細](docs/models.md) に移し、値・開発元とライセンス・メモに分けた
+- **値の訂正**：Parakeet CTC 1.1B ja（CrispASR）の CPU の時間を 67 ms から 539 ms に直した。CPU の指定（`-ng`）が効かず GPU で動いていた。CPU で測るときは GPU を見えなくし、GPU メモリが増えたら警告を出すようにした
+- **説明の訂正**：Kanaria の公式の推論と sherpa-onnx で文字が変わる原因は、文脈の初めの埋め方ではなく、ONNX Runtime の版による量子化の計算の差だった
+- TTS の一覧の値を、読みの CER の差が +0.015 以内の実行系の中で最も速いものにそろえた。LFM2.5-Audio JP 2535 → 328 ms、Kitten TTS 2 3065 → 910 ms、ZONOS3-Mini 270 → 225 ms（どれも audio.cpp）、Irodori-TTS v5 Small 1028 → 632 ms（speech.cpp）
+- README の LLM の値を、実行系の比較のページの値（同じ条件で測ったもの）に変えた
+- 採点の直しの前の古い値が残っていたメモを直した（DeNA の 3 種・Qwen3-ASR 0.6B など）
+- [比べるときの注意](benchmarks/README.md#比べるときの注意) を追加。測定中のプロセスを Windows の省電力扱いにしないようにした
+- Kanaria v1.0 の公式の推論の GPU と、疑似ストリーミング（sherpa-onnx・GPU）を測った
+
 ## 2026-12-12
 
 - Irodori-TTS v5 Small MF（2026-12-10 公開、MIT。v5 を MeanFlow で 4 ステップにしたもの）を、PyTorch（BF16・FP32）と speech.cpp 0.16.0 で測った。speech.cpp で 1 文 161 ms・最初の声まで 68 ms・GPU メモリ 1.9 GB、読みの CER 0.002。声は文章で指定できないので参照音声でクローンした。Irodori-TTS v5 Small も speech.cpp 0.16.0 で測った（632 ms。PyTorch は 1028 ms）

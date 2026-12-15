@@ -2,87 +2,139 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-ASR, TTS, LLMs and related models for Japanese spoken dialogue systems. [日本語](README.md)
+ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. [日本語](README.md)
 
-- Speed, accuracy and memory of the same model across runtimes, all measured on one PC ([runtime comparison](benchmarks/2026-11-runtimes.md))
-- Latency that matters in dialogue: end of speech to text, time to first audio
-- Apps to try every measured configuration with your microphone or speakers ([apps/](apps/README.md))
+- [Speed, accuracy and memory](benchmarks/2026-11-runtimes.md) of the same model across runtimes
+- Latency that matters in dialogue, such as end of speech to text
+- [Apps](apps/README.md) to try every measured configuration
 
-**Updates**: 2026-12-12 Irodori-TTS v5 Small MF, Kanaria, Parakeet's Japanese Nemotron and parakeet-ja-fazon / 2026-12-08 Cohere Transcribe 2, Irodori-TTS v5, DeNA's three dialogue ASR models, Moonshine Streaming, Pocket TTS ja, Ming-3.0-tts, LLM-jp-4.1, VOICEVOX streaming, and Latin letters now scored as readings / 2026-11-22 CPU measurements and missing configurations ([changelog](CHANGELOG.md))
-
-[Picks](#quick-picks) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
+[Picks](#quick-picks) · [Updates](#updates) · [ASR](#asr) · [TTS](#tts) · [LLM](#llm) · [Dialogue](#spoken-dialogue) · [Runtimes](#runtimes) · [Try it](#try-it) · [Benchmarks](#benchmarks)
 
 ## Quick picks
 
-| Goal | Pick | Numbers |
+| Goal | Model (runtime) | Rough number |
 |---|---|---|
-| Fast, accurate ASR on GPU | Haas-ja v1.0, Parakeet TDT-CTC 0.6B ja | ~40 ms per utterance, FLEURS CER 0.019 / 0.032 |
-| ASR on CPU only | ReazonSpeech k2-v2, Kanaria v1.0 | ~90 ms / ~110 ms per utterance, FLEURS CER 0.033 / 0.024 |
-| Casual conversation | Qwen3-ASR 1.7B, Cohere Transcribe 2, Kanaria v1.0 (CPU) | Conversation CER 0.086-0.087 |
-| Text while the user speaks | Pseudo-streaming Parakeet TDT-CTC or Haas-ja | ~60-130 ms from phoneme to text |
-| True streaming | Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet), dialogue version (DeNA) | Conversation CER 0.097 / 0.126, ~570 / 640 ms from phoneme to text |
-| Fast TTS | VOICEVOX (voicevox_core), Supertonic 3 (audio.cpp) | ~50 ms / ~90 ms per sentence |
-| TTS on CPU only | Pocket TTS ja (6 layers) | 47 ms to first audio (streaming), reading CER 0.004 |
-| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp), Qwen3-TTS (audio.cpp, speech.cpp) | ~0.16 s / ~0.6 s per sentence, 68 ms / 32-92 ms to first audio |
-| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp) | ~0.7 s per sentence, 25 ms to first audio |
-| Fast first LLM reply | LFM2.5 1.2B JP, ELYZA-Shortcut 7B | 39 ms / 45 ms to first token |
+| Fast, accurate ASR on GPU | Haas-ja v1.0 (speech.cpp) | ~40 ms per utterance |
+| ASR on CPU only | Kanaria v1.0 (sherpa-onnx) | ~85 ms per utterance |
+| Casual conversation | Cohere Transcribe 2 (CrispASR) | Conversation CER 0.086 |
+| Text while the user speaks | Parakeet TDT-CTC 0.6B ja (pseudo-streaming) | ~70 ms from phoneme to text |
+| True streaming ASR | Nemotron 3.5 ASR Streaming Japanese (sherpa-onnx) | Conversation CER 0.097 |
+| Fast TTS | VOICEVOX (voicevox_core) | ~50 ms per sentence |
+| TTS on CPU only | Pocket TTS ja (pocket-tts) | ~50 ms to first audio |
+| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp) | ~70 ms to first audio |
+| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp) | ~25 ms to first audio |
+| Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio) | ~30 ms to first token |
 
-Times are on GPU. CER is computed on katakana readings; lower is better. "—" means not measured. Developer, license and the measured configuration are in [model details](docs/models.en.md). Benchmark pages are in Japanese.
+## Updates
+
+**2026-12-15**
+- Rewrote the README and model details for readability
+- ASR: measured Kanaria v1.0 on GPU and with pseudo-streaming; corrected the CPU time of Parakeet CTC 1.1B ja (CrispASR)
+- TTS: scores now follow the same rule as ASR, the fastest runtime without an accuracy loss
+
+**2026-12-12**
+- ASR: added Kanaria v1.0, Nemotron 3.5 ASR Streaming Japanese (Parakeet) and parakeet-ja-fazon
+- TTS: added Irodori-TTS v5 Small MF; measured v5 Small on speech.cpp
+
+**2026-12-08**
+- ASR: added Cohere Transcribe 2 and Nano, DeNA's three dialogue models and Moonshine Streaming ja
+- TTS: added Irodori-TTS v5 Small, Pocket TTS ja and Ming-3.0-tts; measured VOICEVOX streaming
+- LLM: added LLM-jp-4.1 8B Thinking
+- Scoring: Latin letters are now converted to readings; all results rescored
+
+**2026-11-23**
+- Shortened the README and moved the full tables to the model details
+
+**2026-11-22**
+- Filled gaps: CPU speed, conversation accuracy, TTS memory and more
+- Runtimes: added Moonshine and Granite 4.1 Plus (CrispASR), and LFM2.5-Audio, Kitten TTS 2 and ZONOS3-Mini (audio.cpp)
+
+**2026-11-21**
+- Added two-person conversation accuracy, streaming latency and TTS naturalness
+- Added anime-whisper, Style-Bert-VITS2 and GPT-SoVITS
+- Marked models trained on a test set's source with †
+- Scoring: digits are now converted to readings; all results rescored
+- Every measured configuration can be selected in the apps
+- Checked all licenses; renamed the repository and licensed it under MIT
+
+**2026-11-18**
+- Added the runtime comparison page
+
+**2026-11-17**
+- Added CrispASR, audio.cpp and speech.cpp; measured ASR latency separately on GPU and CPU
+- Re-measured configurations with wrong settings; added the browser app
+
+**2026-11-16**
+- Compared ASR on three public test sets; measured LLM response speed
+- Added the microphone ASR app, the TTS app and minimal examples
+
+**2026-11-15**
+- First release
+
+See the [changelog](CHANGELOG.md) (in Japanese) for how values changed.
 
 ## ASR
 
-CER on four test sets: read speech, TV, crowd-sourced read speech and free two-person conversation ([details](benchmarks/asr/2026-11-3sets.md)). **†** = trained on that test set's source (favourable); bold = best without †. Pseudo streaming re-recognises short segments.
+Ten main models, sorted by conversation CER. **[All models and all four test sets →](docs/models.en.md#asr)**
 
 <!-- table:asr -->
 
-### Not yet evaluated
-
-<!-- table:asr_todo -->
+- **CER**: character error rate on katakana readings; lower is better. "Conversation" is free two-person talk, "read speech" is FLEURS
+- **ms**: time to recognise one utterance (8.5 s on average), on the fastest runtime without an accuracy loss
+- **Streaming**: "pseudo" re-recognises short segments
+- **Bold** is the best of all models. Do not read small gaps as a ranking ([caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## TTS
 
-ms/sentence is the mean over 20 sentences; Reading CER is the ASR error on the synthesised audio; UTMOS estimates naturalness (1-5, a rough guide); First audio ms is the time to the first audio when streaming ([details](benchmarks/tts/2026-11-tts.md)).
+Ten main models, sorted by time per sentence. **[All models →](docs/models.en.md#tts)**
 
 <!-- table:tts -->
 
+- **ms/sentence**: mean over 20 sentences. **First audio**: time until speech starts when streaming
+- **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
+
 ## LLM
 
-For knowledge and reasoning see the [Nejumi](https://wandb.ai/llm-leaderboard/nejumi-leaderboard4/reports/Nejumi-LLM-Leaderboaed-4--VmlldzoxNDQyMzkxMA) and [Swallow](https://swallow-llm.github.io/swallow-leaderboard-v2.en.html) leaderboards. Here we measure time to first token and generation speed.
+For knowledge and reasoning see the [Nejumi](https://wandb.ai/llm-leaderboard/nejumi-leaderboard4/reports/Nejumi-LLM-Leaderboaed-4--VmlldzoxNDQyMzkxMA) and [Swallow](https://swallow-llm.github.io/swallow-leaderboard-v2.en.html) leaderboards; only response speed is measured here. **[Notes →](docs/models.en.md#llm)**
 
 <!-- table:llm -->
 
 ## Spoken dialogue
 
-Voice activity detection, turn-taking, backchannels and more.
-
 <!-- table:dialog -->
 
 ## Runtimes
 
-| Runtime | What it is | For |
+| Runtime | Strength | For |
 |---|---|---|
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | ONNX Runtime; many fast int8 builds for CPU | ASR, TTS, VAD |
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Fast Whisper on CTranslate2 | ASR |
-| [CrispASR](https://github.com/CrispStrobe/CrispASR) | C++ runtime and server on ggml | ASR, TTS |
-| [audio.cpp](https://github.com/0xShug0/audio.cpp) | C++ server on ggml, with streaming | ASR, TTS |
-| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | C++ runtime on ggml; Vulkan GPU on Windows | ASR, TTS |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Fast on CPU (ONNX, int8) | ASR, TTS, VAD |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Fast Whisper (CTranslate2) | ASR |
+| [CrispASR](https://github.com/CrispStrobe/CrispASR) | Supports many models (C++, ggml) | ASR, TTS |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) | CUDA and streaming (C++, ggml) | ASR, TTS |
+| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | Vulkan GPU on Windows (C++, ggml) | ASR, TTS |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp), [LM Studio](https://lmstudio.ai) | GGUF LLMs | LLM |
 
-Setup: [docs/runtimes.md](docs/runtimes.md).
+Setup: [docs/runtimes.md](docs/runtimes.md) (in Japanese).
 
 ## Try it
 
-- [apps/](apps/README.md): an ASR app for your microphone and a TTS app (desktop and browser). Every measured configuration can be selected
-- [examples/asr/](examples/asr/): minimal per-model scripts that transcribe one WAV file
+- [apps/](apps/README.md): a microphone ASR app and a TTS app (desktop and browser)
+- [examples/asr/](examples/asr/): minimal scripts that transcribe one WAV file
 
 ## Benchmarks
 
-- [Runtime comparison](benchmarks/2026-11-runtimes.md): speed, accuracy, memory, streaming latency, TTS naturalness, LLM runtimes
-- [ASR accuracy](benchmarks/asr/2026-11-3sets.md) · [ASR latency](benchmarks/asr/2026-11-timing.md) · [TTS](benchmarks/tts/2026-11-tts.md) · [LLM](benchmarks/llm/2026-11-lmstudio.md)
-- Methods and test machine: [benchmarks/README.md](benchmarks/README.md)
+Pages are in Japanese.
+
+- [Runtime comparison](benchmarks/2026-11-runtimes.md)
+- ASR: [accuracy](benchmarks/asr/2026-11-3sets.md) · [latency](benchmarks/asr/2026-11-timing.md)
+- TTS: [speed and reading accuracy](benchmarks/tts/2026-11-tts.md)
+- LLM: [response speed](benchmarks/llm/2026-11-lmstudio.md)
+- [Methods, test machine and caveats](benchmarks/README.md)
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) (tables are generated from `data/models.toml`; do not edit the README). This repository is [MIT](LICENSE); listed models and datasets follow their own licenses. Licenses were checked on the official pages on 2026-11-21; the commercial column is a guide, not legal advice.
+- See [CONTRIBUTING.md](CONTRIBUTING.md). Tables are generated from `data/models.toml`; do not edit the README
+- This repository is [MIT](LICENSE); listed models and datasets follow their own licenses
+- The commercial column is a guide checked on official pages, not legal advice
 
 Related: [MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS), a spoken dialogue system integrating many of these models.

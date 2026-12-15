@@ -4,6 +4,8 @@
     python scripts/build_readme.py --check  # 書き直しが必要なら 1 で終わる（CI 用）
 
 テンプレート（templates/README.*.md）の `<!-- table:asr -->` などの行を表に置き換える。
+README の表は主なモデル（main = true）だけの短い表で、全モデルの表と長いメモは docs/models.md に出す。
+README の「ひとこと」（short_ja / short_en）には長さの上限があり、超えると止まる（表がまた読みにくくなるのを防ぐ）。
 標準ライブラリだけで動く（tomllib は Python 3.11 以降）。
 """
 
@@ -21,7 +23,7 @@ LABELS = {
         "header": ["モデル", "開発元", "日本語", "ストリーミング", "動かし方", "大きさ", "ライセンス", "商用", "メモ"],
         "todo_header": ["モデル", "メモ"],
         "ja": {"native": "専用", "multi": "多言語"},
-        "streaming": {"true": "○", "pseudo": "△（区切って再推論）", "no": "—"},
+        "streaming": {"true": "○", "pseudo": "△", "no": "—"},
         "commercial": {"yes": "可", "no": "不可", "cond": "条件つき", "model": "声・モデルごと", "unknown": "不明", "tbd": "要確認"},
         "bench": "測定",
         "note": "note_ja",
@@ -131,43 +133,105 @@ def _score_cells(rows: list[dict], kind: str | None) -> list[list[str]]:
     return [list(c) for c in zip(*cols)]
 
 
-def render_table(rows: list[dict], lang: str, prefix: str, full: bool = False) -> str:
-    """full=False は README 用の短い表（モデル・ストリーミング・測った値・動かし方・商用・メモ）、
-    full=True は詳細のページ用の全部の列の表（開発元・日本語・大きさ・ライセンス・値を測った構成も）。"""
-    lab = LABELS[lang]
-    kind = "asr" if any("cer" in r for r in rows) else "tts" if any("tts_ms" in r for r in rows) else None
-    extra = lab["score_cols"][kind] if kind else []
-    h = lab["header"]  # モデル 開発元 日本語 ストリーミング 動かし方 大きさ ライセンス 商用 メモ
-    if full:
-        header, lead = h[:4] + extra + h[4:], 4
-    else:
-        header, lead = [h[0], h[3], *extra, h[4], h[7], h[8]], 2
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * lead + "---:|" * len(extra) + "---|" * (len(header) - lead - len(extra))]
-    scores = _score_cells(rows, kind)
-    for row, score in zip(rows, scores):
-        def conv(field: str) -> str:
-            # 英語版は <field>_en があればそれを、無ければ定型句を置き換えたものを使う
-            if lang == "en" and row.get(f"{field}_en"):
-                return str(row[f"{field}_en"])
-            value = str(row.get(field, ""))
-            return value if lang == "ja" else _en(value)
+SHORT_MAX = {"ja": 28, "en": 60}  # README の「ひとこと」の文字数の上限
 
-        name = f"[{_cell(row.get('name_en') if lang == 'en' and row.get('name_en') else row['name'])}]({row['url']})"
-        note = _cell(row.get(lab["note"], ""))
-        measured = row.get("measured_en" if lang == "en" else "measured")
-        if measured and full:
-            note += (f"（{lab['measured'].format(measured)}）" if lang == "ja" else f" ({lab['measured'].format(measured)})")
-        if row.get("bench") and full:
-            note += f" （[{lab['bench']}]({prefix}{row['bench']})）" if lang == "ja" else f" ([{lab['bench']}]({prefix}{row['bench']}))"
-        streaming = lab["streaming"].get(row.get("streaming", ""), row.get("streaming", ""))
-        commercial = lab["commercial"].get(row.get("commercial", ""), row.get("commercial", ""))
-        if full:
-            cells = [name, _cell(conv("org")), lab["ja"].get(row.get("ja", ""), row.get("ja", "")), streaming, *score,
-                     _cell(conv("runtime")), _cell(conv("size")), _cell(conv("license")), commercial, note]
-        else:
-            cells = [name, streaming, *score, _cell(conv("runtime")), commercial, note]
-        lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines)
+# README の短い表：(列の見出し 日本語, 英語, 値の種類, 右寄せか)。種類は SCORES の列か、下の _brief_cells を参照
+BRIEF = {
+    "asr": [("会話 CER", "Conversation CER", "cer3", True), ("読み上げ CER", "Read speech CER", "cer0", True),
+            ("GPU ms", "GPU ms", "gpu_ms", True), ("CPU ms", "CPU ms", "cpu_ms", True), ("ストリーミング", "Streaming", "streaming", False)],
+    "tts": [("1 文 ms", "ms/sentence", "tts_ms", True), ("最初の声 ms", "First audio ms", "first_voice_ms", True),
+            ("読みの CER", "Reading CER", "tts_cer", True), ("自然さ（UTMOS）", "Naturalness (UTMOS)", "utmos", True)],
+    "llm": [("最初の文字 ms", "First token ms", "ttft_ms", True), ("tok/s", "tok/s", "tok_s", True)],
+    "dialog": [],
+}
+# README の表の並び順（小さい順。値が無いものは後ろ）。書いていないものは models.toml の順
+BRIEF_SORT = {"asr": ("cer", 3), "tts": ("tts_ms", None), "llm": ("ttft_ms", None)}
+DETAIL_SORT = {"asr": ("cer", 3), "tts": ("tts_ms", None)}
+
+
+def _sorted(rows: list[dict], key: tuple[str, int | None] | None) -> list[dict]:
+    if not key:
+        return rows
+    v = lambda r: _score(r, *key)  # noqa: E731
+    return sorted(rows, key=lambda r: (v(r) is None, v(r) if v(r) is not None else 0.0))
+
+
+def _num(v: float | None) -> str:
+    return "—" if v is None else f"{v:.0f}"
+
+
+def _link(row: dict, lang: str) -> str:
+    return f"[{_cell(row.get('name_en') if lang == 'en' and row.get('name_en') else row['name'])}]({row['url']})"
+
+
+def _short(row: dict, lang: str) -> str:
+    text = row.get(f"short_{lang}", "")
+    if not text:
+        raise SystemExit(f"{row['name']}: README に載せるには short_{lang} が要ります")
+    if len(text) > SHORT_MAX[lang]:
+        raise SystemExit(f"{row['name']}: short_{lang} が長すぎます（{len(text)} 文字。上限 {SHORT_MAX[lang]}）。詳しいことは note_{lang} へ")
+    return _cell(text)
+
+
+def _table(header: list[str], right: list[bool], lines: list[list[str]]) -> str:
+    out = ["| " + " | ".join(header) + " |", "|" + "".join("---:|" if r else "---|" for r in right)]
+    return "\n".join(out + ["| " + " | ".join(x) + " |" for x in lines])
+
+
+def render_brief(rows: list[dict], lang: str, kind: str) -> str:
+    """README 用の短い表。主なモデルがあればそれだけを載せる。太字は全モデルの中でのいちばんよい値。"""
+    lab = LABELS[lang]
+    scores = dict(zip((id(r) for r in rows), _score_cells(rows, kind if kind in SCORES else None)))
+    names = {"asr": ["cer0", "cer1", "cer2", "cer3"], "tts": ["tts_ms", "tts_cer", "utmos", "first_voice_ms"]}.get(kind, [])
+    cols = BRIEF[kind]
+    shown = _sorted([r for r in rows if r.get("main")] or rows, BRIEF_SORT.get(kind))
+    lines = []
+    for r in shown:
+        val = dict(zip(names, scores[id(r)]))
+        cells = []
+        for _, _, key, _ in cols:
+            cells.append(val[key] if key in val else lab["streaming"][r["streaming"]] if key == "streaming" else _num(_score(r, key, None)))
+        lines.append([_link(r, lang), *cells, lab["commercial"].get(r["commercial"], r["commercial"]), _short(r, lang)])
+    i = 0 if lang == "ja" else 1
+    h = lab["header"]
+    return _table([h[0], *(c[i] for c in cols), h[7], "ひとこと" if lang == "ja" else "In short"],
+                  [False, *(c[3] for c in cols), False, False], lines)
+
+
+def render_detail(rows: list[dict], lang: str, kind: str, prefix: str) -> str:
+    """詳細のページ：測った値の表・開発元やライセンスの表・メモの 3 つに分ける（1 つの表にすると横に長くて読めない）。"""
+    lab, h = LABELS[lang], LABELS[lang]["header"]
+    ja = lang == "ja"
+    rows = _sorted(rows, DETAIL_SORT.get(kind))
+
+    def conv(r: dict, field: str) -> str:
+        if not ja and r.get(f"{field}_en"):
+            return _cell(r[f"{field}_en"])
+        return _cell(r.get(field, "") if ja else _en(r.get(field, "")))
+
+    out = []
+    if kind in SCORES:
+        extra = ["GPU ms", "CPU ms"] if kind == "asr" else []
+        n = len(lab["score_cols"][kind])
+        lines = []
+        for r, sc in zip(rows, _score_cells(rows, kind)):
+            measured = r.get("measured" if ja else "measured_en", "—") or "—"
+            if r.get("speed_runtime"):
+                measured += (f"（速さ：{r['speed_runtime']}）" if ja else f" (speed: {_en(r['speed_runtime'])})")
+            if r.get("bench"):
+                measured = f"[{_cell(measured)}]({prefix}{r['bench']})"
+            lines.append([_link(r, lang), *sc, *([_num(_score(r, k, None)) for k in ("gpu_ms", "cpu_ms")] if extra else []),
+                          lab["streaming"][r["streaming"]], measured])
+        out += [_table([h[0], *lab["score_cols"][kind], *extra, h[3], "値を測った構成" if ja else "Measured with"],
+                       [False] + [True] * (n + len(extra)) + [False, False], lines), ""]
+        out += [("### 開発元・大きさ・ライセンス" if ja else "### Developer, size and license") + f"（{kind.upper()}）" * ja + f" ({kind.upper()})" * (not ja), ""]
+    out += [_table([h[0], h[1], h[2], h[4], h[5], h[6], h[7]], [False] * 7,
+                   [[_link(r, lang), conv(r, "org"), lab["ja"].get(r.get("ja", ""), r.get("ja", "")), conv(r, "runtime"), conv(r, "size"),
+                     conv(r, "license"), lab["commercial"].get(r["commercial"], r["commercial"])] for r in rows]), ""]
+    out += [("### メモ" if ja else "### Notes") + (f"（{kind.upper()}）" if ja else f" ({kind.upper()})"), ""]
+    name = lambda r: r.get("name_en") if not ja and r.get("name_en") else r["name"]  # noqa: E731
+    out += [f"- **{name(r)}**{'：' if ja else ': '}{r.get(lab['note'], '')}" for r in rows if r.get(lab["note"])]
+    return "\n".join(out)
 
 
 def render_todo(rows: list[dict], lang: str) -> str:
@@ -180,16 +244,22 @@ def render_todo(rows: list[dict], lang: str) -> str:
 
 DETAIL = {
     "ja": {"path": "docs/models.md", "title": "モデルの詳細",
-           "intro": ["README の表に、開発元・日本語への対応・大きさ・ライセンス・値を測った構成を足した全部の列の表です。"
+           "intro": ["一覧に載せている全モデルの、測った値・開発元・大きさ・ライセンス・メモです。"
                      "data/models.toml から scripts/build_readme.py で作るので、直接は編集しません。",
+                     "ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はその評価データで学習していて有利なもの、太字は † を除いた最良。"
+                     "ストリーミングの ○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミングで測ったもの。"
+                     "速さ（GPU・CPU の ms）は、どの評価データでも CER の差が元の構成の +0.015 以内の実行系の中で最も速い値です。",
                      "商用の「条件つき」は年商などの条件を満たせば使えるもの、「不明」はライセンスの記載が無いもの。"
                      "ライセンスは 2026-11-21 に公式ページで確かめました。使う前に公式ページを見てください。",
                      "[README に戻る](../README.md)"],
            "sections": [("asr", "ASR（音声認識）"), ("asr_todo", "未評価の候補"), ("tts", "TTS（音声合成）"), ("llm", "LLM"),
                         ("dialog", "音声対話の周辺")]},
     "en": {"path": "docs/models.en.md", "title": "Model details",
-           "intro": ["The README tables with every column: developer, Japanese support, size, license and the configuration "
-                     "the scores come from. Generated from data/models.toml by scripts/build_readme.py; do not edit.",
+           "intro": ["Scores, developer, size, license and notes for every listed model. "
+                     "Generated from data/models.toml by scripts/build_readme.py; do not edit.",
+                     "ASR is sorted by conversation CER and TTS by time per sentence. **†** = trained on that test set's source; bold = best "
+                     "without †. Streaming: \"pseudo\" re-recognises short segments. GPU/CPU ms is the fastest runtime whose CER stays within "
+                     "+0.015 of the reference configuration on every test set.",
                      "Commercial \"conditional\" means allowed under conditions such as a revenue cap; \"unknown\" means no license "
                      "is stated. Licenses were checked on 2026-11-21; check the official page before use.",
                      "[Back to the README](../README.en.md)"],
@@ -208,7 +278,7 @@ def build_detail(lang: str, data: dict) -> str:
         if not rows:
             continue
         out += [f"## {heading}", ""]
-        out.append(render_todo(rows, lang) if key.endswith("_todo") else render_table(rows, lang, "../", full=True))
+        out.append(render_todo(rows, lang) if key.endswith("_todo") else render_detail(rows, lang, key, "../"))
         out.append("")
     header = ("<!-- このファイルは scripts/build_readme.py が data/models.toml から作る。直接編集しない。 -->" if lang == "ja"
               else "<!-- Generated by scripts/build_readme.py from data/models.toml. Do not edit. -->")
@@ -226,7 +296,7 @@ def build(lang: str, data: dict) -> str:
             if key.endswith("_todo"):
                 out.append(render_todo(data.get(key, []), lang))
             else:
-                out.append(render_table(data.get(key, []), lang, ""))
+                out.append(render_brief(data.get(key, []), lang, key))
         else:
             out.append(line)
     header = "<!-- このファイルは scripts/build_readme.py が templates/ と data/models.toml から作る。直接編集しない。 -->\n"

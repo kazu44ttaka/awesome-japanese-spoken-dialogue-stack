@@ -162,7 +162,12 @@
     少し速い（213 ms）が、GPU メモリが 6.8 GB と多い。声は文章で指定できないので、参照音声でクローンした（話者の近さ 0.94）。
     v5 Small も speech.cpp なら 632 ms（PyTorch 1028 ms）・2.0 GB
   - Kanaria v1.0（Parakeet）は、公式の onnxruntime（CPU・q8）で 1 発話 111 ms、sherpa-onnx なら CPU 85 ms・GPU 57 ms。会話は 0.087 と全構成で上位。
-    sherpa-onnx は文脈の初めの埋め方が公式と違い、文字が変わる発話がある（timing100 の 13%）が、評価データの CER はほぼ同じ
+    公式の推論を GPU（fp32）で動かすと 95 ms で、CPU とあまり変わらない（encoder は約 20 ms で、残りは Python で 1 フレームずつ回すデコードなど）。
+    公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる。原因は ONNX Runtime の版による量子化の計算の差で、公式の推論も
+    sherpa-onnx に近い版（1.28.0）で動かすと 100 発話すべて一致する。fp32 どうしなら版によらず一致し、CER は q8 とほぼ同じ
+    （0.022 / 0.127 / 0.025 / 会話 0.087）。（2026-12-15 に訂正。前は文脈の初めの埋め方の違いと書いていた）
+    アプリの疑似ストリーミングでは、音素から文字が出るまでの中央値が 126〜158 ms。途中の認識を 0.25 秒ごとから 0.1 秒ごとにすると、
+    Kanaria（sherpa-onnx・CPU）は 126 → 54 ms、Parakeet TDT-CTC（NeMo・GPU）は 73 → 6 ms に縮んだ（その分、認識の回数は 2.5 倍になる）
   - Parakeet の Nemotron 3.5 ASR Streaming Japanese v0.1 は、配布の ONNX を sherpa-onnx で読める形に写して測った
     （[asr/scripts/make_parakeet_nemotron_ja_sherpa.py](asr/scripts/make_parakeet_nemotron_ja_sherpa.py)。blank の番号をずらし、decoder に出力を 1 つ足す）。
     CPU・320 ms で 1 発話 846 ms、会話 0.097 と真のストリーミングで最もよく、音素から文字が出るまでの中央値は 566 ms
@@ -225,7 +230,7 @@
 | 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | NeMo | 68 | 593 | 0.054 | 0.049 | 0.083 | 0.038 | 26.5 | 8.3 | 4.9 |  |
-| CrispASR | 67 | 67 | 0.182 | 0.168 | 0.325 | 0.111 | 1.0 | 1.7 | 1.3 | ※2 |
+| CrispASR | 67 | 539 | 0.182 | 0.168 | 0.325 | 0.111 | 1.0 | 1.7 | 1.3 | ※2 |
 
 ### Qwen3-ASR 0.6B
 
@@ -354,8 +359,8 @@
 
 | 実行系 | GPU 平均 ms | CPU 平均 ms | 読みの CER（timing100） | FLEURS | ReazonSpeech | Common Voice | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 公式の onnxruntime（q8・CPU） | — | 111 | 0.052 | 0.024 | 0.129 | 0.026 | — | — | — |  |
-| sherpa-onnx（CPU は q8・GPU は fp32） | 56 | 85 | 0.057 | 0.023 | 0.130 | 0.026 | 1.9 | 2.3 | 1.4 | 文脈の初めの埋め方が公式と違う |
+| 公式の onnxruntime（CPU は q8・GPU は fp32） | 95 | 111 | 0.051 | 0.024 | 0.129 | 0.026 | 1.9 | 2.3 | 1.5 |  |
+| sherpa-onnx（CPU は q8・GPU は fp32） | 56 | 85 | 0.057 | 0.023 | 0.130 | 0.026 | 1.9 | 2.3 | 1.4 | ONNX Runtime 1.28 |
 
 ### parakeet-ja-fazon
 
@@ -734,15 +739,18 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | audiocpp-haas-ja | audio.cpp | アプリの疑似ストリーミング | 107 / 274 | 108 / 277 | 296 / 340 | 0.011 | 100% |
 | sherpa-parakeet-ctc | sherpa-parakeet-ctc | アプリの疑似ストリーミング | 107 / 272 | 110 / 288 | 356 / 438 | 0.017 | 100% |
 | speechcpp-haas-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 108 / 330 | 117 / 344 | 298 / 352 | 0.005 | 100% |
+| sherpa-kanaria | sherpa-onnx（q8・CPU） | アプリの疑似ストリーミング | 126 / 281 | 127 / 284 | 292 / 328 | 0.016 | 100% |
 | crispasr-haas-ja | CrispASR | アプリの疑似ストリーミング | 129 / 298 | 132 / 301 | 364 / 400 | 0.015 | 100% |
 | parakeet-ja-fazon | parakeet-ja-fazon | アプリの疑似ストリーミング | 135 / 318 | 139 / 340 | 288 / 338 | 0.020 | 99% |
 | audiocpp-cohere-transcribe | audio.cpp | アプリの疑似ストリーミング | 141 / 345 | 151 / 458 | 322 / 367 | 0.033 | 99% |
-| kanaria | kanaria | アプリの疑似ストリーミング | 141 / 297 | 143 / 300 | 317 / 359 | 0.015 | 100% |
+| kanaria | 公式の onnxruntime（q8・CPU） | アプリの疑似ストリーミング | 141 / 297 | 143 / 300 | 317 / 359 | 0.015 | 100% |
 | speechcpp-reazonspeech-nemo-v2 | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 142 / 354 | 151 / 442 | 322 / 359 | 0.052 | 99% |
 | crispasr-cohere-transcribe-2-nano | CrispASR | アプリの疑似ストリーミング | 147 / 304 | 149 / 312 | 356 / 396 | 0.017 | 100% |
 | sherpa-reazonspeech-k2 | sherpa-reazonspeech-k2 | アプリの疑似ストリーミング | 147 / 428 | 163 / 531 | 306 / 339 | 0.022 | 100% |
+| sherpa-kanaria-gpu | sherpa-onnx（fp32・GPU） | アプリの疑似ストリーミング | 149 / 304 | 149 / 307 | 286 / 332 | 0.018 | 100% |
 | speechcpp-qwen3-asr-0.6b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 151 / 314 | 155 / 323 | 320 / 369 | 0.047 | 99% |
 | crispasr-reazonspeech-nemo-v2 | CrispASR | アプリの疑似ストリーミング | 152 / 370 | 159 / 462 | 316 / 349 | 0.051 | 99% |
+| kanaria-gpu | 公式の onnxruntime（fp32・GPU） | アプリの疑似ストリーミング | 158 / 310 | 159 / 312 | 317 / 369 | 0.018 | 100% |
 | parakeet-ctc-1.1b-ja | parakeet-ctc-1.1b-ja | アプリの疑似ストリーミング | 163 / 327 | 171 / 372 | 309 / 356 | 0.044 | 99% |
 | sherpa-sensevoice | sherpa-sensevoice | アプリの疑似ストリーミング | 166 / 310 | 168 / 324 | 304 / 341 | 0.036 | 99% |
 | crispasr-cohere-transcribe-2 | CrispASR | アプリの疑似ストリーミング | 167 / 322 | 168 / 324 | 420 / 508 | 0.011 | 100% |

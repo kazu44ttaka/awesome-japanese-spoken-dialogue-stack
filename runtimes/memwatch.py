@@ -11,6 +11,7 @@ GPU は nvidia-smi で GPU 全体の使用量を 0.5 秒ごとに見るので、
 from __future__ import annotations
 
 import subprocess
+import sys
 import threading
 
 
@@ -37,6 +38,45 @@ def _tree_rss_mb() -> float:
     return total / 2**20
 
 
+def _set_high_qos(pid: int) -> None:
+    """Windows の省電力扱い（Power Throttling）を、そのプロセスで切る。見えないウィンドウのプロセスが省電力扱いになると、
+    この PC（P コアと E コアがある）の CPU の ASR は 4 割ほど遅くなる（2026-12-15 に確かめた）。"""
+    import ctypes
+    from ctypes import wintypes
+
+    class State(ctypes.Structure):
+        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+    k32 = ctypes.WinDLL("kernel32")
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = k32.OpenProcess(0x0200, False, pid)  # PROCESS_SET_INFORMATION
+    if handle:
+        state = State(1, 1, 0)  # EXECUTION_SPEED を自分で決め、省電力にしない
+        k32.SetProcessInformation(handle, 4, ctypes.byref(state), ctypes.sizeof(state))  # ProcessPowerThrottling
+        k32.CloseHandle(handle)
+
+
+_qos_done: set[int] = set()
+
+
+def high_qos_tree() -> None:
+    """この処理と子プロセス（サーバーや別の環境の worker）を省電力扱いにしない。Windows 以外では何もしない。"""
+    if sys.platform != "win32":
+        return
+    import psutil
+
+    me = psutil.Process()
+    for p in [me, *me.children(recursive=True)]:
+        if p.pid not in _qos_done:
+            _qos_done.add(p.pid)
+            try:
+                _set_high_qos(p.pid)
+            except Exception:  # noqa: BLE001
+                pass
+
+
 class MemWatch:
     def __init__(self, interval: float = 0.5) -> None:
         self.interval = interval
@@ -47,6 +87,7 @@ class MemWatch:
         self._thread: threading.Thread | None = None
 
     def _sample(self) -> None:
+        high_qos_tree()
         gpu = _gpu_used_mb()
         if gpu is not None:
             self.peak_gpu = gpu if self.peak_gpu is None else max(self.peak_gpu, gpu)
