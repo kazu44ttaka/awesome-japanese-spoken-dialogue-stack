@@ -47,7 +47,7 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | KLab-ASR v1.0（NeMo・非商用） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版（`speechcpp-klab-asr`）は v0.18.1 の実行ファイルが要る |
 | parakeet-ja-fazon（NeMo） | Haas-ja と同じ `.venv-haas` の子プロセスで動く |
 | Moonshine Streaming ja（moonshine-voice・真のストリーミング） | 別の環境 `.venv-moonshine` に `moonshine-voice soundfile`。`.venv` の asr_demo から選ぶと、その子プロセスで動く。モデルは初回に `models/moonshine` に取る（`MOONSHINE_VOICE_CACHE`） |
-| Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.57 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
+| Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.60 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 
 Cohere Transcribe 2（transformers の開発版。2026-12 の時点で、対応はまだリリースに入っていない）:
 

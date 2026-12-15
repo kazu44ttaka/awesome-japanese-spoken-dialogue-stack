@@ -31,6 +31,7 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 **2026-12-16**
 - ASR: added KLab-ASR v1.0; measured Kanaria v1.0 on speech.cpp too
 - TTS: added Phonon 40M ja
+- Runtimes: re-measured CrispASR 0.8.60, which fixes Haas-ja accuracy and runs Cohere and Qwen3-ASR ~15% faster on GPU
 
 **2026-12-15**
 - Rewrote the README and model details for readability
@@ -86,15 +87,15 @@ Main models, sorted by conversation CER. **[All models and all four test sets â†
 
 | Model | Conversation CER | Read speech CER | GPU ms | CPU ms | Phonemeâ†’text ms | Streaming | Commercial | In short |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | pseudo | yes | Among the best on both conversation and read speech |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | pseudo | yes | Among the best on both conversation and read speech |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | pseudo | yes | Strong on conversation; degrades on broadcast speech |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | pseudo | yes | Fast even on CPU; strong on conversation |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 40 | 286 | 156 | pseudo | no | Fast and strong on conversation; no punctuation |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | pseudo | yes | High accuracy on every set; slow even on GPU |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | yes | yes | Best true-streaming model on conversation |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 109 | 231 | 155 | pseudo | yes | Small version of Cohere Transcribe 2 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | pseudo | yes | Earliest text while the user is speaking |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | 94 | pseudo | yes | Fast; strong on read speech |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.129 | 0.017 | 112 | 230 | 147 | pseudo | yes | Small version of Cohere Transcribe 2 |
 | [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 195 | 6513 | 206 | pseudo | yes | Baseline |
 | [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 72 | 94 | 147 | pseudo | yes | Fast on CPU; strong on broadcast speech |
 

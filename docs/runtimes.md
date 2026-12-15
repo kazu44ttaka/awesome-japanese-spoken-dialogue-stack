@@ -4,7 +4,7 @@ Python を使わずに動く ggml 系の 3 つの実行系を、このリポジ�
 
 | 実行系 | 版 | 入れ方 | GPU | 置き場所 |
 |---|---|---|---|---|
-| [CrispASR](https://github.com/CrispStrobe/CrispASR) | v0.8.54 | 配布のビルド済み（CUDA 12） | CUDA | `models/src/crispasr-bin/` |
+| [CrispASR](https://github.com/CrispStrobe/CrispASR) | v0.8.60（一部は v0.8.54） | 配布のビルド済み（CUDA 12） | CUDA | `models/src/crispasr-bin/` |
 | [audio.cpp](https://github.com/0xShug0/audio.cpp) | `cfc30b04`（2026-11-16） | ソースからビルド（CUDA 12.8） | CUDA | `models/src/audio.cpp/` |
 | [speech.cpp](https://github.com/nyosegawa/speech.cpp) | v0.11.0 | 配布のビルド済み（Vulkan） | Vulkan（Windows に CUDA 版は無い） | `models/src/speechcpp-bin/` |
 
@@ -26,7 +26,7 @@ crispasr-windows-x86_64-cuda/crispasr.exe --diagnostics   # cuda archs に 120-r
 - `parakeet-ja`・`parakeet-ctc-1.1b-ja`・`qwen3-ja-anime` は登録表の別名で、`--backend` には使えない。`--backend parakeet` / `fastconformer-ctc` / `qwen3-1.7b` にして `-m` でファイルを渡す
 - ライセンスへの同意が要るモデルがある：Fun-ASR・SenseVoice は `--accept-license funasr-v1.1`、OmniVoice は `omnivoice-terms`、Supertonic 3 は `openrail-m`（測定では同意して使っている）
 - CPU で動かすときは `-ng`。`fastconformer-ctc` は `-ng` を無視して GPU で動くので、環境変数 `CUDA_VISIBLE_DEVICES=-1` も付ける
-- Cohere Transcribe 2・Nano（`--backend cohere_v2`）は v0.8.57 から。ほかの構成の値を変えないよう、v0.8.57 は `models/src/crispasr-bin-0857/` に別に入れ、この 2 つだけに使っている（`runtimes/servers.py` の `CRISPASR_EXES`。sha256 4b05f79318c5938f476ff850b4493b21ea30dd1200d9fc4ff2c0a857d004df6a）
+- v0.8.60 は `models/src/crispasr-bin-0860/` に別に入れ、0.8.55 以降の変更で値が変わる ASR（Cohere 系 4 種・Qwen3-ASR 0.6B と 1.7B ja-anime・Fun-ASR-Nano・Haas-ja・ReazonSpeech NeMo v2・Parakeet TDT-CTC）に使っている（`runtimes/catalog.py` の `"exe"`。`crispasr-windows-x86_64-cuda.zip` の sha256 e5f728c0238c8b89b798954d4ed14461f3f56d1ce13228c45c421477a6a1bd30）。ほかの ASR と TTS は v0.8.54 のまま。環境変数 `CRISPASR_VERSION=v0.8.54` で版を切り替えて比べられる
 - LLM 系の TTS の温度（`-tp`）の既定は 0。MioTTS 0.6B はこのままだと止まらない文が出るので、0.8 を渡す
 
 ### audio.cpp
@@ -152,10 +152,10 @@ uv pip install --python .venv-ming/Scripts/python.exe transformers==4.46.3 token
 
 ## 既知の問題
 
-- **CrispASR の NeMo 系**（Haas・ReazonSpeech・Parakeet）は、発話の前後に小さく入った別の人の声まで書き起こすので、ほかの実行系より読みの CER が悪い。重みを F16 にしても、VAD の区切りを止めても変わらない
+- **CrispASR の ReazonSpeech NeMo v2・Parakeet TDT-CTC** は、発話の前後に小さく入った別の人の声まで書き起こすことがあり、ほかの実行系より読みの CER が悪い。0.8.60 で半分ほどまで減った。Haas-ja にも同じ問題があったが、0.8.60 では元の実装と同じ精度
 - **CrispASR の `parakeet-ctc-1.1b-ja` の GGUF** は、元のリポジトリのギャル語版（`parakeet-ja-gal.nemo`）から変換されたとみられる
 - **CrispASR の CLI** に NeMo 系で 20 秒ほどより長い音声を渡すと、自動で VAD を入れ、そのモデルを `~/.cache/crispasr/` に取ってくる（サーバーでは起きない）
 - **CrispASR の Realtime の Qwen3-ASR** は、途中まで文字を送ったあと確定の文字（`completed`）を返さず、接続を開いたまま止まることがある（timing100 の 34 発話中 16 発話。同じ発話で再現する）。サーバーの処理（`examples/server/realtime_server.cpp`）が例外を `catch (...) {}` で記録せずに捨てるので、そこで止まっているとみられる（中身は確かめていない）
 - **CrispASR の Realtime の WebSocket** は、0.8.54 では HTTP と同じ番号で `0.0.0.0` に開く。HTTP は `127.0.0.1` に開くので、`127.0.0.1` へつなぐと 404 になる。`127.0.0.2` へつなぐと WebSocket に届く
-- **CrispASR の Fun-ASR** は、GPU では 2 回目の要求で落ちる（2026-11-20 から）。CPU では動く
+- **CrispASR の Fun-ASR-MLT-Nano** は、GPU では文字化けした文が混ざり、途中で落ちることがある（0.8.60 でも）。CPU では動く。Fun-ASR-Nano は 0.8.60 の GPU で timing100 の 100 発話を落ちずに認識した
 - **speech.cpp の Vulkan** は、初回に GPU のシェーダーを作るので遅い（Haas-ja で 1 回目 13 秒、2 回目から 98 ms）。新しい長さの音声でも作り直すので、測る前に測る発話をすべて 1 回通しておく

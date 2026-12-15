@@ -31,6 +31,7 @@
 **2026-12-16**
 - ASR：KLab-ASR v1.0 を追加。Kanaria v1.0 を speech.cpp でも測定
 - TTS：Phonon 40M ja を追加
+- 実行系：CrispASR を 0.8.60 で測り直し。Haas-ja の精度が直り、Cohere・Qwen3-ASR が GPU で約 15% 速くなった
 
 **2026-12-15**
 - README とモデルの詳細を読みやすく作り直し
@@ -86,15 +87,15 @@
 
 | モデル | 会話 CER | 読み上げ CER | GPU ms | CPU ms | 音素→文字 ms | ストリーミング | 商用 | ひとこと |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 174 | 755 | 167 | △ | 可 | 会話・読み上げとも最上位級 |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | △ | 可 | 会話・読み上げとも最上位級 |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | △ | 可 | 会話に強い。放送の音声では崩れる |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | △ | 可 | CPU でも速く、会話に強い |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 40 | 286 | 156 | △ | 不可 | 速くて会話に強い。句読点なし |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | △ | 可 | どの評価データでも上位。GPU でも遅め |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | ○ | 可 | 真のストリーミングで会話が最もよい |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 109 | 231 | 155 | △ | 可 | Cohere Transcribe 2 の小型版 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 42 | 180 | 62 | △ | 可 | 話している途中の文字が最も早く出る |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 42 | 314 | 94 | △ | 可 | 速く、読み上げに強い |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.129 | 0.017 | 112 | 230 | 147 | △ | 可 | Cohere Transcribe 2 の小型版 |
 | [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 195 | 6513 | 206 | △ | 可 | 比較の基準 |
 | [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 72 | 94 | 147 | △ | 可 | CPU で速く、放送の音声に強い |
 

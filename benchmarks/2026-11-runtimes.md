@@ -16,7 +16,7 @@
 
 気をつけること
 
-- **CrispASR の NeMo 系（Haas-ja・ReazonSpeech・Parakeet）は精度が落ちる。** 発話の前後の小さな別の声まで書き起こす
+- **CrispASR の ReazonSpeech NeMo v2・Parakeet TDT-CTC は精度が落ちる。** 発話の前後の小さな別の声まで書き起こすことがある。Haas-ja は 0.8.60 で直り、元の実装と同じ精度になった
 - **自然さの推定値（UTMOS）は、同じモデルなら実行系でほとんど変わらない**
 - 1 回の測定なので、数 % の差は気にしない。ほかの注意は [比べるときの注意](README.md#比べるときの注意)
 
@@ -35,14 +35,14 @@
 | Parakeet CTC 1.1B ja | NeMo（68 ms） | NeMo（593 ms） |
 | Qwen3-ASR 0.6B | speech.cpp（95 ms） | speech.cpp（826 ms） |
 | Qwen3-ASR 1.7B | speech.cpp（165 ms） | speech.cpp（2.3 秒） |
-| Qwen3-ASR 1.7B ja-anime | CrispASR（274 ms） | CrispASR（2.7 秒） |
-| Fun-ASR-Nano-2512 | CrispASR（134 ms） | CrispASR（798 ms） |
+| Qwen3-ASR 1.7B ja-anime | CrispASR（239 ms） | CrispASR（2.3 秒） |
+| Fun-ASR-Nano-2512 | CrispASR（122 ms） | CrispASR（741 ms） |
 | Fun-ASR-MLT-Nano-2512 | funasr（639 ms） | funasr（1.8 秒） |
 | SenseVoiceSmall | sherpa-onnx（41 ms） | sherpa-onnx（89 ms） |
 | Cohere Transcribe | audio.cpp（102 ms） | sherpa-onnx（780 ms） |
-| Cohere Transcribe 2 | CrispASR（174 ms） | CrispASR（755 ms） |
-| Cohere Transcribe 2 Nano | CrispASR（112 ms） | CrispASR（230 ms） |
-| Cohere ASR ja v0.1 | CrispASR（188 ms） | CrispASR（1.8 秒） |
+| Cohere Transcribe 2 | CrispASR（176 ms） | CrispASR（767 ms） |
+| Cohere Transcribe 2 Nano | CrispASR（109 ms） | CrispASR（231 ms） |
+| Cohere ASR ja v0.1 | CrispASR（162 ms） | CrispASR（1.4 秒） |
 | Granite 4.0 1B Speech | transformers（1.2 秒） | transformers（5.2 秒） |
 | Granite 4.1 2B Speech | CrispASR（450 ms） | CrispASR（2.5 秒） |
 | Voxtral Mini 4B Realtime | CrispASR（1.3 秒） | — |
@@ -69,7 +69,7 @@
 | haas-asr（PyTorch・NeMo） | 42 | — | 0.015 | 15.2 | 3.7 | 3.4 |  |
 | speech.cpp（Vulkan） | 43 | 314 | 0.015 | 0.5 | 0.8 | 0.2 |  |
 | audio.cpp | 42 | 552 | 0.015 | 2.7 | 2.0 | 2.2 |  |
-| CrispASR | 176 | 659 | 0.090 | 1.0 | 1.0 | 0.7 | 前後の小さな別の声まで書き起こす |
+| CrispASR v0.8.60 | 132 | 523 | 0.016 | 1.0 | 1.2 | 0.8 |  |
 
 ### Haas-ja v1.0 対話版（DeNA）
 
@@ -88,7 +88,7 @@
 |---|---:|---:|---:|---:|---:|---:|---|
 | NeMo | 348 | 666 | 0.021 | 15.8 | 4.9 | 3.3 |  |
 | speech.cpp（Vulkan） | 98 | 506 | 0.021 | 0.5 | 0.8 | 0.2 |  |
-| CrispASR | 142 | 842 | 0.102 | 1.0 | 1.0 | 0.8 | 前後の小さな別の声まで書き起こす |
+| CrispASR v0.8.60 | 129 | 855 | 0.055 | 1.0 | 1.0 | 0.9 | 前後の小さな別の声まで書き起こすことがある |
 
 ### Parakeet TDT-CTC 0.6B ja
 
@@ -99,7 +99,7 @@
 | NeMo | 54 | 360 | 0.033 | 19.1 | 5.1 | 3.4 |  |
 | sherpa-onnx（int8） | — | 180 | 0.034 | 2.4 | 0.7 | 1.4 |  |
 | speech.cpp（Vulkan） | 42 | 310 | 0.034 | 0.5 | 0.7 | 0.2 |  |
-| CrispASR | 77 | 649 | 0.104 | 1.1 | 1.0 | 0.8 | 前後の小さな別の声まで書き起こす |
+| CrispASR v0.8.60 | 78 | 702 | 0.070 | 1.0 | 1.0 | 0.9 | 前後の小さな別の声まで書き起こすことがある |
 
 ### Parakeet TDT-CTC 0.6B ja 対話版（DeNA）
 
@@ -129,7 +129,7 @@
 | sherpa-onnx（int8） | — | 916 | 0.116 | 3.7 | 3.3 | 2.4 |  |
 | speech.cpp（Vulkan） | 95 | 826 | 0.100 | 1.0 | 1.4 | 0.3 |  |
 | audio.cpp | 210 | 1228 | 0.102 | 1.2 | 2.3 | 0.9 |  |
-| CrispASR | 249 | 1081 | 0.099 | 1.0 | 2.5 | 1.1 |  |
+| CrispASR v0.8.60 | 213 | 1169 | 0.098 | 1.0 | 2.5 | 1.0 |  |
 
 ### Qwen3-ASR 1.7B
 
@@ -144,31 +144,31 @@
 
 ### Qwen3-ASR 1.7B ja-anime
 
-**GPU・CPU とも CrispASR（274 ms・2.7 秒）。**
+**GPU・CPU とも CrispASR（239 ms・2.3 秒）。**
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| CrispASR | 274 | 2741 | 0.091 | 2.5 | 4.2 | 2.5 |  |
+| CrispASR v0.8.60 | 239 | 2267 | 0.093 | 2.5 | 4.2 | 2.5 |  |
 
 ### Fun-ASR-Nano-2512
 
-**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（134 ms・798 ms）。** audio.cpp と sherpa-onnx は、元の実装より精度が落ちる。
+**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（122 ms・741 ms）。** audio.cpp と sherpa-onnx は、元の実装より精度が落ちる。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | funasr（PyTorch） | 640 | 1727 | 0.056 | 38.9 | 3.4 | 4.3 |  |
 | sherpa-onnx | 902 | 851 | 0.070 | 7.1 | 6.4 | 1.6 |  |
 | audio.cpp | 267 | 1286 | 0.074 | 3.7 | 2.1 | 2.1 |  |
-| CrispASR | 134 | 798 | 0.051 | 1.0 | 1.7 | 1.1 |  |
+| CrispASR v0.8.60 | 122 | 741 | 0.056 | 1.0 | 1.7 | 1.0 |  |
 
 ### Fun-ASR-MLT-Nano-2512
 
-**精度が落ちない中で最も速いのは、GPU・CPU とも funasr（639 ms・1.8 秒）。** CrispASR は GPU で 4 倍速いが、精度が落ちる評価データがある。
+**精度が落ちない中で最も速いのは、GPU・CPU とも funasr（639 ms・1.8 秒）。** CrispASR は GPU で 4 倍速いが、途中で落ちることがあり、会話の精度も落ちる。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | funasr（PyTorch） | 639 | 1755 | 0.026 | 39.0 | 3.5 | 4.3 |  |
-| CrispASR | 159 | 1277 | 0.038 | 2.5 | — | — | GPU では 2 回目の要求で落ちる（2026-11-20）。3 データは CPU で測った |
+| CrispASR v0.8.54 | 159 | 1277 | 0.038 | 2.5 | — | — | GPU では途中で落ちることがある（v0.8.60 でも） |
 
 ### SenseVoiceSmall
 
@@ -188,33 +188,33 @@
 |---|---:|---:|---:|---:|---:|---:|---|
 | sherpa-onnx（int8） | — | 780 | 0.018 | 6.7 | 2.7 | 3.0 |  |
 | audio.cpp | 102 | 1472 | 0.018 | 2.7 | 3.6 | 3.1 |  |
-| CrispASR | 189 | 808 | 0.018 | 1.0 | 1.8 | 1.3 | Q4_K |
+| CrispASR v0.8.60 | 161 | 815 | 0.018 | 1.0 | 1.8 | 1.2 | Q4_K |
 
 ### Cohere Transcribe 2
 
-**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（174 ms・755 ms）。** CrispASR は精度が PyTorch と同じで、約 2 倍速い。
+**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（176 ms・767 ms）。** CrispASR は約 2 倍速い。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | transformers（PyTorch） | 414 | 1448 | 0.014 | 11.1 | 4.6 | 4.7 |  |
-| CrispASR v0.8.57 | 174 | 755 | 0.015 | 1.6 | 2.7 | 2.4 |  |
+| CrispASR v0.8.60 | 176 | 767 | 0.015 | 1.5 | 2.7 | 1.8 |  |
 
 ### Cohere Transcribe 2 Nano
 
-**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（112 ms・230 ms）。** CrispASR は精度が PyTorch と同じで、約 2 倍速い。CPU でも使える速さ。
+**精度が落ちない中で最も速いのは、GPU・CPU とも CrispASR（109 ms・231 ms）。** CrispASR は約 2 倍速く、CPU でも使える速さ。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | transformers（PyTorch） | 235 | 436 | 0.020 | 9.3 | 1.2 | 2.1 |  |
-| CrispASR v0.8.57 | 112 | 230 | 0.017 | 0.5 | 1.0 | 0.8 |  |
+| CrispASR v0.8.60 | 109 | 231 | 0.017 | 0.5 | 1.0 | 0.8 |  |
 
 ### Cohere ASR ja v0.1
 
-**GPU・CPU とも CrispASR（188 ms・1.8 秒）。**
+**GPU・CPU とも CrispASR（162 ms・1.4 秒）。**
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| CrispASR | 188 | 1766 | 0.050 | 1.5 | 2.8 | 2.5 |  |
+| CrispASR v0.8.60 | 162 | 1405 | 0.051 | 1.6 | 2.8 | 2.6 |  |
 
 ### Granite 4.0 1B Speech
 
@@ -763,12 +763,12 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Voxtral Mini 4B Realtime | audio.cpp | 15 / 30 | 88% | 0.184 | 1331 | 80 ms ずつ |
 | Haas-ja v1.0 | audio.cpp | 48 / 62 | 71% | 0.014 | 42 | 2 秒の窓で認識し直す（右に 2 秒待つ） |
 | Haas-ja v1.0 | speech.cpp（Vulkan） | 35 / 57 | 97% | 0.012 | 43 | 0.2 秒ごとに頭から認識し直す |
-| Haas-ja v1.0 | CrispASR | 110 / 252 | 0% | 0.034 | 176 | 途中経過なし（終わりを送ってから 1 回認識） |
+| Haas-ja v1.0 | CrispASR | 110 / 252 | 0% | 0.034 | 132 | 途中経過なし（終わりを送ってから 1 回認識） |
 | ReazonSpeech NeMo v2 | speech.cpp（Vulkan） | 76 / 170 | 94% | 0.021 | 98 | 0.2 秒ごとに頭から |
 | Parakeet TDT-CTC 0.6B ja | speech.cpp（Vulkan） | 33 / 52 | 97% | 0.032 | 42 | 0.2 秒ごとに頭から |
 | Qwen3-ASR 0.6B | audio.cpp | 195 / 311 | 0% | 0.067 | 210 | 既定の 30 秒の窓 |
 | Qwen3-ASR 0.6B | speech.cpp（Vulkan） | 50 / 140 | 94% | 0.073 | 95 | 0.2 秒ごとに頭から |
-| Qwen3-ASR 0.6B | CrispASR | 128 / 343 | 0% | 0.443 | 249 | 途中経過なし（終わりを送ってから 1 回認識）。34 発話中 16 発話で確定した文字が返らなかった（CER は参考） |
+| Qwen3-ASR 0.6B | CrispASR | 128 / 343 | 0% | 0.443 | 213 | 途中経過なし（終わりを送ってから 1 回認識）。34 発話中 16 発話で確定した文字が返らなかった（CER は参考） |
 | SenseVoiceSmall | audio.cpp | 46 / 70 | 0% | 0.051 | 99 | 窓ごと |
 | SenseVoiceSmall | CrispASR | 33 / 46 | 0% | 0.053 | 59 | 途中経過なし（終わりを送ってから 1 回認識） |
 
@@ -797,7 +797,6 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | speechcpp-parakeet-tdt-ctc-0.6b-ja | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 62 / 225 | 70 / 233 | 287 / 324 | 0.012 | 100% |
 | speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 62 / 282 | 75 / 288 | 293 / 369 | 0.015 | 100% |
 | parakeet-tdt-ctc-0.6b-ja | parakeet-tdt-ctc-0.6b-ja | アプリの疑似ストリーミング | 73 / 233 | 77 / 242 | 292 / 332 | 0.012 | 100% |
-| crispasr-parakeet-tdt-ctc-0.6b-ja | CrispASR | アプリの疑似ストリーミング | 79 / 239 | 85 / 249 | 298 / 332 | 0.012 | 100% |
 | sherpa-reazonspeech-k2-sds | sherpa-reazonspeech-k2-sds | アプリの疑似ストリーミング | 87 / 250 | 91 / 256 | 312 / 343 | 0.010 | 100% |
 | speechcpp-haas-ja | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 94 / 261 | 96 / 264 | 284 / 319 | 0.011 | 100% |
 | crispasr-anime-whisper | CrispASR | アプリの疑似ストリーミング | 98 / 311 | 159 / 373 | 373 / 454 | 0.134 | 98% |
@@ -807,41 +806,42 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | audiocpp-haas-ja | audio.cpp | アプリの疑似ストリーミング | 107 / 274 | 108 / 277 | 296 / 340 | 0.011 | 100% |
 | sherpa-parakeet-ctc | sherpa-parakeet-ctc | アプリの疑似ストリーミング | 107 / 272 | 110 / 288 | 356 / 438 | 0.017 | 100% |
 | speechcpp-haas-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 108 / 330 | 117 / 344 | 298 / 352 | 0.005 | 100% |
+| crispasr-parakeet-tdt-ctc-0.6b-ja | CrispASR | アプリの疑似ストリーミング | 115 / 280 | 124 / 287 | 321 / 391 | 0.013 | 100% |
 | sherpa-kanaria | sherpa-onnx（q8・CPU） | アプリの疑似ストリーミング | 126 / 281 | 127 / 284 | 292 / 328 | 0.016 | 100% |
-| crispasr-haas-ja | CrispASR | アプリの疑似ストリーミング | 129 / 298 | 132 / 301 | 364 / 400 | 0.015 | 100% |
 | parakeet-ja-fazon | parakeet-ja-fazon | アプリの疑似ストリーミング | 135 / 318 | 139 / 340 | 288 / 338 | 0.020 | 99% |
 | audiocpp-cohere-transcribe | audio.cpp | アプリの疑似ストリーミング | 141 / 345 | 151 / 458 | 322 / 367 | 0.033 | 99% |
 | kanaria | 公式の onnxruntime（q8・CPU） | アプリの疑似ストリーミング | 141 / 297 | 143 / 300 | 317 / 359 | 0.015 | 100% |
 | speechcpp-reazonspeech-nemo-v2 | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 142 / 354 | 151 / 442 | 322 / 359 | 0.052 | 99% |
-| crispasr-cohere-transcribe-2-nano | CrispASR | アプリの疑似ストリーミング | 147 / 304 | 149 / 312 | 356 / 396 | 0.017 | 100% |
 | sherpa-reazonspeech-k2 | sherpa-reazonspeech-k2 | アプリの疑似ストリーミング | 147 / 428 | 163 / 531 | 306 / 339 | 0.022 | 100% |
 | sherpa-kanaria-gpu | sherpa-onnx（fp32・GPU） | アプリの疑似ストリーミング | 149 / 304 | 149 / 307 | 286 / 332 | 0.018 | 100% |
 | speechcpp-qwen3-asr-0.6b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 151 / 314 | 155 / 323 | 320 / 369 | 0.047 | 99% |
-| crispasr-reazonspeech-nemo-v2 | CrispASR | アプリの疑似ストリーミング | 152 / 370 | 159 / 462 | 316 / 349 | 0.051 | 99% |
+| crispasr-cohere-transcribe-2-nano | CrispASR | アプリの疑似ストリーミング | 155 / 310 | 157 / 316 | 354 / 438 | 0.017 | 100% |
 | klab-asr | NeMo | アプリの疑似ストリーミング | 156 / 360 | 159 / 364 | 284 / 336 | 0.025 | 100% |
 | kanaria-gpu | 公式の onnxruntime（fp32・GPU） | アプリの疑似ストリーミング | 158 / 310 | 159 / 312 | 317 / 369 | 0.018 | 100% |
 | parakeet-ctc-1.1b-ja | parakeet-ctc-1.1b-ja | アプリの疑似ストリーミング | 163 / 327 | 171 / 372 | 309 / 356 | 0.044 | 99% |
 | speechcpp-kanaria | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 163 / 312 | 163 / 316 | 341 / 407 | 0.015 | 100% |
+| crispasr-cohere-transcribe-2 | CrispASR | アプリの疑似ストリーミング | 166 / 320 | 169 / 325 | 417 / 538 | 0.011 | 100% |
 | sherpa-sensevoice | sherpa-sensevoice | アプリの疑似ストリーミング | 166 / 310 | 168 / 324 | 304 / 341 | 0.036 | 99% |
-| crispasr-cohere-transcribe-2 | CrispASR | アプリの疑似ストリーミング | 167 / 322 | 168 / 324 | 420 / 508 | 0.011 | 100% |
 | speechcpp-qwen3-asr-1.7b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 167 / 341 | 170 / 348 | 378 / 454 | 0.038 | 99% |
-| crispasr-cohere-asr-ja-v0.1 | CrispASR | アプリの疑似ストリーミング | 172 / 351 | 177 / 365 | 427 / 508 | 0.017 | 100% |
-| crispasr-cohere-transcribe | CrispASR | アプリの疑似ストリーミング | 176 / 386 | 190 / 492 | 438 / 521 | 0.036 | 99% |
+| crispasr-haas-ja | CrispASR | アプリの疑似ストリーミング | 169 / 335 | 171 / 340 | 386 / 486 | 0.011 | 100% |
+| crispasr-cohere-asr-ja-v0.1 | CrispASR | アプリの疑似ストリーミング | 176 / 349 | 180 / 360 | 397 / 508 | 0.015 | 100% |
 | crispasr-sensevoice | CrispASR | アプリの疑似ストリーミング | 180 / 321 | 181 / 326 | 308 / 348 | 0.047 | 99% |
+| crispasr-cohere-transcribe | CrispASR | アプリの疑似ストリーミング | 181 / 397 | 191 / 476 | 393 / 480 | 0.036 | 100% |
 | speechcpp-klab-asr | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 186 / 404 | 189 / 410 | 313 / 364 | 0.025 | 100% |
 | audiocpp-sensevoice | audio.cpp | アプリの疑似ストリーミング | 188 / 327 | 192 / 336 | 328 / 356 | 0.047 | 99% |
+| crispasr-reazonspeech-nemo-v2 | CrispASR | アプリの疑似ストリーミング | 189 / 404 | 205 / 549 | 350 / 452 | 0.045 | 100% |
 | faster-whisper | faster-whisper | アプリの疑似ストリーミング | 194 / 397 | 219 / 421 | 457 / 532 | 0.026 | 100% |
 | cohere-transcribe-2-nano | cohere-transcribe-2-nano | アプリの疑似ストリーミング | 195 / 369 | 199 / 384 | 457 / 584 | 0.019 | 100% |
 | moonshine-streaming-small-ja | moonshine-streaming-small-ja | アプリの疑似ストリーミング | 198 / 354 | 200 / 359 | 399 / 490 | 0.037 | 99% |
 | moonshine-streaming-tiny-ja | moonshine-streaming-tiny-ja | アプリの疑似ストリーミング | 198 / 353 | 210 / 360 | 362 / 436 | 0.033 | 99% |
 | crispasr-parakeet-ctc-1.1b-ja | CrispASR | アプリの疑似ストリーミング | 202 / 381 | 207 / 437 | 304 / 354 | 0.066 | 99% |
 | crispasr-whisper-large-v3-turbo | CrispASR | アプリの疑似ストリーミング | 206 / 412 | 220 / 429 | 488 / 558 | 0.026 | 99% |
-| crispasr-qwen3-asr-0.6b | CrispASR | アプリの疑似ストリーミング | 207 / 396 | 229 / 433 | 491 / 576 | 0.098 | 98% |
 | anime-whisper | anime-whisper | アプリの疑似ストリーミング | 208 / 371 | 213 / 381 | 501 / 604 | 0.026 | 100% |
 | kotoba-whisper-v2.0 | kotoba-whisper-v2.0 | アプリの疑似ストリーミング | 213 / 388 | 216 / 403 | 503 / 593 | 0.026 | 99% |
 | audiocpp-qwen3-asr-0.6b | audio.cpp | アプリの疑似ストリーミング | 214 / 393 | 221 / 411 | 444 / 534 | 0.048 | 99% |
 | faster-whisper-sds | faster-whisper-sds | アプリの疑似ストリーミング | 225 / 379 | 228 / 387 | 449 / 532 | 0.028 | 100% |
 | anime-whisper-faster | anime-whisper-faster | アプリの疑似ストリーミング | 226 / 366 | 231 / 373 | 433 / 506 | 0.029 | 100% |
+| crispasr-qwen3-asr-0.6b | CrispASR | アプリの疑似ストリーミング | 226 / 434 | 231 / 450 | 457 / 599 | 0.049 | 99% |
 | crispasr-lfm2.5-audio-jp | CrispASR | アプリの疑似ストリーミング | 258 / 1449 | 310 / 2250 | 425 / 1224 | 1.801 | 96% |
 | moonshine-tiny-ja | moonshine-tiny-ja | アプリの疑似ストリーミング | 325 / 892 | 390 / 1174 | 525 / 811 | 0.065 | 96% |
 | nemotron-80ms | sherpa-onnx（int8・80 ms・CPU） | ストリーミング：真のストリーミング | 477 / 619 | 477 / 617 | 476 / 497 | 0.067 | 96% |

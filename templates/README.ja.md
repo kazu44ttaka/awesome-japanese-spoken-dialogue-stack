@@ -30,6 +30,7 @@
 **2026-12-16**
 - ASR：KLab-ASR v1.0 を追加。Kanaria v1.0 を speech.cpp でも測定
 - TTS：Phonon 40M ja を追加
+- 実行系：CrispASR を 0.8.60 で測り直し。Haas-ja の精度が直り、Cohere・Qwen3-ASR が GPU で約 15% 速くなった
 
 **2026-12-15**
 - README とモデルの詳細を読みやすく作り直し

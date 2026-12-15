@@ -30,6 +30,7 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 **2026-12-16**
 - ASR: added KLab-ASR v1.0; measured Kanaria v1.0 on speech.cpp too
 - TTS: added Phonon 40M ja
+- Runtimes: re-measured CrispASR 0.8.60, which fixes Haas-ja accuracy and runs Cohere and Qwen3-ASR ~15% faster on GPU
 
 **2026-12-15**
 - Rewrote the README and model details for readability

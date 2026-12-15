@@ -7,6 +7,12 @@
 - ASR に KLab-ASR v1.0（豊橋技術科学大学。NeMo と speech.cpp 0.18.1）を追加。GPU 40 ms、会話の CER 0.091。非商用
 - Kanaria v1.0 を speech.cpp 0.18.1 でも測定。精度は sherpa-onnx と同じで、GPU メモリは 2.3 → 0.4 GB、CPU は 257 ms と 3 倍遅い
 - TTS に Phonon 40M ja（Gradium。公式の ptts・CPU）を追加。最初の声まで 24 ms、1 文 280 ms、読みの CER 0.004、UTMOS 3.46。非商用
+- CrispASR 0.8.60 で ASR の 10 構成を測り直した（旧版の GPU の時間も同じ日に測って比べた）
+  - Haas-ja：前後の別の声まで書き起こす問題が直り、元の実装と同じ精度になった（ReazonSpeech の CER 0.137 → 0.036）。GPU 179 → 132 ms
+  - ReazonSpeech NeMo v2・Parakeet TDT-CTC：同じ問題が半分ほどまで減った（0.153 → 0.079、0.176 → 0.144）
+  - Cohere Transcribe（初代）・Cohere ASR ja・Qwen3-ASR（0.6B・1.7B ja-anime）：GPU で 13〜15% 速い。精度は同じくらい
+  - Cohere Transcribe 2・Nano：速さは同じ。1000 発話に 1 つあった同じ句の繰り返しが止まり、CER が下がった（ReazonSpeech 0.063 → 0.047、Nano の会話 0.129 → 0.102）。一覧の値も CrispASR 0.8.60 のものにした
+  - Fun-ASR-MLT-Nano：GPU ではまだ落ちるので、0.8.54 の値のまま
 
 ## 2026-12-15
 

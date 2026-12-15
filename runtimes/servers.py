@@ -30,7 +30,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/crispasr.exe"
 # 新しい版でしか動かないモデルだけに使う版（catalog の "exe"）。ほかの構成の値を変えないよう、既定の版はそのまま
-CRISPASR_EXES = {"v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe"}
+CRISPASR_EXES = {"v0.8.54": CRISPASR_EXE,
+                 "v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe",
+                 "v0.8.60": REPO / "models/src/crispasr-bin-0860/crispasr-windows-x86_64-cuda/crispasr.exe"}
 SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 # 新しい版でしか動かないモデル（DeNA の対話向けの 3 種など）だけに使う版（catalog の "exe"）
 SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
@@ -196,6 +198,7 @@ def start_crispasr(backend: str, model: str = "auto", device: str = "cuda", thre
     port = free_port()
     if url:  # 登録表の既定（多くは Q4_K）ではなく、決めたファイルを使う
         model = str(fetch(url, CRISPASR_CACHE))
+    exe = os.environ.get("CRISPASR_VERSION") or exe  # 版どうしを同じ条件で比べるとき（例 v0.8.54）
     args = [str(CRISPASR_EXES[exe] if exe else CRISPASR_EXE), "--server", "--host", "127.0.0.1", "--port", str(port), "--backend", backend,
             "-m", model, "--cache-dir", str(CRISPASR_CACHE), "-t", str(threads), *(extra or [])]
     if quant and model == "auto":
