@@ -63,6 +63,11 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（219 MB）"),
     BackendInfo("pocket-tts-ja-24l", "Pocket TTS ja 24 層（CC BY 版・CPU・ストリーミング・別の環境）",
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（1.3 GB）"),
+    BackendInfo("irodori-cpu-win", "Irodori-TTS v5 Small MF（irodori-cpu・int8・CPU だけ）",
+                "irodori-cpu を Windows 用にビルドしておく（docs/runtimes.md）。サーバーは自動で立ち上げる"),
+    BackendInfo("irodori-cpu-win-f32", "Irodori-TTS v5 Small MF（irodori-cpu・f32・CPU だけ）", "同じもの。公式に最も近い精度で、int8 より遅い"),
+    BackendInfo("sarashina2.2-tts-gguf", "Sarashina2.2-TTS（llama.cpp + PyTorch・クローン・非商用・別の環境）",
+                "言語モデルだけを llama.cpp で動かす。.venv-sarashina と llama-server（apps/README.md）が要る"),
     BackendInfo("sarashina2.2-tts", "Sarashina2.2-TTS（PyTorch・クローン・非商用・別の環境）",
                 "公式のコードを別の環境 .venv-sarashina に入れる。重みは初回に取る（3.8 GB）。使うとライセンスに同意したことになる"),
     BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
@@ -559,14 +564,43 @@ def _distilled_decoder(folder: str):
 
 
 class OpenAISpeech:
-    """OpenAI の音声合成 API（POST /v1/audio/speech）を話すサーバー。irodori-cpu serve などに使う（サーバーは別に起動しておく）。
-    設定: url（/v1 の手前まで）、model、voice、extra（リクエストに足す項目）。"""
+    """OpenAI の音声合成 API（POST /v1/audio/speech）を話すサーバー。irodori-cpu serve などに使う。
+    設定: url（/v1 の手前まで）、model、voice、extra（リクエストに足す項目）。
+    server_exe（irodori-cpu の実行ファイル）があれば、空いているポートで自分で立ち上げる。そのときは precision（int8 / f32）・
+    threads・ref_wav（この録音から声のファイルを作る）・model_dir（モデルの置き場所）も使う。"""
 
     def __init__(self, cfg: dict) -> None:
         self.url = str(cfg.get("url", "http://127.0.0.1:8080")).rstrip("/")
         self.model = cfg.get("model")
         self.voice = str(cfg.get("voice", "none"))
         self.extra = dict(cfg.get("extra", {}))
+        self.server = None
+        if cfg.get("server_exe"):
+            self._start(cfg)
+
+    def _start(self, cfg: dict) -> None:
+        from runtimes.servers import Server, free_port
+
+        exe = _path(cfg["server_exe"])
+        if not exe.is_file():
+            raise RuntimeError(f"{exe} がありません。docs/runtimes.md の「irodori-cpu」の手順でビルドしてください")
+        env = {"SPEECH_MODEL_DIR": str(_path(cfg.get("model_dir", "models/speechcpp")))}
+        wav = _path(cfg.get("ref_wav", "data/voices/ref_ja_24k.wav"))
+        voice = REPO / "models" / "irodori-cpu" / f"{wav.stem}.voice.gguf"
+        if not voice.is_file() or voice.stat().st_mtime < wav.stat().st_mtime:
+            voice.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run([str(exe), "voice", "--model", str(self.model), str(wav), str(voice)], check=True, env={**os.environ, **env},
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        port = free_port()
+        self.url = f"http://127.0.0.1:{port}"
+        self.server = Server([str(exe), "serve", str(self.model), "--host", "127.0.0.1", "--port", str(port), "--threads", str(cfg.get("threads", 8)),
+                              "--precision", str(cfg.get("precision", "int8")), "--add-voice", f"{self.voice}={voice}"], self.url + "/health",
+                             env=env, log=REPO / "data" / "runtime_irodori_cpu.log")
+
+    def close(self) -> None:
+        if self.server is not None:
+            self.server.close()
+            self.server = None
 
     def available(self) -> bool:
         try:
@@ -576,7 +610,7 @@ class OpenAISpeech:
             return False
 
     def voices(self) -> list[tuple[str, str]]:
-        return [(self.voice, self.voice)]
+        return [(self.voice, "参照音声（クローン）" if self.server else self.voice)]
 
     def synthesize(self, text: str, voice: str, speed: float = 1.0) -> tuple[np.ndarray, int]:
         body = {"input": text, "voice": voice or self.voice, "response_format": "wav", **self.extra}

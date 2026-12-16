@@ -60,6 +60,8 @@ FIXED_DEVICE: dict[str, str] = {
     "pocket-tts-ja": "CPU",
     "pocket-tts-ja-24l": "CPU",
     "phonon-40m-ja": "CPU",
+    "irodori-cpu-win": "CPU",
+    "irodori-cpu-win-f32": "CPU",
     "supertonic_cpp": "GPU（CUDA のサーバー）",
     "mio": "サーバーのビルドによる",
     "zonos3": "GPU（CUDA のサーバー）",

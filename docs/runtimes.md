@@ -89,7 +89,7 @@ ninja -C build-win irodori-cpu
 ./build-win/irodori-cpu.exe serve irodori-tts-v5-mf --port 8090 --threads 8 --precision int8 --add-voice ref=ref.voice.gguf
 ```
 
-起動したサーバーは `ttskit` の `irodori-cpu-win`（`apps/tts_engines.example.toml`）から使える。文を「。」で分けて作り、あいだに 0.3 秒の無音を入れる。
+`ttskit` と TTS アプリの `irodori-cpu-win` を選ぶと、声のファイル作りとサーバーの起動は自動で行う（設定は `apps/tts_engines.example.toml`）。文を「。」で分けて作り、あいだに 0.3 秒の無音を入れる。
 
 ## このリポジトリから使う
 

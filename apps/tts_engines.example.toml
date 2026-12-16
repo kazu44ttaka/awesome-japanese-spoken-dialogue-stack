@@ -113,16 +113,22 @@ url = "http://127.0.0.1:8081"
 model = "irodori-tts-v5-mf"
 voice = "ref"
 
-# irodori-cpu を Windows 向けにビルドしたもの（models/src/irodori-win-patch.py。irodori-cpu.exe serve を起動しておく）
+# irodori-cpu を Windows 向けにビルドしたもの（runtimes/patches/irodori-cpu-windows.patch。サーバーは自動で立ち上げる）
 ["irodori-cpu-win"]
-url = "http://127.0.0.1:8090"
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
 model = "irodori-tts-v5-mf"
 voice = "ref"
+ref_wav = "data/voices/ref_ja_24k.wav"   # 真似る声の録音
+precision = "int8"
+threads = 8
 
 ["irodori-cpu-win-f32"]
-url = "http://127.0.0.1:8091"
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
 model = "irodori-tts-v5-mf"
 voice = "ref"
+ref_wav = "data/voices/ref_ja_24k.wav"   # 真似る声の録音
+precision = "f32"
+threads = 8
 
 
 
