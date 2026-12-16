@@ -5,7 +5,7 @@
 | [asr_demo.py](asr_demo.py)・[asr_web.py](asr_web.py) | マイクの声をその場で認識する。VAD で区切って確定・疑似ストリーミング・真のストリーミング（Nemotron） |
 | [tts_demo.py](tts_demo.py)・[tts_web.py](tts_web.py) | 文を読み上げ、最初の音が出るまでの時間と速さを見る。文ごとに合成して、できた文から再生できる（VOICEVOX Core 0.17.1 は文の途中から再生するストリーミング） |
 
-- `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
+- `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/MaAI-Kyoto/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
 - ベンチマークで測った構成は全部選べる（ASR 80・TTS 69）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に `data/voices/ref_ja.wav` を使う

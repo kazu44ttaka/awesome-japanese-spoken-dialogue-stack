@@ -182,4 +182,4 @@ Pages are in Japanese.
 - This repository is [MIT](LICENSE); listed models and datasets follow their own licenses
 - The commercial column is a guide checked on official pages, not legal advice
 
-Related: [MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS), a spoken dialogue system integrating many of these models.
+Related: [MaAI-SDS](https://github.com/MaAI-Kyoto/MaAI-SDS), a spoken dialogue system integrating many of these models.

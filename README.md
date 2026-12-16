@@ -180,4 +180,4 @@
 - このリポジトリは [MIT](LICENSE)。載せたモデルとデータは、それぞれのライセンスに従います
 - 商用の欄は公式ページで確かめた目安で、法的な判断ではありません
 
-関連：[MaAI-SDS](https://github.com/kazu44ttaka/MaAI-SDS)（ここのモデルの多くを組み込んだ音声対話システム）
+関連：[MaAI-SDS](https://github.com/MaAI-Kyoto/MaAI-SDS)（ここのモデルの多くを組み込んだ音声対話システム）
