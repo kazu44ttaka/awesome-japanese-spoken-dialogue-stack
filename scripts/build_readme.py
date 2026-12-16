@@ -293,8 +293,6 @@ def build_detail(lang: str, data: dict) -> str:
         if not rows:
             continue
         out += [f"## {heading}", ""]
-        if key == "asr":  # GPU の図は README にある
-            out += [plots.markdown("asr-cpu", lang, "../"), ""]
         out.append(render_todo(rows, lang) if key.endswith("_todo") else render_detail(rows, lang, key, "../"))
         out.append("")
     header = ("<!-- このファイルは scripts/build_readme.py が data/models.toml から作る。直接編集しない。 -->" if lang == "ja"

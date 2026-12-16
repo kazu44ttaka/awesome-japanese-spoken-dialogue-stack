@@ -11,8 +11,6 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 ## ASR（音声認識）
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/asr-cpu-ja-dark.svg"><img src="../docs/img/asr-cpu-ja-light.svg" alt="ASR：速さと会話の正確さ（CPU・8 スレッド）" width="860"></picture>
-
 | モデル | FLEURS | ReazonSpeech | CV | 会話 | GPU ms | CPU ms | 音素→文字 ms（中央値 / p90） | ストリーミング | 値を測った構成 |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.011** | 0.047 | **0.012** | **0.086** | 176 | 767 | 166 / 320 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |

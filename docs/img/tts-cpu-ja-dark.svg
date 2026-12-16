@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 450" width="860" height="450" role="img" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif">
+<title>TTS：待ち時間と自然さ（CPU・8 スレッド）</title>
+<rect width="860" height="450" fill="#191919"/>
+<text x="16.0" y="26.0" font-size="17" fill="#efefef" text-anchor="start" font-weight="600">TTS：待ち時間と自然さ（CPU・8 スレッド）</text>
+<circle cx="22.0" cy="47" r="6" fill="#338ced"/>
+<text x="33.0" y="51.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">商用可</text>
+<circle cx="95.0" cy="47" r="6" fill="#e76624"/>
+<text x="106.0" y="51.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">非商用・条件つき</text>
+<circle cx="226.0" cy="47" r="3.5" fill="#9c9c9c"/>
+<text x="235.0" y="51.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">小さい点：そのほかのモデル</text>
+<line x1="411.0" x2="429.0" y1="47" y2="47" stroke="#777777" stroke-width="2"/>
+<text x="436.0" y="51.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">線：速さと質の釣り合いが最もよい</text>
+<text x="16.0" y="78.0" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="400">縦：自然さの推定値 UTMOS（上ほど自然）</text>
+<line x1="62" x2="836" y1="382.0" y2="382.0" stroke="#303030"/>
+<text x="54.0" y="386.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">1.5</text>
+<line x1="62" x2="836" y1="332.0" y2="332.0" stroke="#303030"/>
+<text x="54.0" y="336.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">2.0</text>
+<line x1="62" x2="836" y1="282.0" y2="282.0" stroke="#303030"/>
+<text x="54.0" y="286.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">2.5</text>
+<line x1="62" x2="836" y1="232.0" y2="232.0" stroke="#303030"/>
+<text x="54.0" y="236.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">3.0</text>
+<line x1="62" x2="836" y1="182.0" y2="182.0" stroke="#303030"/>
+<text x="54.0" y="186.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">3.5</text>
+<line x1="62" x2="836" y1="132.0" y2="132.0" stroke="#303030"/>
+<text x="54.0" y="136.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">4.0</text>
+<line x1="107.4" x2="107.4" y1="92" y2="392" stroke="#303030"/>
+<text x="107.4" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">20</text>
+<line x1="204.1" x2="204.1" y1="92" y2="392" stroke="#303030"/>
+<text x="204.1" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">50</text>
+<line x1="277.2" x2="277.2" y1="92" y2="392" stroke="#303030"/>
+<text x="277.2" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">100</text>
+<line x1="350.3" x2="350.3" y1="92" y2="392" stroke="#303030"/>
+<text x="350.3" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">200</text>
+<line x1="446.9" x2="446.9" y1="92" y2="392" stroke="#303030"/>
+<text x="446.9" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">500</text>
+<line x1="520.0" x2="520.0" y1="92" y2="392" stroke="#303030"/>
+<text x="520.0" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">1,000</text>
+<line x1="593.1" x2="593.1" y1="92" y2="392" stroke="#303030"/>
+<text x="593.1" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">2,000</text>
+<line x1="689.8" x2="689.8" y1="92" y2="392" stroke="#303030"/>
+<text x="689.8" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">5,000</text>
+<line x1="762.9" x2="762.9" y1="92" y2="392" stroke="#303030"/>
+<text x="762.9" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">10,000</text>
+<line x1="836.0" x2="836.0" y1="92" y2="392" stroke="#303030"/>
+<text x="836.0" y="410.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">20,000</text>
+<text x="449.0" y="436.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">最初の声が出るまで ms（左ほど速い）</text>
+<text x="836.0" y="78.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">↖ 左上ほど、速くて自然</text>
+<path d="M126.7 186.0 H472.6 V115.0" fill="none" stroke="#777777" stroke-width="2"/>
+<circle cx="797.8" cy="180.0" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Irodori-TTS v4.1 Small</title></circle>
+<circle cx="453.1" cy="309.0" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>mio-tts-cpp</title></circle>
+<circle cx="777.7" cy="372.0" r="3.5" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Kitten TTS 2</title></circle>
+<circle cx="582.6" cy="147.0" r="6" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>AivisSpeech</title></circle>
+<circle cx="447.8" cy="258.0" r="6" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>VOICEVOX</title></circle>
+<circle cx="366.8" cy="218.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Irodori v5 MF</title></circle>
+<circle cx="466.0" cy="201.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Irodori v5 PDD</title></circle>
+<circle cx="472.6" cy="115.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Supertonic 3</title></circle>
+<circle cx="653.3" cy="152.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Qwen3-TTS 0.6B</title></circle>
+<circle cx="126.7" cy="186.0" r="6" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Phonon 40M</title></circle>
+<circle cx="197.6" cy="208.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Pocket TTS</title></circle>
+<circle cx="539.6" cy="271.0" r="6" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Style-Bert-VITS2</title></circle>
+<circle cx="653.1" cy="144.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>GPT-SoVITS</title></circle>
+<text x="498.6" y="150.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">AivisSpeech</text>
+<text x="458.8" y="261.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">VOICEVOX</text>
+<text x="377.8" y="221.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Irodori v5 MF</text>
+<text x="477.0" y="204.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Irodori v5 PDD</text>
+<text x="483.6" y="118.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Supertonic 3</text>
+<text x="606.5" y="173.3" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Qwen3-TTS 0.6B</text>
+<text x="92.3" y="172.1" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Phonon 40M</text>
+<text x="208.6" y="211.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Pocket TTS</text>
+<text x="550.6" y="274.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Style-Bert-VITS2</text>
+<text x="664.1" y="147.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">GPT-SoVITS</text>
+</svg>

@@ -4,7 +4,7 @@
 
 ## 2026-12-17
 
-- README とモデルの詳細に、速さと質の釣り合いの図を足した（ASR の GPU・CPU、TTS）。表と同じ `data/models.toml` から作る
+- README の目的別のおすすめの先頭に、速さと質の釣り合いの図を足した（ASR と TTS の、GPU と CPU）。表と同じ `data/models.toml` から作る
 - TTS に DeNA の Irodori-TTS v5 Small PDD（4・2 ステップ）を追加。PyTorch と speech.cpp 0.19.0 で、同時に公開された軽いデコーダー（w768・w384）も測った。speech.cpp の 4-step + w768 は 1 文 121 ms・最初の声 64 ms・UTMOS 3.46 で、v5 MF（161 ms・68 ms・3.11）より速く自然さの推定値も高い
 - Irodori-TTS v5 Small MF を、CPU 専用の [irodori-cpu](docs/runtimes.md#irodori-cpu) で測った。1 文 241 ms（speech.cpp の CPU は 4059 ms）。公式は Windows に対応しない方針なので、非公式の直しを当てて Windows 用にビルドした（WSL2 では 319 ms）
 - TTS に Sarashina2.2-TTS（SB Intuitions、非商用）を追加。公式の PyTorch で 1 文 3219 ms、読みの CER 0.002、UTMOS 3.71。言語モデルだけを llama.cpp（有志の GGUF・Q8_0）に替えると 692 ms で、質は同じくらい（0.000・3.74）

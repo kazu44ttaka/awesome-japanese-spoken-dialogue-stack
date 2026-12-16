@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from html import escape
 
-W, H = 860, 520
+W, H = 860, 450
 LEFT, RIGHT, TOP, BOTTOM = 62, 24, 92, 58
 FONT = "system-ui, -apple-system, 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif"
 THEMES = {
@@ -30,10 +30,15 @@ PLOTS = {
         "ja": ("ASR：速さと会話の正確さ（CPU・8 スレッド）", "縦：会話の CER（上ほど正確）", "1 発話（平均 8.5 秒）を認識し終えるまで ms（左ほど速い）", "左上ほど、速くて正確"),
         "en": ("ASR: speed vs accuracy on conversation (CPU, 8 threads)", "Vertical: conversation CER (higher is more accurate)",
                "ms to recognise one utterance, 8.5 s on average (left is faster)", "Top left: fast and accurate")},
-    "tts": {
-        "kind": "tts", "x": "first_voice_ms", "xr": (13, 5000), "yr": (1.4, 4.4), "yt": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "yf": "{:.1f}",
-        "ja": ("TTS：待ち時間と自然さ", "縦：自然さの推定値 UTMOS（上ほど自然）", "最初の声が出るまで ms（左ほど速い）", "左上ほど、速くて自然"),
-        "en": ("TTS: latency vs naturalness", "Vertical: estimated naturalness, UTMOS (higher is better)", "ms to first audio (left is faster)", "Top left: fast and natural")},
+    "tts-gpu": {
+        "kind": "tts", "x": "first_voice_ms", "xr": (18, 5000), "yr": (1.4, 4.4), "yt": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "yf": "{:.1f}",
+        "ja": ("TTS：待ち時間と自然さ（GPU）", "縦：自然さの推定値 UTMOS（上ほど自然）", "最初の声が出るまで ms（左ほど速い）", "左上ほど、速くて自然"),
+        "en": ("TTS: latency vs naturalness (GPU)", "Vertical: estimated naturalness, UTMOS (higher is better)", "ms to first audio (left is faster)", "Top left: fast and natural")},
+    "tts-cpu": {
+        "kind": "tts", "x": "cpu_first_voice_ms", "xr": (13, 20000), "yr": (1.4, 4.4), "yt": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "yf": "{:.1f}",
+        "ja": ("TTS：待ち時間と自然さ（CPU・8 スレッド）", "縦：自然さの推定値 UTMOS（上ほど自然）", "最初の声が出るまで ms（左ほど速い）", "左上ほど、速くて自然"),
+        "en": ("TTS: latency vs naturalness (CPU, 8 threads)", "Vertical: estimated naturalness, UTMOS (higher is better)",
+               "ms to first audio (left is faster)", "Top left: fast and natural")},
 }
 TEXT = {"ja": {"ok": "商用可", "lim": "非商用・条件つき", "small": "小さい点：そのほかのモデル", "line": "線：速さと質の釣り合いが最もよい"},
         "en": {"ok": "Commercial use OK", "lim": "Non-commercial or conditional", "small": "Small dots: other models", "line": "Line: best trade-off"}}
@@ -47,11 +52,16 @@ def _points(data: dict, plot: dict, lang: str) -> list[dict]:
     out = []
     for r in data[plot["kind"]]:
         x = _num(r.get(plot["x"]))
-        y = _num((r.get("cer") or [None] * 4)[3]) if plot["kind"] == "asr" else _num(r.get("utmos"))
+        cpu = plot["x"].startswith("cpu_")
+        y = _num((r.get("cer") or [None] * 4)[3]) if plot["kind"] == "asr" else _num(r.get("cpu_utmos" if cpu else "utmos"))
+        if plot["kind"] == "tts" and not cpu and r.get("cpu_only"):  # 一覧の値が CPU のもの
+            continue
         if x is None or y is None or (plot["kind"] == "tts" and (_num(r.get("tts_cer")) or 0) > MAX_READING_CER):
             continue
         name = (r.get("plot_en") or r.get("plot") or r.get("name_en") or r["name"]) if lang == "en" else (r.get("plot") or r["name"])
-        out.append({"x": x, "y": y, "name": name, "main": bool(r.get("main")), "ok": r.get("commercial") == "yes"})
+        if plot["kind"] == "tts" and cpu:
+            name = r.get("plot_cpu") or name
+        out.append({"x": x, "y": y, "name": name, "main": bool(r.get("main") or (cpu and r.get("plot_cpu"))), "ok": r.get("commercial") == "yes"})
     sign = -1 if plot["yr"][0] > plot["yr"][1] else 1
     best = -math.inf
     for p in sorted(out, key=lambda p: (p["x"], -sign * p["y"])):
@@ -77,8 +87,8 @@ def _place(pts: list[dict], size: float, lines: list[tuple]) -> None:
             x0 = p["px"] + g if dx == 1 else p["px"] - g - w if dx == -1 else p["px"] - w / 2
             yc = p["py"] + dy * (h * 0.95 if dx else h * 0.6 + g - 2 if abs(dy) == 1 else h)
             box = (x0, yc - h / 2, x0 + w, yc + h / 2)
-            cost = rank * 1.5 + sum(hit(box, u) for u in used) * 10 + sum(hit(box, d) for j, d in enumerate(dots) if j != i) * 4
-            cost += 60 * sum(hit(box, s) > 0 for s in lines)  # 線の上には置かない
+            cost = rank * 4 + sum(hit(box, u) for u in used) * 10 + sum(hit(box, d) for j, d in enumerate(dots) if j != i) * 4
+            cost += 500 * sum(hit(box, s) > 0 for s in lines)  # 線の上には置かない
             cost += 1e5 * (box[0] < LEFT + 2 or box[2] > W - 4 or box[1] < TOP - 4 or box[3] > H - BOTTOM - 2)
             if best is None or cost < best[0]:
                 best = (cost, box, dx, dy)
@@ -123,7 +133,7 @@ def render(data: dict, key: str, lang: str, theme: str) -> str:
     for v in plot["yt"]:
         o.append(f'<line x1="{LEFT}" x2="{W - RIGHT}" y1="{py(v):.1f}" y2="{py(v):.1f}" stroke="{c["grid"]}"/>')
         text(LEFT - 8, py(v) + 4, plot["yf"].format(v), anchor="end")
-    for v in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000):
+    for v in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000):
         if x0 <= v <= x1:
             o.append(f'<line x1="{px(v):.1f}" x2="{px(v):.1f}" y1="{TOP}" y2="{H - BOTTOM}" stroke="{c["grid"]}"/>')
             text(px(v), H - BOTTOM + 18, f"{v:,}", anchor="middle")

@@ -12,6 +12,18 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 
 ## Quick picks
 
+Models nearer the top left are both faster and better.
+
+<!-- plot:asr-gpu -->
+
+<!-- plot:asr-cpu -->
+
+<!-- plot:tts-gpu -->
+
+<!-- plot:tts-cpu -->
+
+UTMOS comes from a predictor trained on English, so treat it as a rough guide. TTS models with a reading CER above 0.05 are left out of the plots.
+
 | Goal | Models (runtime) and rough numbers |
 |---|---|
 | Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
@@ -91,28 +103,22 @@ See the [changelog](CHANGELOG.md) (in Japanese) for how values changed.
 
 Main models, sorted by conversation CER. **[All models and all four test sets →](docs/models.en.md#asr)**
 
-<!-- plot:asr-gpu -->
-
 <!-- table:asr -->
 
 - **CER**: character error rate on katakana readings; lower is better. "Conversation" is free two-person talk, "read speech" is FLEURS
 - **ms**: time to recognise one utterance (8.5 s on average), on the fastest runtime without an accuracy loss
 - **Phoneme→text**: median time from the end of a phoneme until its text appears while the user is still speaking, with the method in the next column (pseudo: re-recognised every 0.25 s); — means not measured ([method](benchmarks/2026-11-runtimes.md#ストリーミング), in Japanese)
 - **Streaming**: "pseudo" re-recognises short segments; — means not measured
-- **Plot**: GPU times; the CPU plot is in the [model details](docs/models.en.md#asr)
 - **Bold** is the best of all models. Do not read small gaps as a ranking ([caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## TTS
 
 Main models, sorted by time per sentence. **[All models →](docs/models.en.md#tts)**
 
-<!-- plot:tts -->
-
 <!-- table:tts -->
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
 - **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
-- **Plot**: GPU times unless marked CPU; models with a reading CER above 0.05 are left out
 
 ## LLM
 
