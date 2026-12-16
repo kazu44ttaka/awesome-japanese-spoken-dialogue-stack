@@ -1162,6 +1162,7 @@ note_en = "Japanese phonemisation broke down; not usable"
 
 [[tts]]
 name = "Fish Audio S2 Pro"
+plot = "Fish S2 Pro"
 url = "https://github.com/fishaudio/fish-speech"
 org = "Fish Audio"
 ja = "multi"
@@ -1268,6 +1269,7 @@ note_en = "9 GB of GPU memory; audio.cpp grows to 11.6 GB and takes ~10 s per se
 
 [[tts]]
 name = "Higgs Audio TTS 3 4B"
+plot = "Higgs Audio 3"
 url = "https://huggingface.co/bosonai/higgs-tts-3-4b"
 org = "Boson AI"
 ja = "multi"

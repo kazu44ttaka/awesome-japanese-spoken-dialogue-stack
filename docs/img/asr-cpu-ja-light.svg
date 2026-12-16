@@ -35,7 +35,6 @@
 <text x="836.0" y="78.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">↖ 左上ほど、速くて正確</text>
 <path d="M117.1 122.0" fill="none" stroke="#9c9c9c" stroke-width="2"/>
 <circle cx="459.6" cy="272.0" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Fun-ASR-Nano-2512</title></circle>
-<circle cx="124.4" cy="190.8" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>SenseVoiceSmall</title></circle>
 <circle cx="333.1" cy="190.8" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet TDT-CTC 0.6B ja 対話版</title></circle>
 <circle cx="354.0" cy="293.2" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>parakeet-ja-fazon</title></circle>
 <circle cx="467.7" cy="206.7" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe (03-2026)</title></circle>
@@ -54,6 +53,7 @@
 <circle cx="342.3" cy="266.7" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Moonshine Streaming ja（small / tiny）</title></circle>
 <circle cx="424.4" cy="256.1" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet CTC 1.1B ja</title></circle>
 <circle cx="700.4" cy="219.1" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>anime-whisper</title></circle>
+<circle cx="124.4" cy="190.8" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>SenseVoiceSmall</title></circle>
 <circle cx="235.8" cy="173.2" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet TDT-CTC ja</title></circle>
 <circle cx="465.1" cy="120.2" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe 2</title></circle>
 <circle cx="275.3" cy="148.5" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe 2 Nano</title></circle>
@@ -66,6 +66,7 @@
 <circle cx="596.0" cy="136.1" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Fun-ASR-MLT-Nano</title></circle>
 <circle cx="309.0" cy="129.1" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>KLab-ASR v1.0</title></circle>
 <circle cx="323.8" cy="185.5" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Haas-ja v1.0</title></circle>
+<text x="135.4" y="194.5" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">SenseVoiceSmall</text>
 <text x="94.8" y="176.9" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Parakeet TDT-CTC ja</text>
 <text x="476.1" y="123.9" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Cohere Transcribe 2</text>
 <text x="286.3" y="152.2" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Cohere Transcribe 2 Nano</text>

@@ -1,7 +1,7 @@
 """data/models.toml の値から、速さと質の釣り合いの図（SVG）を作る。build_readme.py から呼ばれる。標準ライブラリだけで動く。
 
 図は docs/img/<名前>-<言語>-<light|dark>.svg。名前を付ける点は、主なモデル（main）と、それより速いものの中で最も良い
-モデル（線で結んだもの。誤差の範囲の差は数えない）。ほかは小さい点だけにする。
+モデル（線で結んだもの。誤差の範囲の差は数えない）と、速さと質の両方で上回るモデルが 1 つ以下のもの。ほかは小さい点だけにする。
 """
 
 from __future__ import annotations
@@ -67,6 +67,7 @@ def _points(data: dict, plot: dict, lang: str) -> list[dict]:
     for p in sorted(out, key=lambda p: (p["x"], -sign * p["y"])):
         p["front"] = sign * p["y"] > best + EPS[plot["kind"]]
         best = sign * p["y"] if p["front"] else best
+        p["near"] = sum(q["x"] < p["x"] and sign * q["y"] > sign * p["y"] for q in out) <= 1
     return out
 
 
@@ -106,7 +107,7 @@ def render(data: dict, key: str, lang: str, theme: str) -> str:
     pts = _points(data, plot, lang)
     for p in pts:
         assert x0 <= p["x"] <= x1 and min(y0, y1) <= p["y"] <= max(y0, y1), f"{key} の範囲の外：{p['name']} {p['x']} {p['y']}"
-        p["label"] = p["main"] or p["front"]
+        p["label"] = p["main"] or p["front"] or p["near"]
         p["px"], p["py"], p["r"] = px(p["x"]), py(p["y"]), 6 if p["label"] else 3.5
     front = sorted((p for p in pts if p["front"]), key=lambda p: p["x"])
     lines = []

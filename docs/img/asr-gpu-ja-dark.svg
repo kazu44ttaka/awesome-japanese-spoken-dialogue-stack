@@ -39,7 +39,6 @@
 <text x="836.0" y="78.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">↖ 左上ほど、速くて正確</text>
 <path d="M105.5 287.9 H244.1 V129.1" fill="none" stroke="#777777" stroke-width="2"/>
 <circle cx="412.9" cy="272.0" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Fun-ASR-Nano-2512</title></circle>
-<circle cx="247.9" cy="190.8" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>SenseVoiceSmall</title></circle>
 <circle cx="255.1" cy="190.8" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Parakeet TDT-CTC 0.6B ja 対話版</title></circle>
 <circle cx="292.3" cy="293.2" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>parakeet-ja-fazon</title></circle>
 <circle cx="385.8" cy="206.7" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe (03-2026)</title></circle>
@@ -58,11 +57,11 @@
 <circle cx="324.4" cy="256.1" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Parakeet CTC 1.1B ja</title></circle>
 <circle cx="776.4" cy="367.3" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Voxtral Mini 4B Realtime</title></circle>
 <circle cx="452.9" cy="219.1" r="3.5" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>anime-whisper</title></circle>
+<circle cx="247.9" cy="190.8" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>SenseVoiceSmall</title></circle>
 <circle cx="251.5" cy="173.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Parakeet TDT-CTC ja</title></circle>
 <circle cx="468.3" cy="120.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe 2</title></circle>
 <circle cx="395.8" cy="148.5" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe 2 Nano</title></circle>
 <circle cx="458.5" cy="122.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Qwen3-ASR 1.7B</title></circle>
-<line x1="333.1" y1="219.1" x2="333.1" y2="197.5" stroke="#777777"/>
 <circle cx="333.1" cy="219.1" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>ReazonSpeech k2-v2</title></circle>
 <circle cx="297.7" cy="122.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Kanaria v1.0</title></circle>
 <line x1="785.4" y1="139.6" x2="774.4" y2="159.8" stroke="#777777"/>
@@ -72,16 +71,17 @@
 <circle cx="663.4" cy="136.1" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Fun-ASR-MLT-Nano</title></circle>
 <circle cx="244.1" cy="129.1" r="6" fill="#e76624" stroke="#191919" stroke-width="2" paint-order="stroke"><title>KLab-ASR v1.0</title></circle>
 <circle cx="251.5" cy="185.5" r="6" fill="#338ced" stroke="#191919" stroke-width="2" paint-order="stroke"><title>Haas-ja v1.0</title></circle>
+<text x="137.9" y="194.5" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">SenseVoiceSmall</text>
 <text x="262.5" y="176.9" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Parakeet TDT-CTC ja</text>
 <text x="479.3" y="123.9" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Cohere Transcribe 2</text>
 <text x="406.8" y="152.2" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Cohere Transcribe 2 Nano</text>
 <text x="413.2" y="108.1" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Qwen3-ASR 1.7B</text>
-<text x="272.1" y="194.0" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">ReazonSpeech k2-v2</text>
+<text x="344.1" y="236.4" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">ReazonSpeech k2-v2</text>
 <text x="308.7" y="125.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Kanaria v1.0</text>
 <text x="564.6" y="170.6" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Nemotron Streaming ja (Parakeet)</text>
 <text x="494.8" y="221.0" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Whisper v3-turbo</text>
 <text x="116.5" y="305.2" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Granite 5.0 TurboCTC</text>
 <text x="608.5" y="122.2" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Fun-ASR-MLT-Nano</text>
 <text x="149.4" y="132.7" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">KLab-ASR v1.0</text>
-<text x="166.8" y="189.2" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Haas-ja v1.0</text>
+<text x="262.5" y="202.9" font-size="12.5" fill="#efefef" stroke="#191919" stroke-width="3" paint-order="stroke">Haas-ja v1.0</text>
 </svg>
