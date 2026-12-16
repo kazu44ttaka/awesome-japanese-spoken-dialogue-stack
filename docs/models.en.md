@@ -144,6 +144,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | 399 | [CrispASR, katakana](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0, 40 steps](../benchmarks/2026-11-runtimes.md) |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | [audio.cpp, 1.7B Base, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 692 | **0.000** | 3.74 | 664 ＊ | [llama.cpp (Q8_0) + PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | 47 | [CPU, 8 threads, 6 layers, CC BY version](../benchmarks/2026-11-runtimes.md) |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ server](../benchmarks/tts/2026-11-tts.md) |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | 764 ＊ | [audio.cpp, 1.7B, cloning](../benchmarks/2026-11-runtimes.md) |
@@ -156,7 +157,6 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 3219 | 0.002 | 3.71 | 3013 ＊ | [PyTorch (transformers), cloning](../benchmarks/2026-11-runtimes.md) |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
@@ -179,6 +179,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | Alibaba (FunAudioLLM) | multilingual | PyTorch, ONNX, CrispASR | 0.5B (full download ~9 GB) | Apache-2.0 | yes |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | Aratako | dedicated | PyTorch (v5 code), speech.cpp 0.15.0+ (GGUF) | 1.19B (FP32 ~4.5 GB, torchao quantized ~1.2-1.4 GB) | MIT (with restrictions such as no impersonation) | yes |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | Alibaba (Qwen) | multilingual | PyTorch, audio.cpp, speech.cpp, CrispASR | 0.6B / 1.7B | Apache-2.0 | yes |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | dedicated | PyTorch (transformers / vLLM), llama.cpp (language model only, community GGUF) | 0.5B LLM plus decoder (3.8 GB weights) | Sarashina Model NonCommercial License | no |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104 (fine-tuned from Kyutai Pocket TTS) | dedicated | PyTorch (pocket-tts), CPU | 110M (6 layers) / 336M (24 layers) | CC-BY-4.0 (-cc) / CC-BY-NC-4.0 (plain) | yes |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | dedicated | C++ / GGML (no Python) | ~489 MB (0.1B Q8 + codec) | MIT (code; the MioTTS models are Apache-2.0) | yes |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | dedicated | audio.cpp, CrispASR | 0.6B / 1.7B (+ MioCodec) | Apache-2.0 (MioCodec is MIT) | yes |
@@ -191,7 +192,6 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | Fish Audio | multilingual | PyTorch, audio.cpp | 4B (weights ~11 GB, VRAM 24 GB +) | Model: Fish Audio Research License (non-commercial; commercial use needs a separate licence). Code: Fish Audio Community License (commercial use under USD 500K annual revenue) | no |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | multilingual | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | yes |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | NetEase Youdao | multilingual | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | yes |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | dedicated | PyTorch (transformers / vLLM) | 0.5B LLM plus decoder (3.8 GB weights) | Sarashina Model NonCommercial License | no |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | inclusionAI (Ant Group) | multilingual | PyTorch | 0.5B (Qwen2.5-0.5B based) | MIT | yes |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | OuteAI | multilingual | PyTorch, llama.cpp, audio.cpp | 1B | CC-BY-NC-SA-4.0 | no |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | Respair | dedicated | PyTorch | weights ~4.7 GB | CC-BY-NC-4.0 | no |
@@ -212,6 +212,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **CosyVoice3 0.5B**: Pass Japanese as katakana (kanji input gives CER 0.44). ~3.3 s per sentence with official PyTorch
 - **Irodori-TTS v5 Small**: Released 2026-12-07. Separate captions for voice and style, fine control with tags, and continuation. Slightly faster and more accurate than v4.1. Quantized builds halve GPU memory but are not faster. speech.cpp 0.16.0: 632 ms per sentence, 2.0 GB GPU
 - **Qwen3-TTS (0.6B / 1.7B)**: Voice instructions, design and cloning. 8-9 s per sentence with official PyTorch; 32-81 ms to first audio with speech.cpp. VoiceDesign (voice from a description) takes 0.71 s per sentence with audio.cpp, 25 ms to first audio
+- **Sarashina2.2-TTS**: Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.96). 3.2 s per sentence with the official PyTorch code, 0.69 s when only the language model runs on llama.cpp (community GGUF). Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only
 - **Pocket TTS ja**: 47 ms to first audio on CPU alone with near-perfect readings. Time per sentence is on CPU. The 24-layer model is slower with lower UTMOS
 - **mio-tts-cpp**: Pure C++ with a small footprint; ~0.7 s per sentence even on CPU. Normalise numbers first; may append extra words
 - **MioTTS (0.6B / 1.7B)**: Larger versions of the mio-tts-cpp model. Set temperature 0.8 for the CrispASR 0.6B (the default 0 runs on)
@@ -224,7 +225,6 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **Fish Audio S2 Pro**: The PyTorch release does not fit a 12 GB GPU, but audio.cpp (Q8_0) runs it
 - **MOSS-TTS-Nano**: 0.1B model that runs on CPU. Frequent kanji misreadings
 - **Confucius4-TTS**: Japanese readings broke down (also with CrispASR)
-- **Sarashina2.2-TTS**: Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.96), but 3.2 s per sentence is too slow for dialogue. Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only
 - **Ming-3.0-tts 0.5B**: Accurate readings and close cloning (speaker similarity 0.96), but ~4.4 s per sentence (RTF 1.3), slower than real time
 - **OuteTTS 1.0 1B**: Slow with audio.cpp (~23 s per sentence)
 - **Tsukasa Speech**: Very fast (RTF 0.015), anime style. Non-commercial; hard to install

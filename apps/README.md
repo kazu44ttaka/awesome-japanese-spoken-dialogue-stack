@@ -107,7 +107,7 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | Kitten TTS 2 | 別の環境 `.venv-kitten` に `kittenml` | なし（初回に約 8 GB 取得）。商用で使うには Stellon Labs への登録が要る |
 | LFM2.5-Audio-1.5B-JP | 別の環境 `.venv-lfm`（Python 3.12）に `liquid-audio` | なし（初回に取得）。声は選べない |
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
-| Sarashina2.2-TTS（非商用） | 別の環境 `.venv-sarashina`（Python 3.11）に torch 2.9.0+cu128・torchaudio 2.9.0 を入れてから、公式のコードを `uv pip install -e models/src/sarashina2.2-tts`（e0ac9c9 で確かめた） | なし（初回に取得、3.8 GB）。使うとライセンスに同意したことになる。声は参照音声で決める。透かしは外さない |
+| Sarashina2.2-TTS（非商用） | 別の環境 `.venv-sarashina`（Python 3.11）に torch 2.9.0+cu128・torchaudio 2.9.0 を入れてから、公式のコードを `uv pip install -e models/src/sarashina2.2-tts`（e0ac9c9 で確かめた） | なし（初回に取得、3.8 GB）。使うとライセンスに同意したことになる。声は参照音声で決める。透かしは外さない。言語モデルだけを llama.cpp で動かす版（`sarashina2.2-tts-gguf`）は 4 倍以上速く、[llama.cpp の配布](https://github.com/ggml-org/llama.cpp/releases/tag/b13375)の `llama-b13375-bin-win-cuda-13.5-x64.zip` と `cudart-…` を `models/src/llamacpp-b13375/` に展開しておく |
 | Phonon 40M ja | 別の環境 `.venv-phonon` に `ptts numpy soundfile` | なし（初回に取得、75 MB）。CPU で動く。非商用で、Hugging Face で利用条件に同意してログインしておく。文の途中から再生するストリーミング |
 | Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
 | Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |

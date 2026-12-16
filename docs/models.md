@@ -144,6 +144,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | 399 | [CrispASR・カタカナ](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0・40 ステップ](../benchmarks/2026-11-runtimes.md) |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | [audio.cpp・1.7B Base・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 692 | **0.000** | 3.74 | 664 ＊ | [llama.cpp（Q8_0）+ PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | 47 | [CPU 8 スレッド・6 層・CC BY 版](../benchmarks/2026-11-runtimes.md) |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ サーバー](../benchmarks/tts/2026-11-tts.md) |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | 764 ＊ | [audio.cpp・1.7B・クローン](../benchmarks/2026-11-runtimes.md) |
@@ -156,7 +157,6 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 3219 | 0.002 | 3.71 | 3013 ＊ | [PyTorch・transformers・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch・BF16・クローン](../benchmarks/2026-11-runtimes.md) |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
@@ -179,6 +179,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | Alibaba (FunAudioLLM) | 多言語 | PyTorch, ONNX, CrispASR | 0.5B（配布一式 約 9 GB） | Apache-2.0 | 可 |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | Aratako | 専用 | PyTorch（v5 のコード）, speech.cpp 0.15.0 以降（GGUF） | 1.19B（FP32 約 4.5 GB、torchao の量子化版 約 1.2〜1.4 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | Alibaba (Qwen) | 多言語 | PyTorch, audio.cpp, speech.cpp, CrispASR | 0.6B / 1.7B | Apache-2.0 | 可 |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | 専用 | PyTorch（transformers / vLLM）, llama.cpp（言語モデルだけ。有志の GGUF） | 0.5B の LLM ほか（重み 3.8 GB） | Sarashina Model NonCommercial License | 不可 |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104（Kyutai の Pocket TTS を追加学習） | 専用 | PyTorch（pocket-tts）・CPU | 110M（6 層）/ 336M（24 層） | CC-BY-4.0（-cc 版）/ CC-BY-NC-4.0（無印） | 可 |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | 専用 | C++ / GGML（Python 不要） | 約 489 MB（0.1B Q8 + コーデック） | MIT（コード。モデルは MioTTS の Apache-2.0） | 可 |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | 専用 | audio.cpp, CrispASR | 0.6B / 1.7B（+ MioCodec） | Apache-2.0（MioCodec は MIT） | 可 |
@@ -191,7 +192,6 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | Fish Audio | 多言語 | PyTorch, audio.cpp | 4B（重み 約 11 GB・VRAM 24 GB 以上） | モデル Fish Audio Research License（非商用。商用は別契約）・コード Fish Audio Community License（年商 50 万ドル未満なら商用可） | 不可 |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | 多言語 | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | 可 |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | NetEase Youdao | 多言語 | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | 可 |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | 専用 | PyTorch（transformers / vLLM） | 0.5B の LLM ほか（重み 3.8 GB） | Sarashina Model NonCommercial License | 不可 |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | inclusionAI (Ant Group) | 多言語 | PyTorch | 0.5B（Qwen2.5-0.5B ベース） | MIT | 可 |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | OuteAI | 多言語 | PyTorch, llama.cpp, audio.cpp | 1B | CC-BY-NC-SA-4.0 | 不可 |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | Respair | 専用 | PyTorch | 重み 約 4.7 GB | CC-BY-NC-4.0 | 不可 |
@@ -212,6 +212,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 - **CosyVoice3 0.5B**：日本語はカタカナで渡す（漢字のままだと CER 0.44）。公式の PyTorch は 1 文 約 3.3 秒
 - **Irodori-TTS v5 Small**：2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない。speech.cpp 0.16.0 なら 1 文 632 ms・GPU メモリ 2.0 GB
 - **Qwen3-TTS (0.6B / 1.7B)**：声の指示・設計・クローン。公式の PyTorch は 1 文 8〜9 秒。speech.cpp では最初の声まで 32〜81 ms。VoiceDesign（声を文章で指定）も audio.cpp で 1 文 0.71 秒・最初の声 25 ms
+- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.96）。公式の PyTorch は 1 文 3.2 秒だが、言語モデルだけを llama.cpp（有志の GGUF）に替えると 0.69 秒。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
 - **Pocket TTS ja**：CPU だけで最初の声まで 47 ms、読みもほぼ正確。1 文の時間は CPU の値。24 層は遅く UTMOS も低い
 - **mio-tts-cpp**：C++ だけで動き省メモリ。CPU でも 1 文 約 0.7 秒。数字は前処理で読みに直す。文末に余計な言葉が付くことがある
 - **MioTTS (0.6B / 1.7B)**：mio-tts-cpp の大きい版。CrispASR の 0.6B は温度を 0.8 にする（既定の 0 では止まらない）
@@ -224,7 +225,6 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 - **Fish Audio S2 Pro**：PyTorch 版は 12 GB GPU に載らないが、audio.cpp（Q8_0）なら動く
 - **MOSS-TTS-Nano**：CPU で動く 0.1B。漢字の読み間違いが多い
 - **Confucius4-TTS**：日本語は読みが大きく崩れた（CrispASR でも同じ）
-- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.96）が、1 文 3.2 秒と対話には遅い。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
 - **Ming-3.0-tts 0.5B**：読みは正確でクローンもよく似る（話者の近さ 0.96）が、1 文 約 4.4 秒（RTF 1.3）と実時間より遅い
 - **OuteTTS 1.0 1B**：audio.cpp では 1 文 約 23 秒と遅い
 - **Tsukasa Speech**：とても速い（RTF 0.015）・アニメ調。非商用。導入が難しい

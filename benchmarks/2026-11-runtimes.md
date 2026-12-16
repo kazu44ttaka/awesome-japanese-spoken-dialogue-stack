@@ -409,7 +409,7 @@
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp（328 ms） | — |
 | ZONOS3-Mini | audio.cpp（225 ms） | — |
 | Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.4 秒） | — |
-| Sarashina2.2-TTS（クローン） | sarashina-tts（3.2 秒） | — |
+| Sarashina2.2-TTS（クローン） | llama.cpp b13375 + PyTorch（666 ms） | — |
 | Phonon 40M ja（付属の声） | — | ptts（280 ms） |
 | Pocket TTS ja（CC BY 版・声 female_03） | — | pocket-tts（754 ms） |
 
@@ -729,11 +729,13 @@
 
 ### Sarashina2.2-TTS（クローン）
 
-**GPU は sarashina-tts（3.2 秒）。** 読みが正確で、声の近さも高いが、1 文 3 秒以上かかるので対話には向かない（公式が速いとする vLLM は Linux 向けで、測っていない）。非商用。
+**精度が落ちない中で最も速いのは、GPU は llama.cpp b13375 + PyTorch（666 ms）。** 読みが正確で、声の近さも高い。公式の PyTorch は 1 文 3 秒以上かかるが、言語モデルだけを llama.cpp に替えると、質は同じまま 4 倍以上速くなる。残りの時間の多くは、音を作る部分（PyTorch）。非商用。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | sarashina-tts（PyTorch・transformers） | 3219 | — | 3013 ＊ | 0.002 | 3.71 | 0.96 | 0.662 | 18.5 | 4.1 | 5.4 | 透かしの処理を含む |
+| llama.cpp b13375 + PyTorch（Q8_0） | 692 | — | 664 ＊ | 0.000 | 3.74 | 0.96 | 0.157 | 16.8 | 3.6 | 4.4 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
+| llama.cpp b13375 + PyTorch（Q4_K_M） | 666 | — | 674 ＊ | 0.002 | 3.65 | 0.96 | 0.135 | 16.7 | 3.3 | 4.2 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
 
 ### Phonon 40M ja（付属の声）
 

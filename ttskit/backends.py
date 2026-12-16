@@ -1214,7 +1214,10 @@ class SarashinaTTS:
     """SB Intuitions の Sarashina2.2-TTS（公式の PyTorch・transformers。非商用の独自ライセンス）。
 
     声は参照音声と、その書き起こしで決める。聞こえない透かし（SilentCipher）は、公式の求めどおり入れたままにする。
+    設定に gguf があれば、言語モデルだけを llama.cpp（llama-server）で動かす。音を作る部分と透かしは公式のまま。
     """
+
+    GGUF_REPO, GGUF_REV = "orsele/sarashina2.2-tts-gguf", "8e53a1cd672ed84287af806160832047829fe253"
 
     REPO = "sbintuitions/sarashina2.2-tts"
 
@@ -1227,6 +1230,9 @@ class SarashinaTTS:
 
         logging.getLogger().setLevel(logging.WARNING)
         self.torch = torch
+        self.llama = None
+        if cfg.get("gguf"):
+            SarashinaTTSGenerator._init_text_generator = lambda gen, _use_vllm: setattr(gen, "text_generator", self._llama(gen.tokenizer, cfg))
         self.gen = SarashinaTTSGenerator(model_dir=snapshot_download(self.REPO, ignore_patterns=["samples/*"]))
         if not self.gen.watermark_enabled:
             raise RuntimeError("透かし（SilentCipher）を読み込めませんでした。公式の求めで、外しては使わない")
@@ -1249,6 +1255,40 @@ class SarashinaTTS:
         self.torch.manual_seed(42)
         wav = self.gen.generate([text], **self.prompt)[0]
         return wav.detach().float().cpu().numpy().reshape(-1), int(FlowDecoder.sample_rate)
+
+    def _llama(self, tokenizer, cfg: dict):
+        """公式の HuggingFaceGenerator と同じ呼び方で、GGUF を llama-server に生成させるもの。"""
+        from huggingface_hub import hf_hub_download
+        from sarashina_tts.additional_tokens import SEMANTIC_TOKENS
+
+        from runtimes.servers import Server, free_port
+
+        port = free_port()
+        url = f"http://127.0.0.1:{port}"
+        gguf = hf_hub_download(self.GGUF_REPO, str(cfg["gguf"]), revision=self.GGUF_REV)
+        self.llama = Server([str(_path(cfg["llama_server"])), "-m", gguf, "--host", "127.0.0.1", "--port", str(port), "-ngl", "99",
+                             "-c", "4096", "-np", "1"], url + "/health", log=REPO / "data" / "runtime_llama_tts.log")
+        base = tokenizer.convert_tokens_to_ids(SEMANTIC_TOKENS[0])
+        self.last_tokens = 0
+
+        class Generator:
+            def generate(_, prompts: list[str], kw: dict) -> list[str]:
+                out = []
+                for prompt in prompts:  # 文字の分け方を公式とそろえるため、番号にしてから渡す。top_k は transformers の既定の 50
+                    body = {"prompt": tokenizer(prompt, add_special_tokens=True).input_ids, "n_predict": kw.get("max_tokens", 2048),
+                            "temperature": kw.get("temperature", 0.9), "top_p": kw.get("top_p", 0.95), "top_k": 50, "min_p": 0.0,
+                            "repeat_penalty": 1.0, "seed": 42, "return_tokens": True}
+                    r = json.loads(_http(url + "/completion", json.dumps(body).encode("utf-8")))
+                    ids = [i - base for i in r["tokens"] if 0 <= i - base < len(SEMANTIC_TOKENS)]
+                    self.last_tokens = len(ids)
+                    out.append("".join(SEMANTIC_TOKENS[i] for i in ids))
+                return out
+
+        return Generator()
+
+    def close(self) -> None:
+        if self.llama is not None:
+            self.llama.close()
 
 
 class MingTTS3:
@@ -1388,7 +1428,7 @@ _LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "sarashina2.2-tts": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",

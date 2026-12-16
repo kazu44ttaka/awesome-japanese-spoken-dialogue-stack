@@ -256,3 +256,16 @@ threads = 8
 ["sarashina2.2-tts"]
 python = ".venv-sarashina/Scripts/python.exe"
 hf_cache = "models/hf"
+
+# 同じもので、言語モデルだけを llama.cpp（GGUF。有志の変換）で動かす
+["sarashina2.2-tts-gguf"]
+python = ".venv-sarashina/Scripts/python.exe"
+hf_cache = "models/hf"
+gguf = "sarashina2.2-tts-Q8_0.gguf"
+llama_server = "models/src/llamacpp-b13375/llama-server.exe"
+
+["sarashina2.2-tts-gguf-q4"]
+python = ".venv-sarashina/Scripts/python.exe"
+hf_cache = "models/hf"
+gguf = "sarashina2.2-tts-Q4_K_M.gguf"
+llama_server = "models/src/llamacpp-b13375/llama-server.exe"
