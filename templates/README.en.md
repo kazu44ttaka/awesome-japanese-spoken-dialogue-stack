@@ -22,7 +22,7 @@ Models nearer the top left are both faster and better.
 
 <!-- plot:tts-cpu -->
 
-UTMOS comes from a predictor trained on English, so treat it as a rough guide. TTS models with a reading CER above 0.05 are left out of the plots.
+**Treat TTS naturalness (UTMOS) as a rough guide only.** It comes from a predictor trained on English that can miss clipping, and the voice-cloning models were measured while cloning a clipped recording ([details](benchmarks/README.md#比べるときの注意), in Japanese). TTS models with a reading CER above 0.05 are left out of the plots.
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
@@ -118,7 +118,7 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 <!-- table:tts -->
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
-- **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
+- **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide only; see [caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## LLM
 

@@ -23,7 +23,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-cpu-ja-dark.svg"><img src="docs/img/tts-cpu-ja-light.svg" alt="TTS：待ち時間と自然さ（CPU・8 スレッド）" width="860"></picture>
 
-UTMOS は英語で学習した推定器の値なので目安です。読みの CER が 0.05 を超える TTS は、図から除いています。
+**TTS の自然さ（UTMOS）は参考程度に見てください。** 英語で学習した推定器の値で、音割れを見抜けないことがあります。声を真似るモデルは、音の割れた録音を真似た音声で測っています（[詳しく](benchmarks/README.md#比べるときの注意)）。読みの CER が 0.05 を超える TTS は、図から除いています。
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
@@ -143,7 +143,7 @@ UTMOS は英語で学習した推定器の値なので目安です。読みの C
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | 可 | 5 秒の参照音声でクローン |
 
 - **1 文**：20 文の平均。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
-- **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので目安）
+- **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので参考程度。[注意](benchmarks/README.md#比べるときの注意)）
 
 ## LLM
 

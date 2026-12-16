@@ -4,6 +4,8 @@
 
 ## 2026-12-17
 
+- **参照音声の訂正**：声を真似る TTS の測定に使っていた録音は、音が割れていた。アプリと例の声を、MaAI-SDS の既定の声と同じ合成音声（音割れなし）に替えた。公開している値は前の録音で測ったものなので、自然さ（UTMOS）は参考程度だと書き足した。測定用のスクリプトは、値をそろえるため前の録音のまま
+- 実行系の実行ファイルが無いときに、分かる言葉で知らせるようにした
 - README の目的別のおすすめの先頭に、速さと質の釣り合いの図を足した（ASR と TTS の、GPU と CPU）。表と同じ `data/models.toml` から作る
 - TTS に DeNA の Irodori-TTS v5 Small PDD（4・2 ステップ）を追加。PyTorch と speech.cpp 0.19.0 で、同時に公開された軽いデコーダー（w768・w384）も測った。speech.cpp の 4-step + w768 は 1 文 121 ms・最初の声 64 ms・UTMOS 3.46 で、v5 MF（161 ms・68 ms・3.11）より速く自然さの推定値も高い
 - Irodori-TTS v5 Small MF を、CPU 専用の [irodori-cpu](docs/runtimes.md#irodori-cpu) で測った。1 文 241 ms（speech.cpp の CPU は 4059 ms）。公式は Windows に対応しない方針なので、非公式の直しを当てて Windows 用にビルドした（WSL2 では 319 ms）

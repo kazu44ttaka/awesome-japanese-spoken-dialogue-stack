@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
+os.environ.setdefault("TTSKIT_REF_VOICE", "ref_ja")  # 公開している値と同じ参照音声で測る（runtimes/voices.py）
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 

@@ -27,6 +27,8 @@ from pathlib import Path
 
 import numpy as np
 
+from runtimes import voices
+
 REPO = Path(__file__).resolve().parents[1]
 CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/crispasr.exe"
 # 新しい版でしか動かないモデルだけに使う版（catalog の "exe"）。ほかの構成の値を変えないよう、既定の版はそのまま
@@ -67,6 +69,9 @@ class Server:
     def __init__(self, args: list[str], health_url: str, cwd: Path | None = None, env: dict | None = None,
                  wait_sec: float = 5400.0, log: Path | None = None) -> None:
         self.health_url = health_url
+        self.log_file = None
+        if not Path(args[0]).is_file():
+            raise RuntimeError(f"実行ファイルがありません：{args[0]}（入れ方は docs/runtimes.md）")
         self.log_file = open(log, "ab") if log else None  # noqa: SIM115
         out = self.log_file or subprocess.DEVNULL
         self.process = subprocess.Popen(args, cwd=str(cwd or REPO), env={**os.environ, **(env or {})},
@@ -298,13 +303,12 @@ def create_asr(runtime: str, key: str, device: str = "cuda", threads: int = 8, *
     return OpenAIASR(url, model, server, dev, language=spec.get("language", "ja"), fields=spec.get("fields"))
 
 
-REF_WAV = REPO / "data" / "voices" / "ref_ja.wav"  # Common Voice 8.0（CC0）の 1 発話。クローンが要るモデルの声
-REF_WAV_24K = REPO / "data" / "voices" / "ref_ja_24k.wav"  # 24 kHz を求めるモデル（Qwen3-TTS など）用
-REF_TEXT_FILE = REPO / "data" / "voices" / "ref_ja.txt"
+REF_WAV = voices.wav()  # クローンが要るモデルの声（runtimes/voices.py）
+REF_WAV_24K = voices.wav(24000)  # 24 kHz を求めるモデル（Qwen3-TTS など）用
 
 
 def _ref_text(kana: bool = False) -> str:
-    text = REF_TEXT_FILE.read_text(encoding="utf-8").strip() if REF_TEXT_FILE.is_file() else ""
+    text = voices.text()
     return to_kana(text) if kana and text else text
 
 

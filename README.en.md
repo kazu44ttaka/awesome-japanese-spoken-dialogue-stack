@@ -23,7 +23,7 @@ Models nearer the top left are both faster and better.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-cpu-en-dark.svg"><img src="docs/img/tts-cpu-en-light.svg" alt="TTS: latency vs naturalness (CPU, 8 threads)" width="860"></picture>
 
-UTMOS comes from a predictor trained on English, so treat it as a rough guide. TTS models with a reading CER above 0.05 are left out of the plots.
+**Treat TTS naturalness (UTMOS) as a rough guide only.** It comes from a predictor trained on English that can miss clipping, and the voice-cloning models were measured while cloning a clipped recording ([details](benchmarks/README.md#比べるときの注意), in Japanese). TTS models with a reading CER above 0.05 are left out of the plots.
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
@@ -143,7 +143,7 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | yes | Cloning from ~5 s of audio |
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
-- **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
+- **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide only; see [caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## LLM
 

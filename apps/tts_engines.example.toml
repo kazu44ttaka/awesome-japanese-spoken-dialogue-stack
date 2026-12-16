@@ -52,7 +52,7 @@ python = ".venv-irodori5/Scripts/python.exe"
 hf_cache = "models/hf"
 checkpoint = "Aratako/Irodori-TTS-v5-Small-MF"
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "bf16"
 
 [irodori-v5-mf-fp32]
@@ -60,7 +60,7 @@ python = ".venv-irodori5/Scripts/python.exe"
 hf_cache = "models/hf"
 checkpoint = "Aratako/Irodori-TTS-v5-Small-MF"
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "fp32"
 
 # DeNA の PDD 蒸留版（2026-12-16、MIT）。v5 MF と同じ環境・同じ参照音声で比べる（キャプションでの声の指定もできる）
@@ -70,7 +70,7 @@ hf_cache = "models/hf"
 checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
 pdd_steps = 2
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "bf16"
 
 ["irodori-v5-pdd4"]
@@ -79,7 +79,7 @@ hf_cache = "models/hf"
 checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-4step"
 pdd_steps = 4
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "bf16"
 
 ["irodori-v5-pdd2-dec768"]
@@ -89,7 +89,7 @@ checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
 pdd_steps = 2
 decoder = "w768-48k"   # DeNA の蒸留したデコーダー（計算量は元の約 1/4）
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "bf16"
 
 ["irodori-v5-pdd2-dec384"]
@@ -99,14 +99,14 @@ checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
 pdd_steps = 2
 decoder = "w384-48k"   # 計算量は元の約 1/16
 device = "cuda"
-ref_wav = "data/voices/ref_ja_24k.wav"
+ref_wav = "ref"
 precision = "bf16"
 
 # irodori-cpu（nyosegawa、Apache-2.0。Linux と macOS の CPU 向け。Windows では WSL2 で `irodori-cpu serve` を起動しておく）
 ["irodori-cpu"]
 url = "http://127.0.0.1:8080"
 model = "irodori-tts-v5-mf"
-voice = "ref"   # serve の --add-voice ref=<data/voices/ref_ja_24k.wav から作った voice file>
+voice = "ref"   # serve の --add-voice ref=<data/voices/default_24k.wav から作った voice file>
 
 ["irodori-cpu-f32"]   # 同じものを --precision f32 で別の番号に起動したとき
 url = "http://127.0.0.1:8081"
@@ -118,7 +118,7 @@ voice = "ref"
 server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
 model = "irodori-tts-v5-mf"
 voice = "ref"
-ref_wav = "data/voices/ref_ja_24k.wav"   # 真似る声の録音
+ref_wav = "ref"   # ほかと共通の参照音声。録音（WAV）の場所を書けば、その声になる
 precision = "int8"
 threads = 8
 
@@ -126,7 +126,7 @@ threads = 8
 server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
 model = "irodori-tts-v5-mf"
 voice = "ref"
-ref_wav = "data/voices/ref_ja_24k.wav"   # 真似る声の録音
+ref_wav = "ref"   # ほかと共通の参照音声。録音（WAV）の場所を書けば、その声になる
 precision = "f32"
 threads = 8
 

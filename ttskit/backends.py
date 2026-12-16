@@ -73,7 +73,7 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
                 "ptts を別の環境 .venv-phonon に入れる。Hugging Face で利用条件に同意してログインしておく（75 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
-                "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/ref_ja.wav"),
+                "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/default.wav"),
     BackendInfo("moss_nano", "MOSS-TTS-Nano 0.1B（別の環境）", "MOSS-TTS-Nano を clone して入れる（別の環境 .venv-nano）"),
     # ggml の実行系と比べるための元の実装（docs/runtimes.md の「比べるための元の実装」）
     BackendInfo("qwen3-tts-0.6b-base", "Qwen3-TTS 0.6B Base（PyTorch・クローン・別の環境）", "qwen-tts を別の環境に入れ、tts_engines.toml の python に書く"),
@@ -93,7 +93,7 @@ def _add_runtime_backends() -> None:
         from runtimes.catalog import TTS, label
     except ImportError:  # リポジトリの外から ttskit だけを使うとき
         return
-    note = "実行系を入れておく（docs/runtimes.md）。サーバーは自動で立ち上げる。クローンの参照音声は data/voices/ref_ja.wav"
+    note = "実行系を入れておく（docs/runtimes.md）。サーバーは自動で立ち上げる。クローンの参照音声は data/voices/default.wav"
     for runtime, models in TTS.items():
         for key, spec in models.items():
             name = f"{runtime}-{key}"
@@ -114,6 +114,19 @@ def load_config(path: Path | None = None) -> dict:
 def _path(value: str) -> Path:
     p = Path(str(value))
     return p if p.is_absolute() else REPO / p
+
+
+def _ref_wav(value: str, rate: int = 24000) -> Path:
+    """設定の ref_wav。"ref" なら、ほかのクローンするモデルと共通の参照音声（runtimes/voices.py）。"""
+    from runtimes import voices
+
+    return voices.wav(rate) if value == "ref" else _path(value)
+
+
+def _ref_text() -> str:
+    from runtimes import voices
+
+    return voices.text()
 
 
 def split_sentences(text: str) -> list[str]:
@@ -480,7 +493,7 @@ class IrodoriV5:
             torch.set_num_threads(int(cfg.get("threads", 8)))
         self.SamplingRequest = SamplingRequest
         self.steps = int(cfg["steps"]) if cfg.get("steps") else None
-        self.ref_wav = str(_path(cfg["ref_wav"])) if cfg.get("ref_wav") else ""
+        self.ref_wav = str(_ref_wav(cfg["ref_wav"])) if cfg.get("ref_wav") else ""
         self.captions = list(cfg.get("captions", ["明るく自然な日本語の声"]))
         self.runtime = InferenceRuntime.from_key(RuntimeKey(
             checkpoint=download_hf_checkpoint(str(cfg.get("checkpoint", "Aratako/Irodori-TTS-v5-Small"))),
@@ -585,7 +598,7 @@ class OpenAISpeech:
         if not exe.is_file():
             raise RuntimeError(f"{exe} がありません。docs/runtimes.md の「irodori-cpu」の手順でビルドしてください")
         env = {"SPEECH_MODEL_DIR": str(_path(cfg.get("model_dir", "models/speechcpp")))}
-        wav = _path(cfg.get("ref_wav", "data/voices/ref_ja_24k.wav"))
+        wav = _ref_wav(cfg.get("ref_wav", "ref"))
         voice = REPO / "models" / "irodori-cpu" / f"{wav.stem}.voice.gguf"
         if not voice.is_file() or voice.stat().st_mtime < wav.stat().st_mtime:
             voice.parent.mkdir(parents=True, exist_ok=True)
@@ -748,7 +761,7 @@ class Supertonic:
 class Qwen3TTS:
     """Qwen3-TTS（qwen-tts・PyTorch）。
 
-    CustomVoice は日本語の声 Ono_Anna、Base は参照音声（data/voices/ref_ja_24k.wav）で声をクローンする。
+    CustomVoice は日本語の声 Ono_Anna、Base は参照音声（data/voices/default_24k.wav）で声をクローンする。
     ggml の実行系（CrispASR・speech.cpp・audio.cpp）と同じモデル・同じ声で比べるための元の実装。
     """
 
@@ -767,10 +780,9 @@ class Qwen3TTS:
         )
         self.prompt = None
         if self.clone:
-            voices = REPO / "data" / "voices"
             self.prompt = self.model.create_voice_clone_prompt(
-                ref_audio=str(voices / "ref_ja_24k.wav"),
-                ref_text=(voices / "ref_ja.txt").read_text(encoding="utf-8").strip())
+                ref_audio=str(_ref_wav("ref")),
+                ref_text=_ref_text())
 
     def available(self) -> bool:
         return True
@@ -815,7 +827,7 @@ class OmniVoiceTTS:
 
 
 class CosyVoice3:
-    """Fun-CosyVoice3-0.5B（公式の CosyVoice・PyTorch）。参照音声 data/voices/ref_ja.wav で声をクローンする。
+    """Fun-CosyVoice3-0.5B（公式の CosyVoice・PyTorch）。参照音声 data/voices/default.wav で声をクローンする。
 
     公式の例のとおり、日本語は文も参照音声の書き起こしもカタカナで渡す（設定の kana = true で、親の VenvEngine が
     pyopenjtalk で直してから渡す。書き起こしは設定の ref_text に入る）。
@@ -844,9 +856,8 @@ class CosyVoice3:
         from cosyvoice.cli.cosyvoice import AutoModel
 
         self.model = AutoModel(model_dir=snapshot_download(str(cfg.get("model", "FunAudioLLM/Fun-CosyVoice3-0.5B-2512"))))
-        voices = REPO / "data" / "voices"
-        self.ref_wav = str(voices / "ref_ja.wav")
-        ref_text = str(cfg.get("ref_text") or (voices / "ref_ja.txt").read_text(encoding="utf-8").strip())
+        self.ref_wav = str(_ref_wav("ref", 16000))
+        ref_text = str(cfg.get("ref_text") or _ref_text())
         self.prompt = "You are a helpful assistant.<|endofprompt|>" + ref_text
 
     def available(self) -> bool:
@@ -908,7 +919,7 @@ class StyleBertVITS2:
 
 
 class GPTSoVITS:
-    """GPT-SoVITS（公式のリポジトリ models/src/GPT-SoVITS・PyTorch）。学習なしで、参照音声 data/voices/ref_ja.wav
+    """GPT-SoVITS（公式のリポジトリ models/src/GPT-SoVITS・PyTorch）。学習なしで、参照音声 data/voices/default.wav
     （と書き起こし）から声をクローンする。版は設定の version（既定 v2ProPlus）。"""
 
     WEIGHTS = {"v2ProPlus": ("s1v3.ckpt", "v2Pro/s2Gv2ProPlus.pth"), "v2Pro": ("s1v3.ckpt", "v2Pro/s2Gv2Pro.pth"),
@@ -934,9 +945,8 @@ class GPTSoVITS:
                                       "bert_base_path": str(pm / "chinese-roberta-wwm-ext-large"),
                                       "cnhuhbert_base_path": str(pm / "chinese-hubert-base")}})
         self.tts = TTS(conf)
-        voices = REPO / "data" / "voices"
-        self.ref_wav = str(voices / "ref_ja.wav")
-        self.ref_text = (voices / "ref_ja.txt").read_text(encoding="utf-8").strip()
+        self.ref_wav = str(_ref_wav("ref", 16000))
+        self.ref_text = _ref_text()
 
     def available(self) -> bool:
         return True
@@ -1270,12 +1280,11 @@ class SarashinaTTS:
         self.gen = SarashinaTTSGenerator(model_dir=snapshot_download(self.REPO, ignore_patterns=["samples/*"]))
         if not self.gen.watermark_enabled:
             raise RuntimeError("透かし（SilentCipher）を読み込めませんでした。公式の求めで、外しては使わない")
-        voices = REPO / "data" / "voices"
-        ref = str(voices / "ref_ja_24k.wav")
+        ref = str(_ref_wav("ref"))
         self.prompt = {"flow_embedding": self.gen._extract_zero_shot_embedding(audio_prompt_path=ref),
                        "audio_prompt_tokens": self.gen._extract_audio_prompt_tokens(audio_prompt_path=ref),
                        "audio_prompt_feat": self.gen._extract_audio_prompt_feat(audio_prompt_path=ref),
-                       "audio_prompt_text": (voices / "ref_ja.txt").read_text(encoding="utf-8").strip(), "audio_prompt_path": ref}
+                       "audio_prompt_text": _ref_text(), "audio_prompt_path": ref}
 
     def available(self) -> bool:
         return True
@@ -1328,7 +1337,7 @@ class SarashinaTTS:
 class MingTTS3:
     """Ming-3.0-tts-0.5B（inclusionAI。MIT）。公式リポジトリ（GitHub）の ming_tts.MingTTS を使う。
 
-    日本語は MULTILINGUAL のタスクで language_id="Japanese"。参照音声（data/voices/ref_ja.wav と書き起こし）で声を
+    日本語は MULTILINGUAL のタスクで language_id="Japanese"。参照音声（data/voices/default.wav と書き起こし）で声を
     クローンする。数字などの正規化（pynini）は Windows に入れにくいので切る（text_normalization=False）。
     設定: repo_dir（clone した場所）、model、device。
     """
@@ -1341,15 +1350,14 @@ class MingTTS3:
         device = str(cfg.get("device", "cuda"))
         self.tts = MingTTS(str(cfg.get("model", "inclusionAI/Ming-3.0-tts-0.5B")),
                            device="cuda:0" if device == "cuda" else device, text_normalization=False)
-        voices = REPO / "data" / "voices"
-        self.ref_wav = str(voices / "ref_ja.wav")
-        self.ref_text = (voices / "ref_ja.txt").read_text(encoding="utf-8").strip()
+        self.ref_wav = str(_ref_wav("ref", 16000))
+        self.ref_text = _ref_text()
 
     def available(self) -> bool:
         return True
 
     def voices(self) -> list[tuple[str, str]]:
-        return [("ref_ja", "参照音声をクローン（data/voices/ref_ja.wav）")]
+        return [("ref_ja", "参照音声をクローン")]
 
     def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
         wav = self.tts.synthesize(task="MULTILINGUAL", text=text, language_id="Japanese", prompt_wav_path=self.ref_wav,
