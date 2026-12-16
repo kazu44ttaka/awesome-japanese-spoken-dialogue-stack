@@ -30,6 +30,7 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 ## Updates
 
 **2026-12-17**
+- Added speed vs quality plots
 - TTS: added DeNA's Irodori-TTS v5 Small PDD and its lighter decoders (PyTorch, speech.cpp 0.19.0); measured Irodori v5 MF on the CPU-only irodori-cpu
 - TTS: added Sarashina2.2-TTS
 - ASR: added a ternary compression of Haas-ja v1.0
@@ -91,6 +92,8 @@ See the [changelog](CHANGELOG.md) (in Japanese) for how values changed.
 
 Main models, sorted by conversation CER. **[All models and all four test sets →](docs/models.en.md#asr)**
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/asr-gpu-en-dark.svg"><img src="docs/img/asr-gpu-en-light.svg" alt="ASR: speed vs accuracy on conversation (GPU)" width="860"></picture>
+
 | Model | Conversation CER | Read speech CER | GPU ms | CPU ms | Phoneme→text ms | Streaming | Commercial | In short |
 |---|---:|---:|---:|---:|---:|---|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | pseudo | yes | Among the best on both conversation and read speech |
@@ -109,11 +112,14 @@ Main models, sorted by conversation CER. **[All models and all four test sets �
 - **ms**: time to recognise one utterance (8.5 s on average), on the fastest runtime without an accuracy loss
 - **Phoneme→text**: median time from the end of a phoneme until its text appears while the user is still speaking, with the method in the next column (pseudo: re-recognised every 0.25 s); — means not measured ([method](benchmarks/2026-11-runtimes.md#ストリーミング), in Japanese)
 - **Streaming**: "pseudo" re-recognises short segments; — means not measured
+- **Plot**: GPU times; the CPU plot is in the [model details](docs/models.en.md#asr)
 - **Bold** is the best of all models. Do not read small gaps as a ranking ([caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## TTS
 
 Main models, sorted by time per sentence. **[All models →](docs/models.en.md#tts)**
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-en-dark.svg"><img src="docs/img/tts-en-light.svg" alt="TTS: latency vs naturalness" width="860"></picture>
 
 | Model | ms/sentence | First audio ms | Reading CER | Naturalness (UTMOS) | Commercial | In short |
 |---|---:|---:|---:|---:|---|---|
@@ -131,6 +137,7 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
 - **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide)
+- **Plot**: GPU times unless marked CPU; models with a reading CER above 0.05 are left out
 
 ## LLM
 

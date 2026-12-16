@@ -16,6 +16,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import plots
+
 ROOT = Path(__file__).resolve().parents[1]
 
 LABELS = {
@@ -291,6 +293,8 @@ def build_detail(lang: str, data: dict) -> str:
         if not rows:
             continue
         out += [f"## {heading}", ""]
+        if key == "asr":  # GPU の図は README にある
+            out += [plots.markdown("asr-cpu", lang, "../"), ""]
         out.append(render_todo(rows, lang) if key.endswith("_todo") else render_detail(rows, lang, key, "../"))
         out.append("")
     header = ("<!-- このファイルは scripts/build_readme.py が data/models.toml から作る。直接編集しない。 -->" if lang == "ja"
@@ -304,7 +308,9 @@ def build(lang: str, data: dict) -> str:
     out: list[str] = []
     for line in template.splitlines():
         stripped = line.strip()
-        if stripped.startswith("<!-- table:") and stripped.endswith("-->"):
+        if stripped.startswith("<!-- plot:") and stripped.endswith("-->"):
+            out.append(plots.markdown(stripped[len("<!-- plot:"):-len("-->")].strip(), lang))
+        elif stripped.startswith("<!-- table:") and stripped.endswith("-->"):
             key = stripped[len("<!-- table:"):-len("-->")].strip()
             if key.endswith("_todo"):
                 out.append(render_todo(data.get(key, []), lang))
@@ -324,7 +330,8 @@ def main() -> int:
     args = parser.parse_args()
     data = tomllib.loads((ROOT / "data" / "models.toml").read_text(encoding="utf-8"))
     targets = [(ROOT / "README.md", build("ja", data)), (ROOT / "README.en.md", build("en", data)),
-               (ROOT / DETAIL["ja"]["path"], build_detail("ja", data)), (ROOT / DETAIL["en"]["path"], build_detail("en", data))]
+               (ROOT / DETAIL["ja"]["path"], build_detail("ja", data)), (ROOT / DETAIL["en"]["path"], build_detail("en", data)),
+               *((ROOT / f, text) for f, text in plots.files(data).items())]
     stale = []
     for path, text in targets:
         current = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -332,6 +339,7 @@ def main() -> int:
             if args.check:
                 stale.append(path.name)
             else:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8", newline="\n")
                 print(f"wrote {path.name}")
     if stale:

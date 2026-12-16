@@ -72,6 +72,7 @@ note_en = "Fast (~90 ms on CPU, ~40 ms on GPU) but degrades on broadcast speech.
 
 [[asr]]
 name = "Parakeet TDT-CTC 0.6B ja"
+plot = "Parakeet TDT-CTC ja"
 url = "https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja"
 org = "NVIDIA"
 ja = "native"
@@ -256,6 +257,7 @@ note_en = "Japanese fine-tune of Cohere Transcribe; worse than the base on broad
 
 [[asr]]
 name = "Qwen3-ASR (1.7B / 0.6B)"
+plot = "Qwen3-ASR 1.7B"
 url = "https://huggingface.co/Qwen/Qwen3-ASR-1.7B"
 org = "Alibaba (Qwen)"
 ja = "multi"
@@ -410,6 +412,7 @@ note_en = "Released 2026-11-25. Nemotron fine-tuned for Japanese dialogue (train
 
 [[asr]]
 name = "Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)"
+plot = "Nemotron Streaming ja (Parakeet)"
 url = "https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese"
 org = "Parakeet"
 ja = "native"
@@ -463,6 +466,7 @@ note_en = "Japanese distilled Whisper, run with the MaAI-SDS settings (0.5 s lea
 
 [[asr]]
 name = "Whisper large-v3-turbo"
+plot = "Whisper v3-turbo"
 url = "https://huggingface.co/openai/whisper-large-v3-turbo"
 org = "OpenAI"
 ja = "multi"
@@ -526,6 +530,7 @@ note_en = "Only 27M. ~150 ms on CPU. CrispASR (GGUF) is faster on GPU (~70 ms) b
 
 [[asr]]
 name = "Granite Speech 5.0 470M TurboCTC"
+plot = "Granite 5.0 TurboCTC"
 url = "https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"
 org = "IBM"
 ja = "multi"
@@ -551,6 +556,7 @@ note_en = "Fastest on GPU (16 ms per utterance). ~320 ms on CPU in float32 (~6 s
 
 [[asr]]
 name = "Fun-ASR-MLT-Nano-2512"
+plot = "Fun-ASR-MLT-Nano"
 url = "https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512"
 org = "Alibaba (FunAudioLLM)"
 ja = "multi"
@@ -907,6 +913,7 @@ bench = "benchmarks/tts/2026-11-tts.md"
 
 [[tts]]
 name = "Irodori-TTS v5 Small"
+plot = "Irodori v5"
 url = "https://huggingface.co/Aratako/Irodori-TTS-v5-Small"
 org = "Aratako"
 ja = "native"
@@ -956,6 +963,7 @@ note_en = "Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice
 
 [[tts]]
 name = "Irodori-TTS v5 Small PDD（4-step / 2-step）"
+plot = "Irodori v5 PDD"
 name_en = "Irodori-TTS v5 Small PDD (4-step / 2-step)"
 url = "https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step"
 org = "DeNA"
@@ -1040,6 +1048,7 @@ note_en = "Pure C++ with a small footprint; ~0.7 s per sentence even on CPU. Nor
 
 [[tts]]
 name = "CosyVoice3 0.5B"
+plot = "CosyVoice3"
 url = "https://github.com/FunAudioLLM/CosyVoice"
 org = "Alibaba (FunAudioLLM)"
 ja = "multi"
@@ -1063,6 +1072,7 @@ note_en = "Pass Japanese as katakana (kanji input gives CER 0.44). ~3.3 s per se
 
 [[tts]]
 name = "Supertonic3"
+plot = "Supertonic 3"
 url = "https://github.com/supertone-inc/supertonic"
 org = "Supertone"
 ja = "multi"
@@ -1088,6 +1098,7 @@ note_en = "Highest UTMOS. Set 4-8 threads for the Python ONNX build on CPU. Deve
 
 [[tts]]
 name = "Qwen3-TTS (0.6B / 1.7B)"
+plot = "Qwen3-TTS 1.7B"
 url = "https://github.com/QwenLM/Qwen3-TTS"
 org = "Alibaba (Qwen)"
 ja = "multi"
@@ -1340,6 +1351,7 @@ note_en = "Four Japanese voices with accurate readings. Slow with torch, ~0.9 s 
 
 [[tts]]
 name = "LFM2.5-Audio-1.5B-JP"
+plot = "LFM2.5-Audio JP"
 url = "https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP"
 org = "Liquid AI"
 ja = "native"
@@ -1406,6 +1418,8 @@ note_en = "Released 2026-04-28. Japanese-centric cloning from a few seconds of a
 
 [[tts]]
 name = "Phonon 40M ja"
+plot = "Phonon 40M（CPU）"
+plot_en = "Phonon 40M (CPU)"
 url = "https://huggingface.co/gradium/phonon-40m-ja"
 org = "Gradium"
 ja = "native"
@@ -1432,6 +1446,8 @@ note_en = "Released 2026-12-09. A small model built on Pocket TTS and Mimi. 24 m
 
 [[tts]]
 name = "Pocket TTS ja"
+plot = "Pocket TTS（CPU）"
+plot_en = "Pocket TTS (CPU)"
 url = "https://huggingface.co/takuma104/pocket-tts-ja-cc"
 org = "takuma104（Kyutai の Pocket TTS を追加学習）"
 org_en = "takuma104 (fine-tuned from Kyutai Pocket TTS)"

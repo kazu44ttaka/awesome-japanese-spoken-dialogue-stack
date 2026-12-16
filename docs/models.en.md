@@ -11,6 +11,8 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 
 ## ASR
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="../docs/img/asr-cpu-en-dark.svg"><img src="../docs/img/asr-cpu-en-light.svg" alt="ASR: speed vs accuracy on conversation (CPU, 8 threads)" width="860"></picture>
+
 | Model | FLEURS | ReazonSpeech | CV | Conversation | GPU ms | CPU ms | Phoneme→text ms (median / p90) | Streaming | Measured with |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.011** | 0.047 | **0.012** | **0.086** | 176 | 767 | 166 / 320 | pseudo | [CrispASR 0.8.60 (speed: GPU CrispASR, CPU CrispASR) (phoneme→text: CrispASR)](../benchmarks/2026-11-runtimes.md) |

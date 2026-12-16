@@ -30,6 +30,7 @@
 ## 更新
 
 **2026-12-17**
+- 速さと質の釣り合いの図を追加
 - TTS：DeNA の Irodori-TTS v5 Small PDD と軽いデコーダーを追加（PyTorch・speech.cpp 0.19.0）。Irodori v5 MF を CPU 専用の irodori-cpu でも測定
 - TTS：Sarashina2.2-TTS を追加
 - ASR：Haas-ja v1.0 の三値圧縮版を追加
@@ -91,6 +92,8 @@
 
 主なモデル。会話の CER が小さい順です。**[全モデルと 4 つの評価データの値 →](docs/models.md#asr音声認識)**
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/asr-gpu-ja-dark.svg"><img src="docs/img/asr-gpu-ja-light.svg" alt="ASR：速さと会話の正確さ（GPU）" width="860"></picture>
+
 | モデル | 会話 CER | 読み上げ CER | GPU ms | CPU ms | 音素→文字 ms | ストリーミング | 商用 | ひとこと |
 |---|---:|---:|---:|---:|---:|---|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | △ | 可 | 会話・読み上げとも最上位級 |
@@ -109,11 +112,14 @@
 - **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値
 - **音素→文字**：話している途中で、音素を話し終えてから文字が出るまでの中央値。右の列の方式で測定（疑似は 0.25 秒ごとに認識）。— は測っていないもの（[測り方](benchmarks/2026-11-runtimes.md#ストリーミング)）
 - **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの
+- **図**：GPU の値です。CPU の図は [モデルの詳細](docs/models.md#asr音声認識) にあります
 - **太字** は全モデルで最もよい値。差が小さいときは順位とみなさないでください（[比べるときの注意](benchmarks/README.md#比べるときの注意)）
 
 ## TTS（音声合成）
 
 主なモデル。1 文の時間が短い順です。**[全モデル →](docs/models.md#tts音声合成)**
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-ja-dark.svg"><img src="docs/img/tts-ja-light.svg" alt="TTS：待ち時間と自然さ" width="860"></picture>
 
 | モデル | 1 文 ms | 最初の声 ms | 読みの CER | 自然さ（UTMOS） | 商用 | ひとこと |
 |---|---:|---:|---:|---:|---|---|
@@ -131,6 +137,7 @@
 
 - **1 文**：20 文の平均。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
 - **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので目安）
+- **図**：「CPU」と書いたもの以外は GPU の値。読みの CER が 0.05 を超えるモデルは除いています
 
 ## LLM
 
