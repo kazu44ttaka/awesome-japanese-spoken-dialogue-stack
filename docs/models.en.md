@@ -33,6 +33,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Kotoba-Whisper v2.2](https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2) | 0.036 | 0.110† | 0.031 | 0.145 | 176 | 3455 | 225 / 379 | pseudo | [faster-whisper, int8, beam 5 (others use beam 1), 0.5 s leading silence (speed: GPU faster-whisper, CPU faster-whisper) (phoneme→text: faster-whisper)](../benchmarks/asr/2026-08-jsut20.md) |
 | [Haas-ja v1.0 dialogue](https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue) | 0.019† | 0.047† | 0.009† | 0.148 | 45 | 332 | 103 / 308 | pseudo | [haas-asr (speed: GPU speech.cpp, CPU speech.cpp) (phoneme→text: haas-asr)](../benchmarks/2026-11-runtimes.md) |
 | [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | 0.032 | 0.037† | 0.031 | 0.154 | 98 | 506 | 142 / 354 | pseudo | [NeMo (speed: GPU speech.cpp, CPU speech.cpp) (phoneme→text: speech.cpp)](../benchmarks/2026-11-runtimes.md) |
+| [Haas-ja v1.0 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary) | 0.029 | 0.083† | 0.022† | 0.161 | 70 | 309 | 125 / 296 | pseudo | [bundled PyTorch script (speed: GPU PyTorch, CPU PyTorch) (phoneme→text: PyTorch)](../benchmarks/asr/2026-11-3sets.md) |
 | [Parakeet CTC 1.1B ja](https://huggingface.co/grider-transwithai/parakeet-ctc-1.1b-ja) | 0.049 | 0.083 | 0.038 | 0.163 | 68 | 593 | 163 / 327 | pseudo | [NeMo (speed: GPU NeMo, CPU NeMo) (phoneme→text: NeMo)](../benchmarks/asr/2026-11-3sets.md) |
 | [Moonshine Streaming ja (small / tiny)](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 0.040 | 0.199 | 0.050 | 0.169 | 164 | 353 | 697 / 954 | yes | [Transformers, small (speed: GPU Transformers, CPU Transformers) (phoneme→text: moonshine-voice)](../benchmarks/asr/2026-11-3sets.md) |
 | [Moonshine tiny-ja](https://huggingface.co/UsefulSensors/moonshine-tiny-ja) | 0.076 | 0.071 | 0.045 | 0.171 | 235 | 187 | 325 / 892 | pseudo | [Transformers (speed: GPU Transformers, CPU Transformers) (phoneme→text: Transformers)](../benchmarks/asr/2026-11-3sets.md) |
@@ -70,6 +71,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Kotoba-Whisper v2.2](https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2) | Kotoba Technologies | dedicated | Transformers, faster-whisper, whisper.cpp | ~756M | Apache-2.0 | yes |
 | [Haas-ja v1.0 dialogue](https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue) | DeNA | dedicated | haas-asr (PyTorch), speech.cpp (v0.14.0) | ~1.2 GB weights | Apache-2.0 | yes |
 | [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | Reazon Holdings | dedicated | NVIDIA NeMo, speech.cpp, CrispASR | 619M | Apache-2.0 | yes |
+| [Haas-ja v1.0 Ternary](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary) | StudioYebisu (unofficial compression of Haas-ja) | dedicated | PyTorch (bundled script) | 167 MB weights (expanded to full size when loaded) | Apache-2.0 | yes |
 | [Parakeet CTC 1.1B ja](https://huggingface.co/grider-transwithai/parakeet-ctc-1.1b-ja) | grider-transwithai (Japanese fine-tune of NVIDIA Parakeet) | dedicated | NVIDIA NeMo | 1.1B | Apache-2.0 (base Parakeet is CC-BY-4.0) | yes |
 | [Moonshine Streaming ja (small / tiny)](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | Moonshine AI | dedicated | Transformers, moonshine-voice (official, quantized ONNX, CPU) | 113M / 27M | MIT | yes |
 | [Moonshine tiny-ja](https://huggingface.co/UsefulSensors/moonshine-tiny-ja) | Moonshine AI (Useful Sensors) | dedicated | Transformers, ONNX, CrispASR | 27M | Moonshine AI Community License (commercial use allowed under USD 1M annual revenue) | conditional |
@@ -105,6 +107,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **Kotoba-Whisper v2.2**: Japanese distilled Whisper, run with the MaAI-SDS settings (0.5 s leading silence). ~175 ms on GPU, ~3.5 s on CPU
 - **Haas-ja v1.0 dialogue**: Released 2026-11-25. Haas-ja fine-tuned for backchannels, noise and numbers (training includes FLEURS and CV). Worse than the original on our conversation set, as it more often outputs nothing for short backchannels (0.123 to 0.148), and on ReazonSpeech. ~45 ms on GPU with speech.cpp
 - **ReazonSpeech NeMo v2**: Strong on broadcast speech. ~100 ms with speech.cpp (~350 ms with NeMo)
+- **Haas-ja v1.0 Ternary**: Released 2026-12-15. Haas-ja with ternary weights: the file shrinks from 1.2 GB to 167 MB. Accuracy clearly drops (conversation 0.123 to 0.161), with no gain in speed or memory. Useful only to cut download size
 - **Parakeet CTC 1.1B ja**: ~65 ms on GPU, ~590 ms on CPU. Use the general parakeet-ja.nemo (the -gal file is a visual-novel fine-tune, and the CrispASR GGUF was converted from it)
 - **Moonshine Streaming ja (small / tiny)**: Japanese streaming release from 2026-08. Light (~100-350 ms per utterance on CPU) but weak on broadcast speech. The official moonshine-voice drops short backchannels in its VAD (66 of 1000 conversation segments) and updates partial text every ~0.56 s
 - **Moonshine tiny-ja**: Only 27M. ~150 ms on CPU. CrispASR (GGUF) is faster on GPU (~70 ms) but worse on broadcast speech (0.109)
@@ -131,6 +134,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch, JVNV voice](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 121 | **0.000** | 3.46 | 64 | [speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 0.002 | 3.11 | 68 | [speech.cpp 0.16.0, Q8_0, cloning](../benchmarks/2026-11-runtimes.md) |
 | [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | 0.004 | 3.46 | **24** | [ptts, CPU, 8 threads, q8](../benchmarks/2026-11-runtimes.md) |
@@ -152,6 +156,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 3219 | 0.002 | 3.71 | 3013 ＊ | [PyTorch (transformers), cloning](../benchmarks/2026-11-runtimes.md) |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
@@ -164,7 +169,8 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | VOICEVOX | dedicated | standalone engine + HTTP API, voicevox_core (C API / Python) | — | engine LGPL-3.0 / per-character terms for voices | per voice/model |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | Supertone | multilingual | ONNX (C++ / C# / Go / Rust / Node, etc.), audio.cpp, CrispASR | 99M | Code MIT, model OpenRAIL-M | yes |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | litagin02 | dedicated | PyTorch, ONNX (AivisSpeech) | Per voice model (JP-Extra ~250 MB + BERT) | Code AGPL-3.0 / voices per model (the JVNV example voice is CC-BY-SA-4.0) | per voice/model |
-| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | Aratako | dedicated | PyTorch (v5 code), speech.cpp 0.16.0 (GGUF) | 1.19B (speech.cpp Q8_0 1.65 GB) | MIT (with restrictions such as no impersonation) | yes |
+| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | DeNA | dedicated | speech.cpp 0.19.0+ (GGUF), PyTorch (v5 code) | 1.19B (speech.cpp Q8_0 1.76 GB) | MIT (with restrictions such as no impersonation) | yes |
+| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | Aratako | dedicated | PyTorch (v5 code), speech.cpp 0.16.0 (GGUF), irodori-cpu (CPU) | 1.19B (speech.cpp Q8_0 1.65 GB) | MIT (with restrictions such as no impersonation) | yes |
 | [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | Zyphra | multilingual | ggml (C++ server), PyTorch | ~1.2 GB GGUF set | Code MIT, weights Apache-2.0 | yes |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | Gradium | dedicated | ptts (Rust, Python, browser), PyTorch (transformers) | 40M (q8 75 MB) | CC-BY-NC-4.0 (gated on Hugging Face) | no |
 | [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | Liquid AI | dedicated | liquid-audio (PyTorch), audio.cpp, CrispASR | 1.5B (~3.5 GB weights) | LFM Open License v1.0 (commercial use allowed under USD 10M revenue) | conditional |
@@ -185,6 +191,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | Fish Audio | multilingual | PyTorch, audio.cpp | 4B (weights ~11 GB, VRAM 24 GB +) | Model: Fish Audio Research License (non-commercial; commercial use needs a separate licence). Code: Fish Audio Community License (commercial use under USD 500K annual revenue) | no |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | multilingual | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | yes |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | NetEase Youdao | multilingual | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | yes |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | dedicated | PyTorch (transformers / vLLM) | 0.5B LLM plus decoder (3.8 GB weights) | Sarashina Model NonCommercial License | no |
 | [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | inclusionAI (Ant Group) | multilingual | PyTorch | 0.5B (Qwen2.5-0.5B based) | MIT | yes |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | OuteAI | multilingual | PyTorch, llama.cpp, audio.cpp | 1B | CC-BY-NC-SA-4.0 | no |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | Respair | dedicated | PyTorch | weights ~4.7 GB | CC-BY-NC-4.0 | no |
@@ -195,7 +202,8 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **VOICEVOX**: The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). voicevox_core 0.17.1 adds streaming synthesis (needs the new VVM format), but a sentence already takes ~50 ms so first audio is no earlier. Terms differ per voice
 - **Supertonic3**: Highest UTMOS. Set 4-8 threads for the Python ONNX build on CPU. Development ended 2026-07
 - **Style-Bert-VITS2**: Fast and accurate (~1.3 s per sentence even on CPU). Voice and UTMOS depend on the trained model; AivisSpeech uses the same family
-- **Irodori-TTS v5 Small MF**: Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB
+- **Irodori-TTS v5 Small PDD (4-step / 2-step)**: Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 121 ms per sentence, faster than MF (161 ms) with a higher UTMOS (3.46 vs 3.11). The fastest, 2-step with w384, takes 78 ms and 38 ms to first audio (UTMOS 3.24). 2.0 GB GPU
+- **Irodori-TTS v5 Small MF**: Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB. On CPU alone, irodori-cpu takes 241 ms per sentence (speech.cpp on CPU: 4.1 s)
 - **ZONOS3-Mini**: Fast, but no number normalisation, so years and similar numbers are misread. ~225 ms per sentence with audio.cpp, 88 ms to first audio
 - **Phonon 40M ja**: Released 2026-12-09. A small model built on Pocket TTS and Mimi. 24 ms to first audio on CPU alone with ~0.3 GB RAM and near-perfect readings. Times are on CPU. One built-in voice. Non-commercial
 - **LFM2.5-Audio-1.5B-JP**: TTS mode of a speech-to-speech model; single voice. ~0.33 s per sentence with audio.cpp, 51 ms to first audio. Also usable as ASR with audio.cpp (CER 0.033-0.246), while CrispASR loops on phrases
@@ -216,6 +224,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **Fish Audio S2 Pro**: The PyTorch release does not fit a 12 GB GPU, but audio.cpp (Q8_0) runs it
 - **MOSS-TTS-Nano**: 0.1B model that runs on CPU. Frequent kanji misreadings
 - **Confucius4-TTS**: Japanese readings broke down (also with CrispASR)
+- **Sarashina2.2-TTS**: Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.96), but 3.2 s per sentence is too slow for dialogue. Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only
 - **Ming-3.0-tts 0.5B**: Accurate readings and close cloning (speaker similarity 0.96), but ~4.4 s per sentence (RTF 1.3), slower than real time
 - **OuteTTS 1.0 1B**: Slow with audio.cpp (~23 s per sentence)
 - **Tsukasa Speech**: Very fast (RTF 0.015), anime style. Non-commercial; hard to install

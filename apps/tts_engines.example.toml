@@ -63,6 +63,70 @@ device = "cuda"
 ref_wav = "data/voices/ref_ja_24k.wav"
 precision = "fp32"
 
+# DeNA の PDD 蒸留版（2026-12-16、MIT）。v5 MF と同じ環境・同じ参照音声で比べる（キャプションでの声の指定もできる）
+["irodori-v5-pdd2"]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
+pdd_steps = 2
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "bf16"
+
+["irodori-v5-pdd4"]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-4step"
+pdd_steps = 4
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "bf16"
+
+["irodori-v5-pdd2-dec768"]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
+pdd_steps = 2
+decoder = "w768-48k"   # DeNA の蒸留したデコーダー（計算量は元の約 1/4）
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "bf16"
+
+["irodori-v5-pdd2-dec384"]
+python = ".venv-irodori5/Scripts/python.exe"
+hf_cache = "models/hf"
+checkpoint = "dena-ai/Irodori-TTS-v5-Small-PDD-2step"
+pdd_steps = 2
+decoder = "w384-48k"   # 計算量は元の約 1/16
+device = "cuda"
+ref_wav = "data/voices/ref_ja_24k.wav"
+precision = "bf16"
+
+# irodori-cpu（nyosegawa、Apache-2.0。Linux と macOS の CPU 向け。Windows では WSL2 で `irodori-cpu serve` を起動しておく）
+["irodori-cpu"]
+url = "http://127.0.0.1:8080"
+model = "irodori-tts-v5-mf"
+voice = "ref"   # serve の --add-voice ref=<data/voices/ref_ja_24k.wav から作った voice file>
+
+["irodori-cpu-f32"]   # 同じものを --precision f32 で別の番号に起動したとき
+url = "http://127.0.0.1:8081"
+model = "irodori-tts-v5-mf"
+voice = "ref"
+
+# irodori-cpu を Windows 向けにビルドしたもの（models/src/irodori-win-patch.py。irodori-cpu.exe serve を起動しておく）
+["irodori-cpu-win"]
+url = "http://127.0.0.1:8090"
+model = "irodori-tts-v5-mf"
+voice = "ref"
+
+["irodori-cpu-win-f32"]
+url = "http://127.0.0.1:8091"
+model = "irodori-tts-v5-mf"
+voice = "ref"
+
+
+
+
 [mio]
 url = "http://127.0.0.1:18089"
 server_exe = "mio-tts-cpp/build/mio-tts-server.exe"
@@ -187,3 +251,8 @@ python = ".venv-phonon/Scripts/python.exe"
 hf_cache = "models/hf"
 quant = "q8"   # q4k もある
 threads = 8
+
+# Sarashina2.2-TTS（SB Intuitions。非商用の独自ライセンスで、使うと同意したことになる）。別の環境 .venv-sarashina（apps/README.md）
+["sarashina2.2-tts"]
+python = ".venv-sarashina/Scripts/python.exe"
+hf_cache = "models/hf"

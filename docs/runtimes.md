@@ -67,7 +67,29 @@ export SPEECH_MODEL_DIR="$PWD/../../speechcpp"   # モデルの置き場所（�
 - Irodori は声の指定が必須。参照音声なしなら `voice` に `none` を渡す
 - DeNA の対話版 3 種（Haas-ja・Parakeet TDT-CTC・Nemotron streaming）は v0.14.0 から。ほかの構成の値を変えないよう、v0.14.0 は `models/src/speechcpp-bin-0140/` に別に入れ、この 3 つだけに使っている（`runtimes/servers.py` の `SPEECHCPP_EXES`。`speech-0.14.0-windows-x64-vulkan.zip` の sha256 fab2f6b64809ac5087a157d6f886f33cf25f0180c6b4db9ea7af0109d86f09d0）
 - KLab-ASR（`klab-asr-v1.0`。0.17.0 から）と Kanaria（`kanaria-v1.0`。0.18.0 から、公式のアプリと同じく前後に 0.32 秒の無音を足す）は v0.18.1 で動かし、`models/src/speechcpp-bin-0181/` に別に入れた（`speech-0.18.1-windows-x64-vulkan.zip` の sha256 aa4221da68a04693195ee534a5370d54c0a5564728d98b71d80e46a391bf3695）
+- Irodori-TTS v5 の PDD（`irodori-tts-v5-pdd4`・`irodori-tts-v5-pdd2`）は v0.19.0 で動かし、`models/src/speechcpp-bin-0190/` に別に入れた（`speech-0.19.0-windows-x64-vulkan.zip` の sha256 b9f5b6f25525c8cf1573e786a306d90568cae4e5e4518726a5474e55705f358b）。軽いデコーダーはリクエストの `codec_decoder`（`w768-48k`・`w384-48k`）で選ぶ。モデルのダウンロードが途中で切れることがあるので、先に `speech pull` しておく
 - Irodori-TTS v5（`irodori-tts-v5`。0.15.0 から）と v5 Small MF（`irodori-tts-v5-mf`。0.16.0 から）は v0.16.0 で動かし、`models/src/speechcpp-bin-0160/` に別に入れた（`speech-0.16.0-windows-x64-vulkan.zip` の sha256 b659f3cefd35909c14749cb8f7fff4c75550dd4bd510e0954d0b8393412e6e03）。TTS も catalog の `"exe"` で版を選ぶ。v5 MF は声の文章指定を受け付けない（`voice_caption` は `unsupported`）ので、参照音声を声 `ref` として足して使う
+
+### irodori-cpu
+
+[irodori-cpu](https://github.com/nyosegawa/irodori-cpu) は、Irodori-TTS v5 Small と v5 Small MF を CPU だけで動かす実行系（C++・Apache-2.0）。公式の対応は Linux と macOS で、Windows には対応しない方針（[ROADMAP](https://github.com/nyosegawa/irodori-cpu/blob/main/ROADMAP.md)。WSL2 で Linux 版を使うよう勧めている）。このリポジトリでは、Windows 用の非公式の直し（[runtimes/patches/irodori-cpu-windows.patch](../runtimes/patches/irodori-cpu-windows.patch)）を当ててビルドした。
+
+- AVX2 の CPU 向けの速い処理は、配布されている 0.1.7 には入っていない（AVX-512 が無いと、とても遅い）。2026-12-16 の `main`（fe0b20c、0.1.8）をソースからビルドした
+- コンパイラーは [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)（20261215・ucrt-x86_64）、ほかに CMake と Ninja。できる `irodori-cpu.exe` は 1 つで動く（3.2 MB、DLL 不要）
+- 確かめたのは Core Ultra 9 275HX（AVX2・AVX-VNNI）の `serve`・`say`・`voice` だけ。`update` は Windows では使えない
+
+```bash
+git clone https://github.com/nyosegawa/irodori-cpu models/src/irodori-cpu-win && cd models/src/irodori-cpu-win
+git checkout fe0b20c && git apply ../../../runtimes/patches/irodori-cpu-windows.patch
+# PATH に llvm-mingw の bin と ninja を入れておく
+cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=llvm-windres
+ninja -C build-win irodori-cpu
+# 参照音声から声のファイルを作り、OpenAI の音声合成 API として待ち受ける
+./build-win/irodori-cpu.exe voice --model irodori-tts-v5-mf ref.wav ref.voice.gguf
+./build-win/irodori-cpu.exe serve irodori-tts-v5-mf --port 8090 --threads 8 --precision int8 --add-voice ref=ref.voice.gguf
+```
+
+起動したサーバーは `ttskit` の `irodori-cpu-win`（`apps/tts_engines.example.toml`）から使える。文を「。」で分けて作り、あいだに 0.3 秒の無音を入れる。
 
 ## このリポジトリから使う
 

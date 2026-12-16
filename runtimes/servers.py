@@ -37,7 +37,8 @@ SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 # 新しい版でしか動かないモデル（DeNA の対話向けの 3 種など）だけに使う版（catalog の "exe"）
 SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
                   "v0.16.0": REPO / "models/src/speechcpp-bin-0160/speech.exe",
-                  "v0.18.1": REPO / "models/src/speechcpp-bin-0181/speech.exe"}
+                  "v0.18.1": REPO / "models/src/speechcpp-bin-0181/speech.exe",
+                  "v0.19.0": REPO / "models/src/speechcpp-bin-0190/speech.exe"}
 AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
 CRISPASR_CACHE = REPO / "models/crispasr"
 SPEECHCPP_MODELS = REPO / "models/speechcpp"
@@ -217,6 +218,7 @@ def start_speechcpp(models: list[str], device: str = "cuda", threads: int = 8,
                     extra: list[str] | None = None, exe: str | None = None) -> tuple[Server, str]:
     port = free_port()
     dev = SPEECHCPP_GPU if device.startswith("cuda") else "cpu"
+    exe = os.environ.get("SPEECHCPP_VERSION") or exe  # 版どうしを同じ条件で比べるとき（例 v0.16.0）
     args = [str(SPEECHCPP_EXES[exe] if exe else SPEECHCPP_EXE), "serve", *models, "--host", "127.0.0.1", "--port", str(port), "--device", dev,
             "--threads", str(threads), *(extra or [])]
     url = f"http://127.0.0.1:{port}"

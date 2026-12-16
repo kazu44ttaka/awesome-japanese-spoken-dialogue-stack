@@ -2,6 +2,13 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-17
+
+- TTS に DeNA の Irodori-TTS v5 Small PDD（4・2 ステップ）を追加。PyTorch と speech.cpp 0.19.0 で、同時に公開された軽いデコーダー（w768・w384）も測った。speech.cpp の 4-step + w768 は 1 文 121 ms・最初の声 64 ms・UTMOS 3.46 で、v5 MF（161 ms・68 ms・3.11）より速く自然さの推定値も高い
+- Irodori-TTS v5 Small MF を、CPU 専用の [irodori-cpu](docs/runtimes.md#irodori-cpu) で測った。1 文 241 ms（speech.cpp の CPU は 4059 ms）。公式は Windows に対応しない方針なので、非公式の直しを当てて Windows 用にビルドした（WSL2 では 319 ms）
+- TTS に Sarashina2.2-TTS（SB Intuitions、非商用）を追加。公式の PyTorch で 1 文 3219 ms、読みの CER 0.002、UTMOS 3.71
+- ASR に Haas-ja v1.0 の三値圧縮版（非公式）を追加。ファイルは 167 MB だが、精度が落ち、速さとメモリは良くならない
+
 ## 2026-12-16
 
 - ASR に KLab-ASR v1.0（豊橋技術科学大学。NeMo と speech.cpp 0.18.1）を追加。GPU 40 ms、会話の CER 0.091。非商用

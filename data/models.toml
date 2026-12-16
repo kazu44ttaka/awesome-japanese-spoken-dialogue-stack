@@ -633,6 +633,34 @@ note_ja = "3 つの評価データの平均順位で 1 位・GPU 約 40 ms。Rea
 note_en = "Best average rank at ~40 ms on GPU. Trained on ReazonSpeech and Common Voice, so those two scores are favourable"
 
 [[asr]]
+name = "Haas-ja v1.0 三値圧縮版"
+name_en = "Haas-ja v1.0 Ternary"
+url = "https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary"
+org = "StudioYebisu（Haas-ja の非公式の圧縮版）"
+org_en = "StudioYebisu (unofficial compression of Haas-ja)"
+ja = "native"
+streaming = "pseudo"
+runtime = "PyTorch（付属のスクリプト）"
+runtime_en = "PyTorch (bundled script)"
+size = "重み 167 MB（読み込むと元の大きさに展開）"
+size_en = "167 MB weights (expanded to full size when loaded)"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.029, 0.083, 0.022, 0.161]
+gpu_ms = 70
+cpu_ms = 309
+phoneme_ms = 125
+phoneme_p90_ms = 296
+phoneme_runtime = "PyTorch"
+speed_runtime = "GPU PyTorch・CPU PyTorch"
+overlap = ["reazonspeech", "cv"]
+measured = "付属の PyTorch"
+measured_en = "bundled PyTorch script"
+note_ja = "2026-12-15 公開。Haas-ja の重みを三値に圧縮し、ファイルを 1.2 GB から 167 MB にしたもの。精度ははっきり落ち（会話 0.123 → 0.161）、メモリも減らず、速くもならない。配布の大きさを抑えたいとき向け"
+note_en = "Released 2026-12-15. Haas-ja with ternary weights: the file shrinks from 1.2 GB to 167 MB. Accuracy clearly drops (conversation 0.123 to 0.161), with no gain in speed or memory. Useful only to cut download size"
+
+[[asr]]
 name = "Haas-ja v1.0 対話版"
 name_en = "Haas-ja v1.0 dialogue"
 url = "https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue"
@@ -909,8 +937,8 @@ url = "https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF"
 org = "Aratako"
 ja = "native"
 streaming = "true"
-runtime = "PyTorch（v5 のコード）, speech.cpp 0.16.0（GGUF）"
-runtime_en = "PyTorch (v5 code), speech.cpp 0.16.0 (GGUF)"
+runtime = "PyTorch（v5 のコード）, speech.cpp 0.16.0（GGUF）, irodori-cpu（CPU）"
+runtime_en = "PyTorch (v5 code), speech.cpp 0.16.0 (GGUF), irodori-cpu (CPU)"
 size = "1.19B（speech.cpp の Q8_0 1.65 GB）"
 size_en = "1.19B (speech.cpp Q8_0 1.65 GB)"
 license = "MIT（なりすましなどの禁止事項つき）"
@@ -923,11 +951,35 @@ utmos = 3.11
 first_voice_ms = 68
 measured = "speech.cpp 0.16.0・Q8_0・クローン"
 measured_en = "speech.cpp 0.16.0, Q8_0, cloning"
+note_ja = "2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 225 ms・UTMOS 3.33（GPU メモリ 5.4 GB）、speech.cpp は 161 ms・1.9 GB。CPU だけでも、irodori-cpu なら 1 文 241 ms（speech.cpp の CPU は 4.1 秒）"
+note_en = "Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB. On CPU alone, irodori-cpu takes 241 ms per sentence (speech.cpp on CPU: 4.1 s)"
+
+[[tts]]
+name = "Irodori-TTS v5 Small PDD（4-step / 2-step）"
+name_en = "Irodori-TTS v5 Small PDD (4-step / 2-step)"
+url = "https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step"
+org = "DeNA"
+ja = "native"
+streaming = "true"
+runtime = "speech.cpp 0.19.0 以降（GGUF）, PyTorch（v5 のコード）"
+runtime_en = "speech.cpp 0.19.0+ (GGUF), PyTorch (v5 code)"
+size = "1.19B（speech.cpp の Q8_0 1.76 GB）"
+size_en = "1.19B (speech.cpp Q8_0 1.76 GB)"
+license = "MIT（なりすましなどの禁止事項つき）"
+license_en = "MIT (with restrictions such as no impersonation)"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+tts_ms = 121
+tts_cer = 0.000
+utmos = 3.46
+first_voice_ms = 64
+measured = "speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン"
+measured_en = "speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning"
 main = true
-short_ja = "参照音声の声を速く真似る"
-short_en = "Fast cloning from reference audio"
-note_ja = "2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 225 ms・UTMOS 3.33（GPU メモリ 5.4 GB）、speech.cpp は 161 ms・1.9 GB"
-note_en = "Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB"
+short_ja = "速くて自然。声は録音でも文章でも指定"
+short_en = "Fast and natural; voice from audio or a caption"
+note_ja = "2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 121 ms と MF（161 ms）より速く、UTMOS も高い（3.46 と 3.11）。最速は 2-step + w384 の 78 ms・最初の声 38 ms（UTMOS 3.24）。GPU メモリ 2.0 GB"
+note_en = "Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 121 ms per sentence, faster than MF (161 ms) with a higher UTMOS (3.46 vs 3.11). The fastest, 2-step with w384, takes 78 ms and 38 ms to first audio (UTMOS 3.24). 2.0 GB GPU"
 
 [[tts]]
 name = "Irodori-TTS v4.1 Small"
@@ -1328,6 +1380,29 @@ measured = "PyTorch"
 measured_en = "PyTorch"
 note_ja = "CPU で動く 0.1B。漢字の読み間違いが多い"
 note_en = "0.1B model that runs on CPU. Frequent kanji misreadings"
+
+[[tts]]
+name = "Sarashina2.2-TTS"
+url = "https://huggingface.co/sbintuitions/sarashina2.2-tts"
+org = "SB Intuitions"
+ja = "native"
+streaming = "no"
+runtime = "PyTorch（transformers / vLLM）"
+runtime_en = "PyTorch (transformers / vLLM)"
+size = "0.5B の LLM ほか（重み 3.8 GB）"
+size_en = "0.5B LLM plus decoder (3.8 GB weights)"
+license = "Sarashina Model NonCommercial License"
+commercial = "no"
+bench = "benchmarks/2026-11-runtimes.md"
+tts_ms = 3219
+tts_cer = 0.002
+utmos = 3.71
+first_voice_ms = 3013
+first_voice_full = true
+measured = "PyTorch・transformers・クローン"
+measured_en = "PyTorch (transformers), cloning"
+note_ja = "2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.96）が、1 文 3.2 秒と対話には遅い。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない"
+note_en = "Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.96), but 3.2 s per sentence is too slow for dialogue. Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only"
 
 [[tts]]
 name = "Phonon 40M ja"

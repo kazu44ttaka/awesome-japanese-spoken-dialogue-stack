@@ -107,6 +107,7 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | Kitten TTS 2 | 別の環境 `.venv-kitten` に `kittenml` | なし（初回に約 8 GB 取得）。商用で使うには Stellon Labs への登録が要る |
 | LFM2.5-Audio-1.5B-JP | 別の環境 `.venv-lfm`（Python 3.12）に `liquid-audio` | なし（初回に取得）。声は選べない |
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
+| Sarashina2.2-TTS（非商用） | 別の環境 `.venv-sarashina`（Python 3.11）に torch 2.9.0+cu128・torchaudio 2.9.0 を入れてから、公式のコードを `uv pip install -e models/src/sarashina2.2-tts`（e0ac9c9 で確かめた） | なし（初回に取得、3.8 GB）。使うとライセンスに同意したことになる。声は参照音声で決める。透かしは外さない |
 | Phonon 40M ja | 別の環境 `.venv-phonon` に `ptts numpy soundfile` | なし（初回に取得、75 MB）。CPU で動く。非商用で、Hugging Face で利用条件に同意してログインしておく。文の途中から再生するストリーミング |
 | Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
 | Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |
@@ -121,6 +122,8 @@ uv pip install --python .venv-irodori5 torch==2.11.* torchaudio==2.11.* --index-
 uv pip install --python .venv-irodori5 "transformers>=5.12.1,<6" huggingface-hub safetensors sentencepiece "peft>=0.18.0" numba llvmlite pyyaml soundfile tqdm numpy "dacvae @ git+https://github.com/facebookresearch/dacvae"
 uv pip install --python .venv-irodori5 --no-deps -e models/src/Irodori-TTS-v5 "torchao>=0.16.0,<0.17.0"
 ```
+
+DeNA の PDD 版（`irodori-v5-pdd4`・`irodori-v5-pdd2`）は、同じ環境で v5 のコードを 671c62b にして動かす。軽いデコーダーは設定の `decoder` で選ぶ（`w768-48k`・`w384-48k`）。
 
 依存を入れるとき torch が PyPI の CPU 版に入れ替わることがある。そのときは torch を cu128 の版で入れ直す。透かし（SilentCipher）は入れていない。量子化版は `apps/tts_engines.toml` の `[irodori-v5]` の `checkpoint` を `Aratako/Irodori-TTS-v5-Small-Quantized/int8-weight-only` などにする。
 

@@ -62,7 +62,7 @@
 
 ### Haas-ja v1.0
 
-**精度が落ちない中で最も速いのは、GPU は haas-asr（42 ms）、CPU は speech.cpp（314 ms）。** 元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。
+**精度が落ちない中で最も速いのは、GPU は haas-asr（42 ms）、CPU は speech.cpp（314 ms）。** 元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。非公式の三値圧縮版は、ファイルが小さいだけで精度が落ち、速くもならない。
 
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -70,6 +70,7 @@
 | speech.cpp（Vulkan） | 43 | 314 | 0.015 | 0.5 | 0.8 | 0.2 |  |
 | audio.cpp | 42 | 552 | 0.015 | 2.7 | 2.0 | 2.2 |  |
 | CrispASR v0.8.60 | 132 | 523 | 0.016 | 1.0 | 1.2 | 0.8 |  |
+| 三値圧縮版（PyTorch） | 70 | 309 | 0.046 | 3.3 | 1.5 | 2.7 | 非公式。ファイルは 167 MB だが、読み込むと元の大きさに展開される |
 
 ### Haas-ja v1.0 対話版（DeNA）
 
@@ -378,9 +379,10 @@
 | VOICEVOX（四国めたん） | voicevox_core 0.17.0（53 ms） | — |
 | Supertonic 3 | audio.cpp（91 ms） | audio.cpp（662 ms） |
 | Irodori-TTS v4 Small | audio.cpp（394 ms） | audio.cpp（14.9 秒） |
-| Irodori-TTS v4.1 Small | Irodori-TTS（1.3 秒） | — |
+| Irodori-TTS v4.1 Small | Irodori-TTS（1.3 秒） | Irodori-TTS（319 ms） |
 | Irodori-TTS v5 Small | speech.cpp（632 ms） | — |
-| Irodori-TTS v5 Small MF（クローン） | speech.cpp（161 ms） | — |
+| Irodori-TTS v5 Small MF（クローン） | speech.cpp（161 ms） | irodori-cpu（241 ms） |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（78 ms） | PyTorch 2-step + w384（616 ms） |
 | Irodori-TTS v4.1 Small MF | audio.cpp（207 ms） | speech.cpp（4.4 秒） |
 | Irodori-TTS v4.1 Anime | audio.cpp（390 ms） | — |
 | Irodori-TTS Large | speech.cpp（1.3 秒） | — |
@@ -407,6 +409,7 @@
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp（328 ms） | — |
 | ZONOS3-Mini | audio.cpp（225 ms） | — |
 | Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.4 秒） | — |
+| Sarashina2.2-TTS（クローン） | sarashina-tts（3.2 秒） | — |
 | Phonon 40M ja（付属の声） | — | ptts（280 ms） |
 | Pocket TTS ja（CC BY 版・声 female_03） | — | pocket-tts（754 ms） |
 
@@ -425,7 +428,7 @@
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| supertonic（ONNX・CPU 4 スレッド） | — | 864 | — | 0.017 | 4.18 | — | 2.9 | 0.0 | 0.5 |  |
+| supertonic（ONNX・CPU 4 スレッド） | — | 864 | 839 ＊ | 0.017 | 4.18 | — | 2.9 | 0.0 | 0.5 |  |
 | audio.cpp | 91 | 662 | 69 | 0.022 | 4.18 | 0.023 | 1.4 | 0.6 | 0.7 |  |
 | CrispASR | 191 | 877 | 157 | 0.017 | 4.09 | 0.047 | 0.8 | 0.5 | 0.7 |  |
 
@@ -440,11 +443,11 @@
 
 ### Irodori-TTS v4.1 Small
 
-**GPU は Irodori-TTS（1.3 秒）。**
+**GPU・CPU とも Irodori-TTS（1.3 秒・319 ms）。**
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Irodori-TTS（PyTorch） | 1334 | — | 1474 ＊ | 0.000 | 3.45 | 0.289 | 12.0 | 4.2 | 6.9 | キャプションで声を決める |
+| Irodori-TTS（PyTorch） | 1334 | 319 | 1474 ＊ | 0.000 | 3.45 | 0.289 | 12.0 | 4.2 | 6.9 | キャプションで声を決める |
 
 ### Irodori-TTS v5 Small
 
@@ -462,13 +465,33 @@
 
 ### Irodori-TTS v5 Small MF（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は speech.cpp（161 ms）。** v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。
+**精度が落ちない中で最も速いのは、GPU は speech.cpp（161 ms）、CPU は irodori-cpu（241 ms）。** v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Irodori-TTS v5（PyTorch・BF16） | 225 | — | 224 ＊ | 0.000 | 3.33 | 0.94 | 0.055 | 12.9 | 5.2 | 9.8 | 4 ステップ |
+| Irodori-TTS v5（PyTorch・BF16） | 225 | 1868 | 224 ＊ | 0.000 | 3.33 | 0.94 | 0.055 | 12.9 | 5.2 | 9.8 | 4 ステップ |
 | Irodori-TTS v5（PyTorch・FP32） | 213 | — | 206 ＊ | 0.000 | 3.32 | 0.94 | 0.054 | 12.0 | 6.6 | 9.7 | 公式の既定の精度 |
-| speech.cpp v0.16.0（Vulkan） | 161 | — | 68 | 0.002 | 3.11 | 0.94 | 0.040 | 1.6 | 1.9 | 0.2 | Q8_0 |
+| speech.cpp v0.16.0（Vulkan） | 161 | 4059 | 68 | 0.002 | 3.11 | 0.94 | 0.040 | 1.6 | 1.9 | 0.2 | Q8_0 |
+| irodori-cpu（Windows 用に自前でビルド・int8） | — | 241 | 234 ＊ | 0.000 | 3.13 | 0.94 | — | 2.6 | 0.0 | 0.8 | Q8_0 |
+| irodori-cpu（Windows 用に自前でビルド・f32） | — | 717 | 713 ＊ | 0.000 | 3.16 | 0.95 | — | 0.5 | 0.0 | 1.4 | Q8_0 |
+| irodori-cpu（WSL2・int8） | — | 319 | 315 ＊ | 0.000 | 3.17 | 0.94 | — | — | — | — | Q8_0 |
+| irodori-cpu（WSL2・f32） | — | 752 | 717 ＊ | 0.000 | 3.25 | 0.95 | — | — | — | — | Q8_0 |
+
+### Irodori-TTS v5 Small PDD（DeNA・クローン）
+
+**精度が落ちない中で最も速いのは、GPU は speech.cpp 2-step + w384（78 ms）、CPU は PyTorch 2-step + w384（616 ms）。** DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（161 → 121 ms）、自然さの推定値も高い（3.11 → 3.46）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。
+
+| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| PyTorch 4-step（BF16） | 277 | — | 281 ＊ | 0.000 | 3.54 | 0.94 | 0.068 | 13.0 | 5.2 | 9.8 |  |
+| PyTorch 2-step（BF16） | 224 | 1735 | 218 ＊ | 0.000 | 3.29 | 0.94 | 0.055 | 13.5 | 5.2 | 9.5 |  |
+| PyTorch 2-step + w768（BF16） | 201 | — | 193 ＊ | 0.000 | 3.33 | 0.93 | 0.049 | — | — | — |  |
+| PyTorch 2-step + w384（BF16） | 212 | 616 | 213 ＊ | 0.000 | 3.15 | 0.93 | 0.052 | 14.0 | 4.9 | 9.7 |  |
+| speech.cpp 4-step（v0.19.0・Vulkan） | 164 | 3918 | 71 | 0.000 | 3.48 | 0.95 | 0.041 | 2.6 | 2.0 | 0.2 | Q8_0 |
+| speech.cpp 4-step + w768（v0.19.0・Vulkan） | 121 | — | 64 | 0.000 | 3.46 | 0.95 | 0.030 | 2.6 | 2.0 | 0.2 | Q8_0 |
+| speech.cpp 4-step + w384（v0.19.0・Vulkan） | 101 | 1121 | 63 | 0.000 | 3.20 | 0.94 | 0.025 | 2.6 | 2.0 | 0.2 | Q8_0 |
+| speech.cpp 2-step（v0.19.0・Vulkan） | 138 | — | 47 | 0.000 | 3.45 | 0.94 | 0.035 | 3.1 | 2.0 | 0.2 | Q8_0 |
+| speech.cpp 2-step + w384（v0.19.0・Vulkan） | 78 | 873 | 38 | 0.000 | 3.24 | 0.93 | 0.020 | 2.6 | 2.0 | 0.2 | Q8_0 |
 
 ### Irodori-TTS v4.1 Small MF
 
@@ -704,6 +727,14 @@
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Ming-3.0-tts（PyTorch・BF16） | 4420 | — | 3899 ＊ | 0.002 | 2.96 | 0.96 | 1.341 | 9.6 | 3.3 | 2.9 | 数字などの正規化なし |
 
+### Sarashina2.2-TTS（クローン）
+
+**GPU は sarashina-tts（3.2 秒）。** 読みが正確で、声の近さも高いが、1 文 3 秒以上かかるので対話には向かない（公式が速いとする vLLM は Linux 向けで、測っていない）。非商用。
+
+| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| sarashina-tts（PyTorch・transformers） | 3219 | — | 3013 ＊ | 0.002 | 3.71 | 0.96 | 0.662 | 18.5 | 4.1 | 5.4 | 透かしの処理を含む |
+
 ### Phonon 40M ja（付属の声）
 
 **CPU は ptts（280 ms）。** CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。
@@ -807,6 +838,7 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | sherpa-parakeet-ctc | sherpa-parakeet-ctc | アプリの疑似ストリーミング | 107 / 272 | 110 / 288 | 356 / 438 | 0.017 | 100% |
 | speechcpp-haas-ja-dialogue | speech.cpp v0.14.0（Vulkan） | アプリの疑似ストリーミング | 108 / 330 | 117 / 344 | 298 / 352 | 0.005 | 100% |
 | crispasr-parakeet-tdt-ctc-0.6b-ja | CrispASR | アプリの疑似ストリーミング | 115 / 280 | 124 / 287 | 321 / 391 | 0.013 | 100% |
+| haas-ja-ternary | 三値圧縮版（PyTorch） | アプリの疑似ストリーミング | 125 / 296 | 127 / 307 | 311 / 346 | 0.028 | 100% |
 | sherpa-kanaria | sherpa-onnx（q8・CPU） | アプリの疑似ストリーミング | 126 / 281 | 127 / 284 | 292 / 328 | 0.016 | 100% |
 | parakeet-ja-fazon | parakeet-ja-fazon | アプリの疑似ストリーミング | 135 / 318 | 139 / 340 | 288 / 338 | 0.020 | 99% |
 | audiocpp-cohere-transcribe | audio.cpp | アプリの疑似ストリーミング | 141 / 345 | 151 / 458 | 322 / 367 | 0.033 | 99% |
@@ -884,6 +916,11 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Irodori-TTS v4 Small | audio.cpp | 302 | 302 / 306 | 604 | 394 | ほぼまとめて届く |
 | Irodori-TTS v5 Small | speech.cpp v0.16.0（Vulkan） | 531 | 531 / 523 | 613 | 632 | ほぼまとめて届く・同じキャプション・40 ステップ |
 | Irodori-TTS v5 Small MF（クローン） | speech.cpp v0.16.0（Vulkan） | 68 | 68 / 66 | 140 | 161 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step（v0.19.0・Vulkan） | 71 | 71 / 68 | 146 | 164 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w768（v0.19.0・Vulkan） | 64 | 64 / 62 | 100 | 121 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w384（v0.19.0・Vulkan） | 63 | 63 / 61 | 86 | 101 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step（v0.19.0・Vulkan） | 47 | 47 / 46 | 127 | 138 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（v0.19.0・Vulkan） | 38 | 38 / 37 | 58 | 78 | ほぼまとめて届く・Q8_0 |
 | Irodori-TTS v4.1 Small MF | speech.cpp（Vulkan） | 57 | 57 / 57 | 146 | 165 | 逐次に届く |
 | Irodori-TTS v4.1 Small MF | audio.cpp | 125 | 125 / 125 | 420 | 207 | 逐次に届く |
 | Irodori-TTS v4.1 Anime | audio.cpp | 305 | 305 / 304 | 597 | 390 | ほぼまとめて届く |

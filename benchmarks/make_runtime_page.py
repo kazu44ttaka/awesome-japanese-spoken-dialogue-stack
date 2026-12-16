@@ -23,7 +23,8 @@ RT = {"crispasr": "CrispASR", "speechcpp": "speech.cpp（Vulkan）", "audiocpp":
 # (モデル, [(構成, 実行系の表示, 注)])
 ASR_GROUPS = [
     ("Haas-ja v1.0", [("haas-ja", "haas-asr（PyTorch・NeMo）", ""), ("speechcpp-haas-ja", "", ""),
-                      ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "CrispASR v0.8.60", "")]),
+                      ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "CrispASR v0.8.60", ""),
+                      ("haas-ja-ternary", "三値圧縮版（PyTorch）", "非公式。ファイルは 167 MB だが、読み込むと元の大きさに展開される")]),
     ("Haas-ja v1.0 対話版（DeNA）", [("haas-ja-dialogue", "haas-asr（PyTorch・NeMo）", ""),
                                   ("speechcpp-haas-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("ReazonSpeech NeMo v2", [("reazonspeech-nemo-v2", "NeMo", ""), ("speechcpp-reazonspeech-nemo-v2", "", ""),
@@ -101,7 +102,20 @@ TTS_GROUPS = [
                               ("speechcpp-irodori-tts-v5", "speech.cpp v0.16.0（Vulkan）", "同じキャプション・40 ステップ")]),
     ("Irodori-TTS v5 Small MF（クローン）", [("irodori-v5-mf", "Irodori-TTS v5（PyTorch・BF16）", "4 ステップ"),
                                          ("irodori-v5-mf-fp32", "Irodori-TTS v5（PyTorch・FP32）", "公式の既定の精度"),
-                                         ("speechcpp-irodori-tts-v5-mf", "speech.cpp v0.16.0（Vulkan）", "Q8_0")]),
+                                         ("speechcpp-irodori-tts-v5-mf", "speech.cpp v0.16.0（Vulkan）", "Q8_0"),
+                                         ("irodori-cpu-win", "irodori-cpu（Windows 用に自前でビルド・int8）", "Q8_0"),
+                                         ("irodori-cpu-win-f32", "irodori-cpu（Windows 用に自前でビルド・f32）", "Q8_0"),
+                                         ("irodori-cpu", "irodori-cpu（WSL2・int8）", "Q8_0"),
+                                         ("irodori-cpu-f32", "irodori-cpu（WSL2・f32）", "Q8_0")]),
+    ("Irodori-TTS v5 Small PDD（DeNA・クローン）", [("irodori-v5-pdd4", "PyTorch 4-step（BF16）", ""),
+                                              ("irodori-v5-pdd2", "PyTorch 2-step（BF16）", ""),
+                                              ("irodori-v5-pdd2-dec768", "PyTorch 2-step + w768（BF16）", ""),
+                                              ("irodori-v5-pdd2-dec384", "PyTorch 2-step + w384（BF16）", ""),
+                                              ("speechcpp-irodori-tts-v5-pdd4", "speech.cpp 4-step（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("speechcpp-irodori-tts-v5-pdd4-dec768", "speech.cpp 4-step + w768（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("speechcpp-irodori-tts-v5-pdd4-dec384", "speech.cpp 4-step + w384（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("speechcpp-irodori-tts-v5-pdd2", "speech.cpp 2-step（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("speechcpp-irodori-tts-v5-pdd2-dec384", "speech.cpp 2-step + w384（v0.19.0・Vulkan）", "Q8_0")]),
     ("Irodori-TTS v4.1 Small MF", [("speechcpp-irodori-tts-v4-small-mf", "", ""),
                                    ("audiocpp-irodori-tts-v4-small-mf", "", "")]),
     ("Irodori-TTS v4.1 Anime", [("audiocpp-irodori-tts-v4-anime", "", "")]),
@@ -143,6 +157,7 @@ TTS_GROUPS = [
     ("LFM2.5-Audio-1.5B-JP（TTS）", [("lfm_audio", "liquid-audio（PyTorch）", ""), ("audiocpp-lfm2.5-audio-jp", "", "")]),
     ("ZONOS3-Mini", [("zonos3", "ZONOS3 の ggml サーバー", ""), ("audiocpp-zonos3-mini", "", "")]),
     ("Ming-3.0-tts 0.5B（クローン）", [("ming-3.0-tts", "Ming-3.0-tts（PyTorch・BF16）", "数字などの正規化なし")]),
+    ("Sarashina2.2-TTS（クローン）", [("sarashina2.2-tts", "sarashina-tts（PyTorch・transformers）", "透かしの処理を含む")]),
     ("Phonon 40M ja（付属の声）", [("phonon-40m-ja", "ptts（Rust・CPU 8 スレッド）", "q8")]),
     ("Pocket TTS ja（CC BY 版・声 female_03）", [("pocket-tts-ja", "pocket-tts（PyTorch・CPU 8 スレッド）", "6 層"),
                                              ("pocket-tts-ja-24l", "pocket-tts（PyTorch・CPU 8 スレッド）", "24 層")]),
@@ -151,8 +166,9 @@ TTS_GROUPS = [
 
 # GPU では測っていない構成 → CPU の結果の名前（表の CPU の欄に入れる）
 TTS_CPU_NAME = {"supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
-                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja"}
-TTS_CPU_ONLY = {"supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
+                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja",
+                "irodori-cpu": "irodori-cpu", "irodori-cpu-f32": "irodori-cpu-f32", "irodori-cpu-win": "irodori-cpu-win", "irodori-cpu-win-f32": "irodori-cpu-win-f32"}
+TTS_CPU_ONLY = {"irodori-cpu", "irodori-cpu-f32", "irodori-cpu-win", "irodori-cpu-win-f32", "supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
 
 
 def load(*parts: str) -> dict | None:
@@ -184,7 +200,7 @@ def load_s(d: dict | None) -> str:
 
 # 表の上に置く、モデルごとの結論（1〜2 文）。どの実行系が最も速いかは結果から自動で書くので、ここには書かない
 ASR_NOTE = {
-    "Haas-ja v1.0": "元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。",
+    "Haas-ja v1.0": "元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。非公式の三値圧縮版は、ファイルが小さいだけで精度が落ち、速くもならない。",
     "Haas-ja v1.0 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
     "ReazonSpeech NeMo v2": "speech.cpp にすると、精度は同じまま NeMo の 3 倍以上速い。",
     "Parakeet TDT-CTC 0.6B ja": "話している途中の文字が最も早く出る（疑似ストリーミング）。",
@@ -214,7 +230,8 @@ ASR_NOTE = {
 TTS_NOTE = {
     "VOICEVOX（四国めたん）": "0.17.1 からストリーミングできるが、1 文がもともと約 50 ms なので短い文ではほとんど早まらない。",
     "Irodori-TTS v5 Small": "torchao の量子化版は GPU メモリが約半分になるが、速くはならない。",
-    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。",
+    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。",
+    "Irodori-TTS v5 Small PDD（DeNA・クローン）": "DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（161 → 121 ms）、自然さの推定値も高い（3.11 → 3.46）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。",
     "Irodori-TTS v4.1 Small MF": "CPU では 1 文 4 秒以上かかり、対話には向かない。",
     "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
     "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
@@ -230,6 +247,7 @@ TTS_NOTE = {
     "Kitten TTS 2": "audio.cpp で 3 倍以上速くなり、読みの正確さは同じ。",
     "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 8 倍速くなる。声は選べない。",
     "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、実時間より遅い。",
+    "Sarashina2.2-TTS（クローン）": "読みが正確で、声の近さも高いが、1 文 3 秒以上かかるので対話には向かない（公式が速いとする vLLM は Linux 向けで、測っていない）。非商用。",
     "Phonon 40M ja（付属の声）": "CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。",
     "Pocket TTS ja（CC BY 版・声 female_03）": "CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。",
 }
@@ -325,7 +343,7 @@ def tts_table() -> str:
             st = load("tts_stream", f"{name}.json")
             rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
             sim = (f" {q['mean_spk_sim']:.2f} |" if q else " — |") if clone else ""
-            out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {_first_voice(st, d)} | {cer(d or c)} | "
+            out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {_first_voice(st, c if name in TTS_CPU_ONLY else d)} | {cer(d or c)} | "
                        f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
         out.append("")
     return "\n".join([*_overview(over), *out])
@@ -390,7 +408,7 @@ def stream_asr_table() -> str:
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
-APP_LABEL = {"fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
+APP_LABEL = {"haas-ja-ternary": "三値圧縮版（PyTorch）", "fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 

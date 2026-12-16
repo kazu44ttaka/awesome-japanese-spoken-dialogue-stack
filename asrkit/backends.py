@@ -95,6 +95,7 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "sherpa-onnx", True, True),
     BackendInfo("parakeet-ja-fazon", "parakeet-ja-fazon（NeMo・専用の環境）", "nemo", True),
     BackendInfo("klab-asr", "KLab-ASR v1.0（NeMo・専用の環境・非商用）", "nemo", True),
+    BackendInfo("haas-ja-ternary", "Haas-ja v1.0 三値圧縮版（付属の PyTorch）", "pytorch", True),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -361,6 +362,36 @@ class NemoASR:
         out = self.model.transcribe([np.ascontiguousarray(audio, dtype=np.float32)], batch_size=1, verbose=False)
         r = out[0] if out else ""
         return str(getattr(r, "text", r)).replace("⁇", "").lstrip("…").strip()
+
+
+class HaasTernary:
+    """Haas-ja-v1.0-Ternary（StudioYebisu。Haas-ja の重みを三値に圧縮した非公式版、167 MiB）。
+
+    付属の haas.py（PyTorch だけで動く）を、中身を確かめた版に固定して使う。重みは読み込むときに元の大きさへ展開されるので、
+    小さいのはファイルだけ。精度は GPU が bf16、CPU は AVX-512 BF16 か AMX が無ければ fp32（配布元の既定）。
+    """
+
+    REPO, REV = "StudioYebisu-ship-it/Haas-ja-v1.0-Ternary", "ca524571ffb88d048abf3fba3211e2e2d1fad9e4"
+
+    def __init__(self, device: str, threads: int = 8) -> None:
+        import torch
+        from huggingface_hub import snapshot_download
+
+        d = snapshot_download(self.REPO, revision=self.REV, allow_patterns=["haas.py", "packing.py", "*.safetensors"])
+        sys.path.insert(0, d)
+        try:
+            import haas
+            import packing  # noqa: F401  （haas.py が読み込むときに使う）
+        finally:
+            sys.path.remove(d)
+        self.torch, self.segments = torch, haas.segments
+        if not device.startswith("cuda"):
+            torch.set_num_threads(threads)
+        self.model = haas.Haas.load(Path(d) / "haas-ja-ternary.safetensors", device=device, dtype=haas.inference_dtype(device))
+
+    def __call__(self, audio: np.ndarray) -> str:
+        wave = self.torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32))
+        return "".join(self.model.transcribe([y])[0] for y in self.segments(wave)).strip()
 
 
 class Moonshine:
@@ -990,6 +1021,7 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "moonshine-voice-small-ja": lambda: MoonshineVoice("small"),
         "kanaria": lambda: KanariaONNX(threads, device=device),
         "parakeet-ja-fazon": lambda: NemoASR("FazonNexus/parakeet-ja-fazon", "parakeet-ja-fazon.nemo", device),
+        "haas-ja-ternary": lambda: HaasTernary(device, threads),
         "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),

@@ -21,12 +21,17 @@ ASR, TTS and LLMs for Japanese spoken dialogue systems, all measured on one PC. 
 | True streaming ASR | Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): conversation CER 0.097<br>Nemotron 0.6B ja dialogue, DeNA (speech.cpp): 0.126 |
 | Fast TTS on GPU | VOICEVOX (voicevox_core): 53 ms per sentence<br>Supertonic 3 (audio.cpp): 91 ms<br>Style-Bert-VITS2: 114 ms |
 | Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.18, 91 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.00, 92 ms to first audio<br>AivisSpeech: 3.85, 408 ms per sentence |
-| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
-| Voice cloning | Irodori-TTS v5 Small MF (speech.cpp): 68 ms to first audio<br>Qwen3-TTS 1.7B (audio.cpp): 92 ms |
+| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>Irodori-TTS v5 Small MF (irodori-cpu): 241 ms per sentence, with voice cloning<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
+| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 64 ms to first audio, 121 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp): 92 ms |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 25 ms to first audio<br>Irodori-TTS v5 Small (speech.cpp): 531 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-17**
+- TTS: added DeNA's Irodori-TTS v5 Small PDD and its lighter decoders (PyTorch, speech.cpp 0.19.0); measured Irodori v5 MF on the CPU-only irodori-cpu
+- TTS: added Sarashina2.2-TTS
+- ASR: added a ternary compression of Haas-ja v1.0
 
 **2026-12-16**
 - ASR: added KLab-ASR v1.0; measured Kanaria v1.0 on speech.cpp too

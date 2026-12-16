@@ -63,6 +63,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（219 MB）"),
     BackendInfo("pocket-tts-ja-24l", "Pocket TTS ja 24 層（CC BY 版・CPU・ストリーミング・別の環境）",
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（1.3 GB）"),
+    BackendInfo("sarashina2.2-tts", "Sarashina2.2-TTS（PyTorch・クローン・非商用・別の環境）",
+                "公式のコードを別の環境 .venv-sarashina に入れる。重みは初回に取る（3.8 GB）。使うとライセンスに同意したことになる"),
     BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
                 "ptts を別の環境 .venv-phonon に入れる。Hugging Face で利用条件に同意してログインしておく（75 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
@@ -455,17 +457,22 @@ class IrodoriV5:
     公式の既定（40 ステップ、text 3.0・voice 3.0）。
     v5 Small MF（MeanFlow で 4 ステップに縮めたもの）は voice_caption を受け付けないので、設定の ref_wav の参照音声で
     声を決める。ステップ数は設定に steps が無ければモデルの既定（MF は 4、RF は 40）。
-    精度は設定の precision（既定は bf16。公式の CLI の既定は fp32）。透かし（SilentCipher）は入れていない環境で測る。"""
+    精度は設定の precision（既定は bf16。公式の CLI の既定は fp32）。透かし（SilentCipher）は入れていない環境で測る。
+    DeNA の PDD 蒸留版（2026-12-16。設定の pdd_steps に 2 か 4）は、モデルカードのコードのとおり出力層と sampler を差し替える。"""
 
     def __init__(self, cfg: dict) -> None:
         import torch
         from irodori_tts.inference_runtime import InferenceRuntime, RuntimeKey, SamplingRequest, download_hf_checkpoint
 
         _soundfile_without_torchcodec()
+        if cfg.get("pdd_steps"):
+            _patch_irodori_pdd(int(cfg["pdd_steps"]))
         device = str(cfg.get("device", "cuda" if torch.cuda.is_available() else "cpu"))
         precision = str(cfg.get("precision", "bf16")) if device.startswith("cuda") else "fp32"
         if device.startswith("cuda"):
             torch.set_float32_matmul_precision("high")
+        else:
+            torch.set_num_threads(int(cfg.get("threads", 8)))
         self.SamplingRequest = SamplingRequest
         self.steps = int(cfg["steps"]) if cfg.get("steps") else None
         self.ref_wav = str(_path(cfg["ref_wav"])) if cfg.get("ref_wav") else ""
@@ -474,6 +481,10 @@ class IrodoriV5:
             checkpoint=download_hf_checkpoint(str(cfg.get("checkpoint", "Aratako/Irodori-TTS-v5-Small"))),
             model_device=device, model_precision=precision, codec_device=device, codec_precision=precision,
         ))
+        if cfg.get("decoder"):  # DeNA の蒸留したデコーダー（w768-48k / w384-48k。48 kHz のものだけ差し替えられる）
+            self.runtime.codec.model.quantizer.out_proj = torch.nn.Identity()
+            self.runtime.codec.model.decoder = _distilled_decoder(str(cfg["decoder"])).to(
+                self.runtime.codec.device, self.runtime.codec.dtype)
 
     def available(self) -> bool:
         return True
@@ -490,6 +501,131 @@ class IrodoriV5:
             req = self.SamplingRequest(text=text, voice_caption=voice, num_steps=self.steps or 40, seed=42)
         result = self.runtime.synthesize(req, log_fn=None)
         return result.audio.detach().float().cpu().numpy().reshape(-1), int(result.sample_rate)
+
+
+def _distilled_decoder(folder: str):
+    """dena-ai/Semantic-DACVAE-Japanese-32dim-Distilled-Decoder の 1 つ（モデルカードのコードのとおり）。"""
+    import torch
+    from huggingface_hub import snapshot_download
+    from safetensors.torch import load_file
+    from torch import nn
+
+    strides = {48000: (12, 10, 8, 2), 24000: (12, 10, 4, 2)}
+
+    class Snake(nn.Module):
+        def __init__(self, channels):
+            super().__init__()
+            self.alpha = nn.Parameter(torch.ones(1, channels, 1))
+
+        def forward(self, x):
+            return x + (self.alpha + 1e-9).reciprocal() * torch.sin(self.alpha * x).square()
+
+    class Residual(nn.Module):
+        def __init__(self, channels, dilation):
+            super().__init__()
+            self.layers = nn.Sequential(Snake(channels), nn.Conv1d(channels, channels, 7, padding=3 * dilation, dilation=dilation),
+                                        Snake(channels), nn.Conv1d(channels, channels, 1))
+
+        def forward(self, x):
+            return x + self.layers(x)
+
+    class DistilledDecoder(nn.Module):
+        def __init__(self, width, sample_rate):
+            super().__init__()
+            self.projection = nn.Conv1d(32, 1024, 1)
+            self.intro = nn.Conv1d(1024, width, 7, padding=3)
+            self.blocks = nn.ModuleList()
+            for i, stride in enumerate(strides[sample_rate]):
+                before, after = width // 2**i, width // 2 ** (i + 1)
+                self.blocks.append(nn.Sequential(Snake(before), nn.ConvTranspose1d(before, after, 2 * stride, stride=stride,
+                                                                                   padding=stride // 2),
+                                                 *(Residual(after, d) for d in (1, 3, 9))))
+            last = width // 16
+            self.post = nn.Sequential(Snake(last), nn.Conv1d(last, 1, 7, padding=3), nn.Tanh())
+
+        def forward(self, latent):
+            x = self.intro(self.projection(latent))
+            for block in self.blocks:
+                x = block(x)
+            return self.post(x)
+
+    d = Path(snapshot_download("dena-ai/Semantic-DACVAE-Japanese-32dim-Distilled-Decoder", allow_patterns=[f"{folder}/*"])) / folder
+    config = json.loads((d / "config.json").read_text(encoding="utf-8"))
+    if int(config["sample_rate"]) != 48000:
+        raise ValueError("Irodori の実行系に差し替えられるのは 48 kHz のデコーダーだけ")
+    decoder = DistilledDecoder(**config)
+    decoder.load_state_dict(load_file(str(d / "model.safetensors")))
+    return decoder.eval().requires_grad_(False)
+
+
+class OpenAISpeech:
+    """OpenAI の音声合成 API（POST /v1/audio/speech）を話すサーバー。irodori-cpu serve などに使う（サーバーは別に起動しておく）。
+    設定: url（/v1 の手前まで）、model、voice、extra（リクエストに足す項目）。"""
+
+    def __init__(self, cfg: dict) -> None:
+        self.url = str(cfg.get("url", "http://127.0.0.1:8080")).rstrip("/")
+        self.model = cfg.get("model")
+        self.voice = str(cfg.get("voice", "none"))
+        self.extra = dict(cfg.get("extra", {}))
+
+    def available(self) -> bool:
+        try:
+            _http(self.url + "/health", timeout=2.0)
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(self.voice, self.voice)]
+
+    def synthesize(self, text: str, voice: str, speed: float = 1.0) -> tuple[np.ndarray, int]:
+        body = {"input": text, "voice": voice or self.voice, "response_format": "wav", **self.extra}
+        if self.model:
+            body["model"] = self.model
+        return _read_wav(_http(self.url + "/v1/audio/speech", json.dumps(body, ensure_ascii=False).encode("utf-8"), timeout=600))
+
+
+def _patch_irodori_pdd(steps: int) -> None:
+    """dena-ai/Irodori-TTS-v5-Small-PDD-* のモデルカードのコード（irodori-tts 671c62b で確かめたもの）。出力層はステップごとに
+    速度の頭を持ち、ガイダンスは重みに蒸留されているので 1 ステップ 1 回の順伝播。ステップ数・CFG の指定は無視される。"""
+    import math
+
+    import irodori_tts.checkpoint
+    import irodori_tts.generation
+    import torch
+
+    base = irodori_tts.checkpoint.TextToLatentRFDiT
+    if getattr(base, "_pdd_steps", None) == steps:
+        return
+    base = getattr(base, "_pdd_base", base)
+
+    class PDDModel(base):
+        _pdd_steps, _pdd_base = steps, base
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            out = self.out_proj
+            self.out_proj = torch.nn.Linear(out.in_features, steps * out.out_features)
+
+    def schedule() -> torch.Tensor:
+        grid = torch.cos(torch.arange(129, dtype=torch.float64) * math.pi / 256)
+        grid[0], grid[-1] = 1.0, 0.0
+        return grid.float()[:: 128 // steps]
+
+    @torch.inference_mode()
+    def sample_pdd(model, conditions, latent_mask, *, initial_noise, use_context_kv_cache=True, **_):
+        x = initial_noise.float()
+        context = model.project_context(conditions) if use_context_kv_cache else None
+        times = schedule().to(x.device)
+        for i in range(steps):
+            t = times[i].expand(x.shape[0]).to(model.dtype)
+            out = model.velocity(x.to(model.dtype), t, conditions, latent_mask, context_kv=context)
+            velocity = out.reshape(*x.shape[:2], steps, x.shape[2])[:, :, i].float()
+            x = x + (times[i + 1] - times[i]) * velocity
+        return x.to(model.dtype)
+
+    irodori_tts.checkpoint.TextToLatentRFDiT = PDDModel
+    irodori_tts.generation.sample_euler_rf_cfg = sample_pdd
 
 
 def _soundfile_without_torchcodec() -> None:
@@ -1074,6 +1210,47 @@ class Phonon:
             yield from (np.asarray(c, dtype=np.float32) for c in chunks)
 
 
+class SarashinaTTS:
+    """SB Intuitions の Sarashina2.2-TTS（公式の PyTorch・transformers。非商用の独自ライセンス）。
+
+    声は参照音声と、その書き起こしで決める。聞こえない透かし（SilentCipher）は、公式の求めどおり入れたままにする。
+    """
+
+    REPO = "sbintuitions/sarashina2.2-tts"
+
+    def __init__(self, cfg: dict) -> None:
+        import logging
+
+        import torch
+        from huggingface_hub import snapshot_download
+        from sarashina_tts.generate.generate import SarashinaTTSGenerator
+
+        logging.getLogger().setLevel(logging.WARNING)
+        self.torch = torch
+        self.gen = SarashinaTTSGenerator(model_dir=snapshot_download(self.REPO, ignore_patterns=["samples/*"]))
+        if not self.gen.watermark_enabled:
+            raise RuntimeError("透かし（SilentCipher）を読み込めませんでした。公式の求めで、外しては使わない")
+        voices = REPO / "data" / "voices"
+        ref = str(voices / "ref_ja_24k.wav")
+        self.prompt = {"flow_embedding": self.gen._extract_zero_shot_embedding(audio_prompt_path=ref),
+                       "audio_prompt_tokens": self.gen._extract_audio_prompt_tokens(audio_prompt_path=ref),
+                       "audio_prompt_feat": self.gen._extract_audio_prompt_feat(audio_prompt_path=ref),
+                       "audio_prompt_text": (voices / "ref_ja.txt").read_text(encoding="utf-8").strip(), "audio_prompt_path": ref}
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("ref", "参照音声（クローン）")]
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        from sarashina_tts.flow_matching.decoder import FlowDecoder
+
+        self.torch.manual_seed(42)
+        wav = self.gen.generate([text], **self.prompt)[0]
+        return wav.detach().float().cpu().numpy().reshape(-1), int(FlowDecoder.sample_rate)
+
+
 class MingTTS3:
     """Ming-3.0-tts-0.5B（inclusionAI。MIT）。公式リポジトリ（GitHub）の ming_tts.MingTTS を使う。
 
@@ -1207,11 +1384,11 @@ def _program_files(*parts: str) -> list[Path]:
     return [Path(local, "Programs", *parts)] if local else []
 
 
-_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "supertonic": "Supertonic", "mio": "Mio",
+_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "irodori-v5-pdd2": "IrodoriV5", "irodori-v5-pdd4": "IrodoriV5", "irodori-v5-pdd2-dec768": "IrodoriV5", "irodori-v5-pdd2-dec384": "IrodoriV5", "irodori-cpu": "OpenAISpeech", "irodori-cpu-f32": "OpenAISpeech", "irodori-cpu-win": "OpenAISpeech", "irodori-cpu-win-f32": "OpenAISpeech", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "ming-3.0-tts": "MingTTS3",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "sarashina2.2-tts": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",
