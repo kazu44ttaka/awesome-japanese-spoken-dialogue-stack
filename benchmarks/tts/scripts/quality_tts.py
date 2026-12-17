@@ -5,7 +5,7 @@
 
 - utmos: UTMOS22 strong（SpeechMOS の torch.hub 版、1〜5）。英語の読み上げ（BVCC）で学習した推定器なので、
   日本語では値そのものより同じ文どうしの比べ合いに使う。20 文の平均
-- spk_sim: 参照音声 data/voices/ref_ja.wav との話者ベクトルのコサイン類似度（microsoft/wavlm-base-plus-sv）。
+- spk_sim: 参照音声（runtimes/voices.py）との話者ベクトルのコサイン類似度（microsoft/wavlm-base-plus-sv）。
   参照音声で声をクローンする構成だけ意味がある
 結果は data/results/tts_quality/<名前>.json。モデルは models/hf と models/torch に置く。
 """
@@ -21,11 +21,15 @@ from pathlib import Path
 
 import numpy as np
 
+os.environ.setdefault("TTSKIT_REF_VOICE", "bench")  # 測定用の参照音声（data/voices/README.md）
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 os.environ.setdefault("TORCH_HOME", str(REPO / "models" / "torch"))
 os.environ.setdefault("HF_HUB_CACHE", str(REPO / "models" / "hf"))
-REF = REPO / "data" / "voices" / "ref_ja.wav"
+sys.path.insert(0, str(REPO))
+from runtimes import voices  # noqa: E402
+
+REF = voices.wav()
 
 
 def load16k(path: Path) -> np.ndarray:
@@ -100,7 +104,7 @@ def main() -> None:
         print(json.dumps(summary, ensure_ascii=False), flush=True)
     # 比べる目安：参照音声そのものと、同じ人の別の発話（Common Voice の同じ話者）は用意していないので、参照音声だけ
     ref = load16k(REF)
-    (out_dir / "_reference.json").write_text(json.dumps({"name": "ref_ja.wav", "mean_utmos": round(sc.utmos(ref), 3)}),
+    (out_dir / "_reference.json").write_text(json.dumps({"name": REF.name, "mean_utmos": round(sc.utmos(ref), 3)}),
                                              encoding="utf-8")
 
 

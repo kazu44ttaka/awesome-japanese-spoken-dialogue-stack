@@ -134,30 +134,30 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core（最初の声は 0.17.1）](../benchmarks/tts/2026-11-tts.md) |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch・JVNV の声](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 121 | **0.000** | 3.46 | 64 | [speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 0.002 | 3.11 | 68 | [speech.cpp 0.16.0・Q8_0・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 0.002 | 3.90 | 66 | [speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 169 | **0.000** | 3.79 | 71 | [speech.cpp 0.16.0・Q8_0・クローン](../benchmarks/2026-11-runtimes.md) |
 | [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | 0.004 | 3.46 | **24** | [ptts・CPU 8 スレッド・q8](../benchmarks/2026-11-runtimes.md) |
 | [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 328 | 0.007 | 3.63 | 51 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp・声は自動](../benchmarks/2026-11-runtimes.md) |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 0.004 | 3.85 | 398 ＊ | [エンジン](../benchmarks/tts/2026-11-tts.md) |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | 399 | [CrispASR・カタカナ](../benchmarks/2026-11-runtimes.md) |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 570 | 0.013 | 3.90 | 522 | [CrispASR・カタカナ](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0・40 ステップ](../benchmarks/2026-11-runtimes.md) |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | [audio.cpp・1.7B Base・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 692 | **0.000** | 3.74 | 664 ＊ | [llama.cpp（Q8_0）+ PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 680 | 0.011 | 4.04 | 161 | [audio.cpp・1.7B Base・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 701 | 0.004 | 4.09 | 683 ＊ | [llama.cpp（Q4_K_M）+ PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | 47 | [CPU 8 スレッド・6 層・CC BY 版](../benchmarks/2026-11-runtimes.md) |
+| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 775 | 0.007 | 3.30 | 744 ＊ | [audio.cpp・1.7B・クローン](../benchmarks/2026-11-runtimes.md) |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ サーバー](../benchmarks/tts/2026-11-tts.md) |
-| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | 764 ＊ | [audio.cpp・1.7B・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 910 | 0.011 | 1.60 | 905 ＊ | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 1292 | 0.004 | 4.01 | 205 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 965 | 0.004 | 4.10 | 207 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 1327 | 0.008 | 3.65 | 309 | [PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1334 | **0.000** | 3.45 | 1474 ＊ | [PyTorch・40 ステップ](../benchmarks/tts/2026-11-tts.md) |
-| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1364 | 0.006 | 3.85 | 1286 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
-| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1368 | 0.011 | 3.66 | 1327 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 0.011 | 3.88 | 382 | [PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1461 | 0.005 | 3.67 | 1246 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1934 | 0.013 | 3.75 | 1888 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2419 | **0.000** | 3.93 | 112 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
-| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch・BF16・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2852 | 0.429 | 3.66 | 2834 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4227 | 0.004 | 3.71 | 3932 ＊ | [PyTorch・BF16・クローン](../benchmarks/2026-11-runtimes.md) |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
@@ -181,14 +181,14 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | Alibaba (Qwen) | 多言語 | PyTorch, audio.cpp, speech.cpp, CrispASR | 0.6B / 1.7B | Apache-2.0 | 可 |
 | [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | 専用 | PyTorch（transformers / vLLM）, llama.cpp（言語モデルだけ。有志の GGUF） | 0.5B の LLM ほか（重み 3.8 GB） | Sarashina Model NonCommercial License | 不可 |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104（Kyutai の Pocket TTS を追加学習） | 専用 | PyTorch（pocket-tts）・CPU | 110M（6 層）/ 336M（24 層） | CC-BY-4.0（-cc 版）/ CC-BY-NC-4.0（無印） | 可 |
-| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | 専用 | C++ / GGML（Python 不要） | 約 489 MB（0.1B Q8 + コーデック） | MIT（コード。モデルは MioTTS の Apache-2.0） | 可 |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | 専用 | audio.cpp, CrispASR | 0.6B / 1.7B（+ MioCodec） | Apache-2.0（MioCodec は MIT） | 可 |
+| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | 専用 | C++ / GGML（Python 不要） | 約 489 MB（0.1B Q8 + コーデック） | MIT（コード。モデルは MioTTS の Apache-2.0） | 可 |
 | [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | KittenML (Stellon Labs) | 多言語 | kittenml（PyTorch, vLLM）, audio.cpp | 重み 約 1 GB | Stellon Labs Community License（商用は登録が必要・年商と調達額が 100 万ドル未満・表示義務あり） | 条件つき |
 | [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | Boson AI | 多言語 | PyTorch, audio.cpp | 4B | 研究・非商用のライセンス | 不可 |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | RVC-Boss | 多言語 | PyTorch | v2ProPlus（約 1.4 GB の重み一式） | MIT | 可 |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | Aratako | 専用 | PyTorch, audio.cpp, speech.cpp | 約 2.9 GB（実行時 VRAM 3.6 GB） | MIT（コード・モデル） | 可 |
 | [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | OpenMOSS | 多言語 | PyTorch, CrispASR, audio.cpp | — | Apache-2.0 | 可 |
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | OpenBMB | 多言語 | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | 可 |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | RVC-Boss | 多言語 | PyTorch | v2ProPlus（約 1.4 GB の重み一式） | MIT | 可 |
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | Fish Audio | 多言語 | PyTorch, audio.cpp | 4B（重み 約 11 GB・VRAM 24 GB 以上） | モデル Fish Audio Research License（非商用。商用は別契約）・コード Fish Audio Community License（年商 50 万ドル未満なら商用可） | 不可 |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | 多言語 | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | 可 |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | NetEase Youdao | 多言語 | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | 可 |
@@ -202,31 +202,31 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 - **VOICEVOX**：日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う
 - **Supertonic3**：UTMOS が最も高い。Python の ONNX 版（CPU）はスレッドを 4〜8 にする。開発は 2026-07 に終了
 - **Style-Bert-VITS2**：速く読みも正確（CPU でも 1 文 約 1.3 秒）。声と UTMOS は学習したモデルごと。AivisSpeech も同じ系統
-- **Irodori-TTS v5 Small PDD（4-step / 2-step）**：2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 121 ms と MF（161 ms）より速く、UTMOS も高い（3.46 と 3.11）。最速は 2-step + w384 の 78 ms・最初の声 38 ms（UTMOS 3.24）。GPU メモリ 2.0 GB
-- **Irodori-TTS v5 Small MF**：2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 225 ms・UTMOS 3.33（GPU メモリ 5.4 GB）、speech.cpp は 161 ms・1.9 GB。CPU だけでも、irodori-cpu なら 1 文 241 ms（speech.cpp の CPU は 4.1 秒）
+- **Irodori-TTS v5 Small PDD（4-step / 2-step）**：2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 119 ms と MF（169 ms）より速く、UTMOS も少し高い（3.90 と 3.79）。最速は 2-step + w384 の 75 ms・最初の声 39 ms（UTMOS 3.64）。GPU メモリ 2.0 GB
+- **Irodori-TTS v5 Small MF**：2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 276 ms（GPU メモリ 5.3 GB）、speech.cpp は 169 ms・1.9 GB。CPU だけでも、irodori-cpu なら 1 文 248 ms（speech.cpp の CPU は 3.8 秒）
 - **ZONOS3-Mini**：速いが、数字の前処理が無く「2026年」などを読み違える。audio.cpp では 1 文 約 225 ms・最初の声 88 ms
 - **Phonon 40M ja**：2026-12-09 公開。Pocket TTS と Mimi を基にした小型モデル。CPU だけで最初の声まで 24 ms、RAM 約 0.3 GB、読みもほぼ正確。時間は CPU の値。声は付属の 1 つ。非商用
 - **LFM2.5-Audio-1.5B-JP**：音声対話モデルの TTS 機能で、声は選べない。audio.cpp なら 1 文 約 0.33 秒・最初の声 51 ms。ASR としても audio.cpp なら使える（CER 0.033〜0.246）が、CrispASR では同じ句をくり返す
 - **OmniVoice**：多言語のクローン。PyTorch では 1 文 約 1 秒
 - **AivisSpeech**：導入が楽で読みが正確。文の長さによる時間の差が小さい。CPU では 1 文 約 1.8 秒
-- **CosyVoice3 0.5B**：日本語はカタカナで渡す（漢字のままだと CER 0.44）。公式の PyTorch は 1 文 約 3.3 秒
+- **CosyVoice3 0.5B**：日本語はカタカナで渡す（漢字のままだと CER 0.44）。公式の PyTorch は 1 文 約 3.5 秒
 - **Irodori-TTS v5 Small**：2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない。speech.cpp 0.16.0 なら 1 文 632 ms・GPU メモリ 2.0 GB
-- **Qwen3-TTS (0.6B / 1.7B)**：声の指示・設計・クローン。公式の PyTorch は 1 文 8〜9 秒。speech.cpp では最初の声まで 32〜81 ms。VoiceDesign（声を文章で指定）も audio.cpp で 1 文 0.71 秒・最初の声 25 ms
-- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.96）。公式の PyTorch は 1 文 3.2 秒だが、言語モデルだけを llama.cpp（有志の GGUF）に替えると 0.69 秒。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
+- **Qwen3-TTS (0.6B / 1.7B)**：声の指示・設計・クローン。公式の PyTorch は 1 文 6〜8 秒。speech.cpp では最初の声まで 32〜81 ms。VoiceDesign（声を文章で指定）も audio.cpp で 1 文 0.71 秒・最初の声 25 ms
+- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.95）。公式の PyTorch は 1 文 3.5 秒だが、言語モデルだけを llama.cpp（有志の GGUF）に替えると 0.70 秒。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
 - **Pocket TTS ja**：CPU だけで最初の声まで 47 ms、読みもほぼ正確。1 文の時間は CPU の値。24 層は遅く UTMOS も低い
-- **mio-tts-cpp**：C++ だけで動き省メモリ。CPU でも 1 文 約 0.7 秒。数字は前処理で読みに直す。文末に余計な言葉が付くことがある
 - **MioTTS (0.6B / 1.7B)**：mio-tts-cpp の大きい版。CrispASR の 0.6B は温度を 0.8 にする（既定の 0 では止まらない）
+- **mio-tts-cpp**：C++ だけで動き省メモリ。CPU でも 1 文 約 0.7 秒。数字は前処理で読みに直す。文末に余計な言葉が付くことがある
 - **Kitten TTS 2**：日本語の声が 4 つ。読みは正確。torch では遅いが、audio.cpp なら 1 文 約 0.9 秒
 - **Higgs Audio TTS 3 4B**：クローンの読みが正確。非商用
-- **Irodori-TTS v4.1 Small**：声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.4 秒、v4.1 Small MF が 約 0.2 秒
-- **MOSS-TTS-Local v1.5**：GPU メモリ 9 GB。audio.cpp では 11.6 GB まで増え、1 文 約 10 秒と遅い
-- **VoxCPM2**：30 言語のクローン。audio.cpp は 約 0.8 秒と速いが CER 0.068
 - **GPT-SoVITS**：5 秒ほどの参照音声で、学習なしにクローン（話者の近さ 0.96）
+- **Irodori-TTS v4.1 Small**：声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.4 秒、v4.1 Small MF が 約 0.2 秒
+- **MOSS-TTS-Local v1.5**：GPU メモリ 9 GB。audio.cpp では 11.6 GB まで増え、1 文 約 10 秒と遅い。CrispASR では、参照音声を渡しても声はあまり似ない（話者の近さ 0.67）
+- **VoxCPM2**：30 言語のクローン。audio.cpp は 約 0.7 秒と速いが CER 0.035
 - **Fish Audio S2 Pro**：PyTorch 版は 12 GB GPU に載らないが、audio.cpp（Q8_0）なら動く
 - **MOSS-TTS-Nano**：CPU で動く 0.1B。漢字の読み間違いが多い
 - **Confucius4-TTS**：日本語は読みが大きく崩れた（CrispASR でも同じ）
-- **Ming-3.0-tts 0.5B**：読みは正確でクローンもよく似る（話者の近さ 0.96）が、1 文 約 4.4 秒（RTF 1.3）と実時間より遅い
-- **OuteTTS 1.0 1B**：audio.cpp では 1 文 約 23 秒と遅い
+- **Ming-3.0-tts 0.5B**：読みは正確でクローンもよく似る（話者の近さ 0.94）が、1 文 約 4.2 秒（RTF 1.04）と実時間より少し遅い
+- **OuteTTS 1.0 1B**：audio.cpp では 1 文 約 23 秒と遅い。新しい参照音声では途中で止まらなくなったので、前の参照音声（音割れあり）での値
 - **Tsukasa Speech**：とても速い（RTF 0.015）・アニメ調。非商用。導入が難しい
 - **Kokoro-82M**：日本語の音素化が崩れて実用にならなかった
 

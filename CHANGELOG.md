@@ -4,7 +4,13 @@
 
 ## 2026-12-17
 
-- **参照音声の訂正**：声を真似る TTS の測定に使っていた録音は、音が割れていた。アプリと例の声を、MaAI-SDS の既定の声と同じ合成音声（音割れなし）に替えた。公開している値は前の録音で測ったものなので、自然さ（UTMOS）は参考程度だと書き足した。測定用のスクリプトは、値をそろえるため前の録音のまま
+- **参照音声の訂正**：声を真似る TTS の測定に使っていた録音は、音が割れていた。アプリと例の声を、MaAI-SDS の既定の声と同じ合成音声（音割れなし）に替えた
+- **声を真似る TTS の測り直し**：49 構成の値を差し替えた。読みの CER・UTMOS・話者の近さは、新しく選んだ測定用の声（[data/voices](data/voices/README.md)）で、速さ・最初の声・メモリはアプリの声で測った
+  - UTMOS は多くのモデルで上がった。Irodori v5 MF 3.11 → 3.79、PDD 4-step + w768 3.46 → 3.90、CosyVoice3 3.39 → 3.90、Sarashina2.2-TTS 3.74 → 4.09、Ming 2.96 → 3.71。GPT-SoVITS は 3.88 → 3.65、MOSS-TTS-Local（CrispASR）は 3.85 → 3.67 に下がった
+  - 速さも変わったものがある。実行系の版と声の両方を変えたので、原因は分けていない。GPT-SoVITS 2084 → 1327 ms、Higgs Audio 1292 → 965 ms、CosyVoice3（CrispASR）450 → 570 ms、VoxCPM2（CrispASR）1368 → 1934 ms。Qwen3-TTS 1.7B（audio.cpp）の最初の声は 92 → 161 ms
+  - MOSS-TTS-Local（audio.cpp）はメモリが足りず、OuteTTS は新しい声だと生成が止まらなくなるので、前の録音での値のまま
+- **値の訂正**：実行系の比較のページで、Irodori-TTS v4.1 Small の CPU の時間（319 ms）は、irodori-cpu で測った v5 MF の値だった。未測定に直した
+- **表示の訂正**：OmniVoice は「クローン」としていたが、参照音声を渡さずに測っていた。MOSS-TTS-Local（CrispASR）は、参照音声を渡しても声があまり似ない（話者の近さ 0.67）
 - 実行系の実行ファイルが無いときに、分かる言葉で知らせるようにした
 - README の目的別のおすすめの先頭に、速さと質の釣り合いの図を足した（ASR と TTS の、GPU と CPU）。表と同じ `data/models.toml` から作る
 - TTS に DeNA の Irodori-TTS v5 Small PDD（4・2 ステップ）を追加。PyTorch と speech.cpp 0.19.0 で、同時に公開された軽いデコーダー（w768・w384）も測った。speech.cpp の 4-step + w768 は 1 文 121 ms・最初の声 64 ms・UTMOS 3.46 で、v5 MF（161 ms・68 ms・3.11）より速く自然さの推定値も高い

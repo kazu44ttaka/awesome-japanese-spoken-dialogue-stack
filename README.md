@@ -23,7 +23,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-cpu-ja-dark.svg"><img src="docs/img/tts-cpu-ja-light.svg" alt="TTS：待ち時間と自然さ（CPU・8 スレッド）" width="860"></picture>
 
-**TTS の自然さ（UTMOS）は参考程度に見てください。** 英語で学習した推定器の値で、音割れを見抜けないことがあります。声を真似るモデルは、音の割れた録音を真似た音声で測っています（[詳しく](benchmarks/README.md#比べるときの注意)）。読みの CER が 0.05 を超える TTS は、図から除いています。
+**TTS の自然さ（UTMOS）は参考程度に見てください。** 英語で学習した推定器の値で、音割れを見抜けないことがあります。声を真似るモデルの値は、真似る声によって大きく変わります（[詳しく](benchmarks/README.md#比べるときの注意)）。読みの CER が 0.05 を超える TTS は、図から除いています。
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
@@ -33,15 +33,16 @@
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
 | 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
 | GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
-| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.18、1 文 91 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.00、最初の声まで 92 ms<br>AivisSpeech：3.85、1 文 408 ms |
-| CPU だけで読み上げ | Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>Irodori-TTS v5 Small MF（irodori-cpu）：1 文 241 ms、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
-| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 64 ms、1 文 121 ms<br>Qwen3-TTS 1.7B（audio.cpp）：92 ms |
+| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.18、1 文 91 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.04、最初の声まで 161 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.90、1 文 119 ms |
+| CPU だけで読み上げ | Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>Irodori-TTS v5 Small MF（irodori-cpu）：1 文 248 ms、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 66 ms、1 文 119 ms<br>Qwen3-TTS 1.7B（audio.cpp）：161 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 25 ms<br>Irodori-TTS v5 Small（speech.cpp）：531 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
 
 **2026-12-17**
+- TTS：声を真似るモデルを、音割れのない参照音声で測り直し
 - 速さと質の釣り合いの図を追加
 - TTS：DeNA の Irodori-TTS v5 Small PDD と軽いデコーダーを追加（PyTorch・speech.cpp 0.19.0）。Irodori v5 MF を CPU 専用の irodori-cpu でも測定
 - TTS：Sarashina2.2-TTS を追加
@@ -133,14 +134,14 @@
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | 50 | **0.000** | 2.74 | 声・モデルごと | 最も速く、読みの誤りなし |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | 可 | 自然さの推定値が最も高い |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | 声・モデルごと | 速く正確。声は学習したモデルごと |
-| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 121 | 64 | **0.000** | 3.46 | 可 | 速くて自然。声は録音でも文章でも指定 |
+| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 66 | 0.002 | 3.90 | 可 | 速くて自然。声は録音でも文章でも指定 |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | **24** | 0.004 | 3.46 | 不可 | CPU だけで最も早く声が出る |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 398 ＊ | 0.004 | 3.85 | 声・モデルごと | 導入が楽で、声が自然 |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 399 | 0.013 | 3.39 | 可 | クローン。日本語はカタカナで渡す |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 570 | 522 | 0.013 | 3.90 | 可 | クローン。日本語はカタカナで渡す |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 531 | 0.005 | 3.29 | 可 | 声と話し方を文章とタグで指定 |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 92 | 0.005 | 4.00 | 可 | クローンも、文章での声の指定もできる |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 680 | 161 | 0.011 | 4.04 | 可 | クローンも、文章での声の指定もできる |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 47 | 0.004 | 3.24 | 可 | CPU だけで動く（時間も CPU の値） |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | 可 | 5 秒の参照音声でクローン |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 1327 | 309 | 0.008 | 3.65 | 可 | 5 秒の参照音声でクローン |
 
 - **1 文**：20 文の平均。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
 - **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので参考程度。[注意](benchmarks/README.md#比べるときの注意)）

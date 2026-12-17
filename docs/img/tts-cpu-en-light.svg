@@ -45,28 +45,28 @@
 <text x="836.0" y="410.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">20,000</text>
 <text x="449.0" y="436.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">ms to first audio (left is faster)</text>
 <text x="836.0" y="78.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">↖ Top left: fast and natural</text>
-<path d="M126.7 186.0 H472.6 V115.0" fill="none" stroke="#9c9c9c" stroke-width="2"/>
+<path d="M126.7 186.0 H366.4 V151.0 H472.6 V115.0" fill="none" stroke="#9c9c9c" stroke-width="2"/>
 <circle cx="797.8" cy="180.0" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Irodori-TTS v4.1 Small</title></circle>
 <circle cx="453.1" cy="309.0" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>mio-tts-cpp</title></circle>
 <circle cx="777.7" cy="372.0" r="3.5" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Kitten TTS 2</title></circle>
 <circle cx="582.6" cy="147.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>AivisSpeech</title></circle>
 <circle cx="447.8" cy="258.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>VOICEVOX</title></circle>
-<circle cx="366.8" cy="218.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Irodori v5 MF</title></circle>
-<circle cx="466.0" cy="201.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Irodori v5 PDD</title></circle>
+<circle cx="366.4" cy="151.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Irodori v5 MF</title></circle>
+<circle cx="462.9" cy="165.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Irodori v5 PDD</title></circle>
 <circle cx="472.6" cy="115.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Supertonic 3</title></circle>
-<circle cx="653.3" cy="152.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Qwen3-TTS 0.6B</title></circle>
+<circle cx="629.7" cy="146.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Qwen3-TTS 0.6B</title></circle>
 <circle cx="126.7" cy="186.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Phonon 40M</title></circle>
 <circle cx="197.6" cy="208.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Pocket TTS</title></circle>
 <circle cx="539.6" cy="271.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Style-Bert-VITS2</title></circle>
-<circle cx="653.1" cy="144.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>GPT-SoVITS</title></circle>
+<circle cx="626.3" cy="165.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>GPT-SoVITS</title></circle>
 <text x="498.6" y="150.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">AivisSpeech</text>
 <text x="458.8" y="261.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">VOICEVOX</text>
-<text x="377.8" y="221.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Irodori v5 MF</text>
-<text x="477.0" y="204.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Irodori v5 PDD</text>
+<text x="270.4" y="154.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Irodori v5 MF</text>
+<text x="473.9" y="168.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Irodori v5 PDD</text>
 <text x="483.6" y="118.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Supertonic 3</text>
-<text x="606.5" y="173.3" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Qwen3-TTS 0.6B</text>
+<text x="640.7" y="149.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Qwen3-TTS 0.6B</text>
 <text x="92.3" y="172.1" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Phonon 40M</text>
 <text x="208.6" y="211.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Pocket TTS</text>
 <text x="550.6" y="274.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">Style-Bert-VITS2</text>
-<text x="664.1" y="147.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">GPT-SoVITS</text>
+<text x="637.3" y="168.7" font-size="12.5" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">GPT-SoVITS</text>
 </svg>

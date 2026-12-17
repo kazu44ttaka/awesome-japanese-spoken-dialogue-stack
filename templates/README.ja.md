@@ -22,7 +22,7 @@
 
 <!-- plot:tts-cpu -->
 
-**TTS の自然さ（UTMOS）は参考程度に見てください。** 英語で学習した推定器の値で、音割れを見抜けないことがあります。声を真似るモデルは、音の割れた録音を真似た音声で測っています（[詳しく](benchmarks/README.md#比べるときの注意)）。読みの CER が 0.05 を超える TTS は、図から除いています。
+**TTS の自然さ（UTMOS）は参考程度に見てください。** 英語で学習した推定器の値で、音割れを見抜けないことがあります。声を真似るモデルの値は、真似る声によって大きく変わります（[詳しく](benchmarks/README.md#比べるときの注意)）。読みの CER が 0.05 を超える TTS は、図から除いています。
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
@@ -32,15 +32,16 @@
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
 | 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
 | GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
-| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.18、1 文 91 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.00、最初の声まで 92 ms<br>AivisSpeech：3.85、1 文 408 ms |
-| CPU だけで読み上げ | Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>Irodori-TTS v5 Small MF（irodori-cpu）：1 文 241 ms、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
-| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 64 ms、1 文 121 ms<br>Qwen3-TTS 1.7B（audio.cpp）：92 ms |
+| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.18、1 文 91 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.04、最初の声まで 161 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.90、1 文 119 ms |
+| CPU だけで読み上げ | Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>Irodori-TTS v5 Small MF（irodori-cpu）：1 文 248 ms、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 66 ms、1 文 119 ms<br>Qwen3-TTS 1.7B（audio.cpp）：161 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 25 ms<br>Irodori-TTS v5 Small（speech.cpp）：531 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
 
 **2026-12-17**
+- TTS：声を真似るモデルを、音割れのない参照音声で測り直し
 - 速さと質の釣り合いの図を追加
 - TTS：DeNA の Irodori-TTS v5 Small PDD と軽いデコーダーを追加（PyTorch・speech.cpp 0.19.0）。Irodori v5 MF を CPU 専用の irodori-cpu でも測定
 - TTS：Sarashina2.2-TTS を追加

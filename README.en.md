@@ -23,7 +23,7 @@ Models nearer the top left are both faster and better.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/tts-cpu-en-dark.svg"><img src="docs/img/tts-cpu-en-light.svg" alt="TTS: latency vs naturalness (CPU, 8 threads)" width="860"></picture>
 
-**Treat TTS naturalness (UTMOS) as a rough guide only.** It comes from a predictor trained on English that can miss clipping, and the voice-cloning models were measured while cloning a clipped recording ([details](benchmarks/README.md#比べるときの注意), in Japanese). TTS models with a reading CER above 0.05 are left out of the plots.
+**Treat TTS naturalness (UTMOS) as a rough guide only.** It comes from a predictor trained on English that can miss clipping, and for voice-cloning models it depends heavily on the voice being cloned ([details](benchmarks/README.md#比べるときの注意), in Japanese). TTS models with a reading CER above 0.05 are left out of the plots.
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
@@ -33,15 +33,16 @@ Models nearer the top left are both faster and better.
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 62 ms from phoneme to text<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 94 ms |
 | True streaming ASR | Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): conversation CER 0.097<br>Nemotron 0.6B ja dialogue, DeNA (speech.cpp): 0.126 |
 | Fast TTS on GPU | VOICEVOX (voicevox_core): 53 ms per sentence<br>Supertonic 3 (audio.cpp): 91 ms<br>Style-Bert-VITS2: 114 ms |
-| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.18, 91 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.00, 92 ms to first audio<br>AivisSpeech: 3.85, 408 ms per sentence |
-| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>Irodori-TTS v5 Small MF (irodori-cpu): 241 ms per sentence, with voice cloning<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
-| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 64 ms to first audio, 121 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp): 92 ms |
+| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.18, 91 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.04, 161 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.90, 119 ms per sentence |
+| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>Irodori-TTS v5 Small MF (irodori-cpu): 248 ms per sentence, with voice cloning<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
+| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 66 ms to first audio, 119 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp): 161 ms |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 25 ms to first audio<br>Irodori-TTS v5 Small (speech.cpp): 531 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
 
 **2026-12-17**
+- TTS: re-measured the voice-cloning models with an unclipped reference voice
 - Added speed vs quality plots
 - TTS: added DeNA's Irodori-TTS v5 Small PDD and its lighter decoders (PyTorch, speech.cpp 0.19.0); measured Irodori v5 MF on the CPU-only irodori-cpu
 - TTS: added Sarashina2.2-TTS
@@ -133,14 +134,14 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | 50 | **0.000** | 2.74 | per voice/model | Fastest, with no reading errors |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | yes | Highest estimated naturalness |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | per voice/model | Fast and accurate; voices per trained model |
-| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 121 | 64 | **0.000** | 3.46 | yes | Fast and natural; voice from audio or a caption |
+| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 66 | 0.002 | 3.90 | yes | Fast and natural; voice from audio or a caption |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | **24** | 0.004 | 3.46 | no | Earliest first audio, on CPU alone |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 398 ＊ | 0.004 | 3.85 | per voice/model | Easy to install; natural voices |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 399 | 0.013 | 3.39 | yes | Cloning; needs katakana input |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 570 | 522 | 0.013 | 3.90 | yes | Cloning; needs katakana input |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 531 | 0.005 | 3.29 | yes | Voice and style set by captions and tags |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 92 | 0.005 | 4.00 | yes | Cloning, or a voice described in words |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 680 | 161 | 0.011 | 4.04 | yes | Cloning, or a voice described in words |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 47 | 0.004 | 3.24 | yes | Runs on CPU only (times are on CPU) |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 382 | 0.011 | 3.88 | yes | Cloning from ~5 s of audio |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 1327 | 309 | 0.008 | 3.65 | yes | Cloning from ~5 s of audio |
 
 - **ms/sentence**: mean over 20 sentences. **First audio**: median time until speech starts; ＊ means no streaming, so it arrives when the whole sentence is done
 - **Reading CER**: ASR error on the synthesised audio. **UTMOS**: estimated naturalness (1-5; trained on English, so a rough guide only; see [caveats](benchmarks/README.md#比べるときの注意), in Japanese)

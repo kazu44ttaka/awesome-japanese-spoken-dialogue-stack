@@ -1357,7 +1357,7 @@ class MingTTS3:
         return True
 
     def voices(self) -> list[tuple[str, str]]:
-        return [("ref_ja", "参照音声をクローン")]
+        return [("ref", "参照音声をクローン")]
 
     def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
         wav = self.tts.synthesize(task="MULTILINGUAL", text=text, language_id="Japanese", prompt_wav_path=self.ref_wav,

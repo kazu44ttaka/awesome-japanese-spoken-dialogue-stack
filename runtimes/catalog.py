@@ -93,7 +93,7 @@ ASR: dict[str, dict[str, dict]] = {
     },
 }
 
-# TTS: voices は既定の声の名前（先頭を使う）。clone は参照音声 data/voices/ref_ja.wav で声をクローンする。
+# TTS: voices は既定の声の名前（先頭を使う）。clone は参照音声（runtimes/voices.py）で声をクローンする。
 # kana は文をカタカナの読みに直してから渡す（pyopenjtalk）
 TTS: dict[str, dict[str, dict]] = {
     "crispasr": {

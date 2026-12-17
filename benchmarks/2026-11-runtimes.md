@@ -371,7 +371,7 @@
 
 ## TTS
 
-見方は ASR と同じ。クローンするモデルは、すべて同じ参照音声を使った（音の割れた録音だったので、UTMOS は参考程度。[比べるときの注意](README.md#比べるときの注意)）。最初の声の ＊ は、ストリーミングを測っていない構成で、1 文を作り終えたときに届く時間（1 文の時間の中央値）。
+見方は ASR と同じ。クローンするモデルは、同じ参照音声を使った（[比べるときの注意](README.md#比べるときの注意)）。最初の声の ＊ は、ストリーミングを測っていない構成で、1 文を作り終えたときに届く時間（1 文の時間の中央値）。
 
 <!-- tts-tables:start -->
 | モデル | GPU で最速 | CPU で最速 |
@@ -379,37 +379,37 @@
 | VOICEVOX（四国めたん） | voicevox_core 0.17.0（53 ms） | — |
 | Supertonic 3 | audio.cpp（91 ms） | audio.cpp（662 ms） |
 | Irodori-TTS v4 Small | audio.cpp（394 ms） | audio.cpp（14.9 秒） |
-| Irodori-TTS v4.1 Small | Irodori-TTS（1.3 秒） | Irodori-TTS（319 ms） |
+| Irodori-TTS v4.1 Small | Irodori-TTS（1.3 秒） | — |
 | Irodori-TTS v5 Small | speech.cpp（632 ms） | — |
-| Irodori-TTS v5 Small MF（クローン） | speech.cpp（161 ms） | irodori-cpu（241 ms） |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（78 ms） | PyTorch 2-step + w384（616 ms） |
+| Irodori-TTS v5 Small MF（クローン） | speech.cpp（169 ms） | irodori-cpu（306 ms） |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（75 ms） | PyTorch 2-step + w384（609 ms） |
 | Irodori-TTS v4.1 Small MF | audio.cpp（207 ms） | speech.cpp（4.4 秒） |
 | Irodori-TTS v4.1 Anime | audio.cpp（390 ms） | — |
 | Irodori-TTS Large | speech.cpp（1.3 秒） | — |
 | Irodori-TTS 500M v3 | audio.cpp（351 ms） | — |
 | Irodori-TTS 600M v3 VoiceDesign | audio.cpp（366 ms） | — |
-| Qwen3-TTS 0.6B Base（クローン） | audio.cpp（612 ms） | CrispASR（3.6 秒） |
+| Qwen3-TTS 0.6B Base（クローン） | audio.cpp（584 ms） | CrispASR（3.0 秒） |
 | Qwen3-TTS 0.6B CustomVoice（Ono_Anna） | speech.cpp（604 ms） | speech.cpp（3.7 秒） |
-| Qwen3-TTS 1.7B Base（クローン） | audio.cpp（679 ms） | — |
+| Qwen3-TTS 1.7B Base（クローン） | audio.cpp（680 ms） | — |
 | Qwen3-TTS 1.7B CustomVoice（Ono_Anna） | audio.cpp（635 ms） | — |
 | OmniVoice | audio.cpp（363 ms） | — |
-| CosyVoice3 0.5B（クローン・カタカナで入力） | CrispASR（450 ms） | — |
+| CosyVoice3 0.5B（クローン・カタカナで入力） | CrispASR（570 ms） | — |
 | MOSS-TTS-Nano（クローン） | MOSS-TTS-Nano（2.5 秒） | — |
-| MOSS-TTS-Local v1.5（クローン） | CrispASR（1.4 秒） | — |
-| VoxCPM2（クローン） | CrispASR（1.4 秒） | — |
-| MioTTS | mio-tts-cpp（797 ms） | — |
-| Confucius4-TTS（クローン） | audio.cpp（2.6 秒） | — |
-| Fish Audio S2 Pro（クローン） | audio.cpp（2.3 秒） | — |
-| Higgs Audio TTS 3 4B（クローン） | audio.cpp（1.3 秒） | — |
+| MOSS-TTS-Local v1.5（クローン） | CrispASR（1.5 秒） | — |
+| VoxCPM2（クローン） | CrispASR（1.9 秒） | — |
+| MioTTS | audio.cpp（775 ms） | — |
+| Confucius4-TTS（クローン） | audio.cpp（2.9 秒） | — |
+| Fish Audio S2 Pro（クローン） | audio.cpp（2.4 秒） | — |
+| Higgs Audio TTS 3 4B（クローン） | audio.cpp（965 ms） | — |
 | OuteTTS 1.0 1B（クローン） | audio.cpp（23.1 秒） | — |
 | Style-Bert-VITS2 JP-Extra | Style-Bert-VITS2（115 ms） | Style-Bert-VITS2（1.3 秒） |
-| GPT-SoVITS v2ProPlus（クローン） | GPT-SoVITS（2.1 秒） | GPT-SoVITS（4.0 秒） |
+| GPT-SoVITS v2ProPlus（クローン） | GPT-SoVITS（1.3 秒） | GPT-SoVITS（3.0 秒） |
 | Qwen3-TTS 1.7B VoiceDesign（声を文章で指定） | audio.cpp（710 ms） | — |
 | Kitten TTS 2 | audio.cpp（910 ms） | kittenml（12.2 秒） |
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp（328 ms） | — |
 | ZONOS3-Mini | audio.cpp（225 ms） | — |
-| Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.4 秒） | — |
-| Sarashina2.2-TTS（クローン） | llama.cpp b13375 + PyTorch（666 ms） | — |
+| Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.2 秒） | — |
+| Sarashina2.2-TTS（クローン） | llama.cpp b13375 + PyTorch（701 ms） | — |
 | Phonon 40M ja（付属の声） | — | ptts（280 ms） |
 | Pocket TTS ja（CC BY 版・声 female_03） | — | pocket-tts（754 ms） |
 
@@ -443,11 +443,11 @@
 
 ### Irodori-TTS v4.1 Small
 
-**GPU・CPU とも Irodori-TTS（1.3 秒・319 ms）。**
+**GPU は Irodori-TTS（1.3 秒）。**
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Irodori-TTS（PyTorch） | 1334 | 319 | 1474 ＊ | 0.000 | 3.45 | 0.289 | 12.0 | 4.2 | 6.9 | キャプションで声を決める |
+| Irodori-TTS（PyTorch） | 1334 | — | 1474 ＊ | 0.000 | 3.45 | 0.289 | 12.0 | 4.2 | 6.9 | キャプションで声を決める |
 
 ### Irodori-TTS v5 Small
 
@@ -465,33 +465,33 @@
 
 ### Irodori-TTS v5 Small MF（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は speech.cpp（161 ms）、CPU は irodori-cpu（241 ms）。** v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。
+**精度が落ちない中で最も速いのは、GPU は speech.cpp（169 ms）、CPU は irodori-cpu（306 ms）。** v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。Windows 用のビルドの int8 はさらに速い（248 ms）が、自動の比較からは外れている（声は正しく読めているのに、採点用の ASR が 1 文の片方を聞き落として CER が 0.020 になったため）。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Irodori-TTS v5（PyTorch・BF16） | 225 | 1868 | 224 ＊ | 0.000 | 3.33 | 0.94 | 0.055 | 12.9 | 5.2 | 9.8 | 4 ステップ |
-| Irodori-TTS v5（PyTorch・FP32） | 213 | — | 206 ＊ | 0.000 | 3.32 | 0.94 | 0.054 | 12.0 | 6.6 | 9.7 | 公式の既定の精度 |
-| speech.cpp v0.16.0（Vulkan） | 161 | 4059 | 68 | 0.002 | 3.11 | 0.94 | 0.040 | 1.6 | 1.9 | 0.2 | Q8_0 |
-| irodori-cpu（Windows 用に自前でビルド・int8） | — | 241 | 234 ＊ | 0.000 | 3.13 | 0.94 | — | 2.6 | 0.0 | 0.8 | Q8_0 |
-| irodori-cpu（Windows 用に自前でビルド・f32） | — | 717 | 713 ＊ | 0.000 | 3.16 | 0.95 | — | 0.5 | 0.0 | 1.4 | Q8_0 |
-| irodori-cpu（WSL2・int8） | — | 319 | 315 ＊ | 0.000 | 3.17 | 0.94 | — | — | — | — | Q8_0 |
-| irodori-cpu（WSL2・f32） | — | 752 | 717 ＊ | 0.000 | 3.25 | 0.95 | — | — | — | — | Q8_0 |
+| Irodori-TTS v5（PyTorch・BF16） | 276 | 1854 | 279 ＊ | 0.004 | 3.78 | 0.96 | 0.066 | 12.5 | 5.3 | 9.8 | 4 ステップ |
+| Irodori-TTS v5（PyTorch・FP32） | 231 | — | 230 ＊ | 0.004 | 3.81 | 0.96 | 0.058 | 11.6 | 6.8 | 9.8 | 公式の既定の精度 |
+| speech.cpp v0.16.0（Vulkan） | 169 | 3820 | 71 | 0.000 | 3.79 | 0.95 | 0.042 | 1.6 | 1.9 | 0.2 | Q8_0 |
+| irodori-cpu（Windows 用に自前でビルド・int8） | — | 248 | 233 ＊ | 0.020 | 3.81 | 0.96 | — | 0.7 | 0.0 | 0.9 | Q8_0 |
+| irodori-cpu（Windows 用に自前でビルド・f32） | — | 712 | 676 ＊ | 0.000 | 3.85 | 0.96 | — | 0.8 | 0.0 | 1.5 | Q8_0 |
+| irodori-cpu（WSL2・int8） | — | 306 | 305 ＊ | 0.004 | 3.87 | 0.96 | — | — | — | — | Q8_0 |
+| irodori-cpu（WSL2・f32） | — | 723 | 720 ＊ | 0.005 | 3.82 | 0.96 | — | — | — | — | Q8_0 |
 
 ### Irodori-TTS v5 Small PDD（DeNA・クローン）
 
-**精度が落ちない中で最も速いのは、GPU は speech.cpp 2-step + w384（78 ms）、CPU は PyTorch 2-step + w384（616 ms）。** DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（161 → 121 ms）、自然さの推定値も高い（3.11 → 3.46）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。
+**精度が落ちない中で最も速いのは、GPU は speech.cpp 2-step + w384（75 ms）、CPU は PyTorch 2-step + w384（609 ms）。** DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（169 → 119 ms）、自然さの推定値も少し高い（3.79 → 3.90）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| PyTorch 4-step（BF16） | 277 | — | 281 ＊ | 0.000 | 3.54 | 0.94 | 0.068 | 13.0 | 5.2 | 9.8 |  |
-| PyTorch 2-step（BF16） | 224 | 1735 | 218 ＊ | 0.000 | 3.29 | 0.94 | 0.055 | 13.5 | 5.2 | 9.5 |  |
-| PyTorch 2-step + w768（BF16） | 201 | — | 193 ＊ | 0.000 | 3.33 | 0.93 | 0.049 | — | — | — |  |
-| PyTorch 2-step + w384（BF16） | 212 | 616 | 213 ＊ | 0.000 | 3.15 | 0.93 | 0.052 | 14.0 | 4.9 | 9.7 |  |
-| speech.cpp 4-step（v0.19.0・Vulkan） | 164 | 3918 | 71 | 0.000 | 3.48 | 0.95 | 0.041 | 2.6 | 2.0 | 0.2 | Q8_0 |
-| speech.cpp 4-step + w768（v0.19.0・Vulkan） | 121 | — | 64 | 0.000 | 3.46 | 0.95 | 0.030 | 2.6 | 2.0 | 0.2 | Q8_0 |
-| speech.cpp 4-step + w384（v0.19.0・Vulkan） | 101 | 1121 | 63 | 0.000 | 3.20 | 0.94 | 0.025 | 2.6 | 2.0 | 0.2 | Q8_0 |
-| speech.cpp 2-step（v0.19.0・Vulkan） | 138 | — | 47 | 0.000 | 3.45 | 0.94 | 0.035 | 3.1 | 2.0 | 0.2 | Q8_0 |
-| speech.cpp 2-step + w384（v0.19.0・Vulkan） | 78 | 873 | 38 | 0.000 | 3.24 | 0.93 | 0.020 | 2.6 | 2.0 | 0.2 | Q8_0 |
+| PyTorch 4-step（BF16） | 262 | — | 257 ＊ | 0.004 | 3.92 | 0.96 | 0.063 | 11.8 | 5.3 | 9.6 |  |
+| PyTorch 2-step（BF16） | 226 | 1644 | 223 ＊ | 0.004 | 3.79 | 0.95 | 0.054 | 11.8 | 5.3 | 9.4 |  |
+| PyTorch 2-step + w768（BF16） | 220 | — | 212 ＊ | 0.000 | 3.73 | 0.95 | 0.053 | 12.2 | 4.9 | 9.4 |  |
+| PyTorch 2-step + w384（BF16） | 215 | 609 | 203 ＊ | 0.000 | 3.63 | 0.95 | 0.052 | 14.9 | 4.9 | 9.7 |  |
+| speech.cpp 4-step（v0.19.0・Vulkan） | 165 | 3895 | 73 | 0.002 | 3.95 | 0.96 | 0.041 | 2.6 | 2.0 | 0.2 | Q8_0 |
+| speech.cpp 4-step + w768（v0.19.0・Vulkan） | 119 | — | 66 | 0.002 | 3.90 | 0.96 | 0.029 | 2.6 | 2.0 | 0.5 | Q8_0 |
+| speech.cpp 4-step + w384（v0.19.0・Vulkan） | 99 | 1132 | 64 | 0.002 | 3.80 | 0.95 | 0.024 | 2.6 | 2.0 | 0.5 | Q8_0 |
+| speech.cpp 2-step（v0.19.0・Vulkan） | 145 | — | 47 | 0.002 | 3.85 | 0.96 | 0.036 | 2.6 | 2.0 | 0.4 | Q8_0 |
+| speech.cpp 2-step + w384（v0.19.0・Vulkan） | 75 | 889 | 39 | 0.002 | 3.64 | 0.95 | 0.019 | 2.6 | 2.0 | 0.2 | Q8_0 |
 
 ### Irodori-TTS v4.1 Small MF
 
@@ -538,13 +538,13 @@
 
 ### Qwen3-TTS 0.6B Base（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は audio.cpp（612 ms）、CPU は CrispASR（3.6 秒）。** 公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。
+**精度が落ちない中で最も速いのは、GPU は audio.cpp（584 ms）、CPU は CrispASR（3.0 秒）。** 公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| qwen-tts（PyTorch） | 8753 | — | 9092 ＊ | 0.008 | 3.90 | 0.95 | 1.886 | 14.7 | 2.9 | 2.5 | flash-attn なし |
-| audio.cpp | 612 | 6571 | 83 | 0.002 | 4.02 | 0.95 | 0.132 | 3.7 | 2.6 | 3.7 |  |
-| CrispASR | 1036 | 3592 | 114 | 0.009 | 3.80 | 0.94 | 0.237 | 2.3 | 2.4 | 1.1 |  |
+| qwen-tts（PyTorch） | 8007 | — | 6108 ＊ | 0.009 | 4.07 | 0.94 | 1.495 | 17.4 | 3.0 | 2.5 | flash-attn なし |
+| audio.cpp | 584 | 6263 | 144 | 0.017 | 4.01 | 0.94 | 0.138 | 4.1 | 2.8 | 3.9 |  |
+| CrispASR | 721 | 3023 | 117 | 0.009 | 3.94 | 0.94 | 0.176 | 2.4 | 2.8 | 1.1 |  |
 
 ### Qwen3-TTS 0.6B CustomVoice（Ono_Anna）
 
@@ -558,13 +558,13 @@
 
 ### Qwen3-TTS 1.7B Base（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は audio.cpp（679 ms）。** 公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。
+**精度が落ちない中で最も速いのは、GPU は audio.cpp（680 ms）。** 公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| qwen-tts（PyTorch） | 7813 | — | 7486 ＊ | 0.002 | 3.98 | 0.96 | 1.878 | 16.0 | 4.7 | 3.4 | flash-attn なし |
-| audio.cpp | 679 | — | 93 | 0.005 | 4.00 | 0.97 | 0.160 | 3.7 | 3.3 | 4.5 |  |
-| CrispASR | 756 | — | 123 | 0.005 | 3.91 | 0.95 | 0.185 | 2.2 | 3.2 | 1.1 |  |
+| qwen-tts（PyTorch） | 6264 | — | 6028 ＊ | 0.004 | 4.10 | 0.95 | 1.515 | 16.4 | 5.0 | 4.0 | flash-attn なし |
+| audio.cpp | 680 | — | 161 | 0.011 | 4.04 | 0.94 | 0.165 | 4.0 | 3.6 | 4.6 |  |
+| CrispASR | 824 | — | 128 | 0.005 | 4.00 | 0.92 | 0.194 | 3.5 | 3.7 | 1.1 |  |
 
 ### Qwen3-TTS 1.7B CustomVoice（Ono_Anna）
 
@@ -589,12 +589,12 @@
 
 ### CosyVoice3 0.5B（クローン・カタカナで入力）
 
-**精度が落ちない中で最も速いのは、GPU は CrispASR（450 ms）。** 日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。
+**精度が落ちない中で最も速いのは、GPU は CrispASR（570 ms）。** 日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| CosyVoice（公式・PyTorch） | 3337 | — | 2675 | 0.007 | 3.60 | 0.96 | 0.827 | 16.1 | 3.9 | 5.8 |  |
-| CrispASR | 450 | — | 399 | 0.013 | 3.39 | 0.90 | 0.113 | 4.5 | 1.8 | 0.8 | LLM は Q4_K |
+| CosyVoice（公式・PyTorch） | 3473 | — | 3427 | 0.057 | 3.80 | 0.92 | 0.790 | 20.9 | 4.0 | 6.1 |  |
+| CrispASR | 570 | — | 522 | 0.013 | 3.90 | 0.96 | 0.108 | 6.3 | 1.8 | 0.8 | LLM は Q4_K |
 
 ### MOSS-TTS-Nano（クローン）
 
@@ -603,64 +603,64 @@
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | MOSS-TTS-Nano（PyTorch） | 2499 | 2472 | 2303 ＊ | 0.136 | 1.50 | 0.43 | 0.306 | — | — | — |  |
-| audio.cpp | 229 | 836 | 18 | 0.189 | 3.49 | 0.94 | 0.049 | 1.0 | 0.8 | 0.8 |  |
+| audio.cpp | 190 | 685 | 19 | 0.167 | 3.59 | 0.96 | 0.046 | 1.0 | 0.9 | 0.8 |  |
 
 ### MOSS-TTS-Local v1.5（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は CrispASR（1.4 秒）。** audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR。
+**精度が落ちない中で最も速いのは、GPU は CrispASR（1.5 秒）。** audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR だが、声はあまり似ない。audio.cpp の行は、前の参照音声（音割れあり）での値（メモリが足りず測り直していない）。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | audio.cpp | 9766 | — | 8121 ＊ | 0.029 | 3.80 | 0.95 | 2.432 | 312.6 | 11.6 | 10.7 | GPU メモリが 12 GB にほぼ届く |
-| CrispASR | 1364 | — | 1286 | 0.006 | 3.85 | 0.70 | 0.362 | 4.6 | 9.0 | 5.6 |  |
+| CrispASR | 1461 | — | 1246 | 0.005 | 3.67 | 0.67 | 0.368 | 5.6 | 9.0 | 5.1 |  |
 
 ### VoxCPM2（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は CrispASR（1.4 秒）。** audio.cpp のほうが速く、最初の声も早い（58 ms）が、読みの CER が悪い。
+**精度が落ちない中で最も速いのは、GPU は CrispASR（1.9 秒）。** audio.cpp のほうが速く、最初の声も早い（62 ms）が、読みの CER が少し悪い。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| audio.cpp | 781 | — | 58 | 0.067 | 3.44 | 0.94 | 0.235 | 3.3 | 3.4 | 3.4 |  |
-| CrispASR | 1368 | — | 1327 | 0.011 | 3.66 | 0.96 | 0.406 | 2.7 | 4.1 | 3.6 |  |
+| audio.cpp | 686 | — | 62 | 0.035 | 3.60 | 0.94 | 0.174 | 3.3 | 3.4 | 3.4 |  |
+| CrispASR | 1934 | — | 1888 | 0.013 | 3.75 | 0.94 | 0.389 | 3.2 | 4.4 | 3.6 |  |
 
 ### MioTTS
 
-**精度が落ちない中で最も速いのは、GPU は mio-tts-cpp（797 ms）。** CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。
+**精度が落ちない中で最も速いのは、GPU は audio.cpp（775 ms）。** CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | mio-tts-cpp（0.1B） | 797 | 736 | 833 ＊ | 0.017 | 2.23 | 0.186 | 4.9 | 1.3 | 1.2 |  |
 | CrispASR | 1637 | — | 1342 | 0.065 | 1.24 | 0.325 | 1.6 | 1.5 | 0.9 | 0.6B・温度 0.8 |
-| audio.cpp | 807 | — | 764 ＊ | 0.005 | 3.28 | 0.194 | 3.6 | 3.9 | 1.8 | 1.7B・クローン |
+| audio.cpp | 775 | — | 744 ＊ | 0.007 | 3.30 | 0.189 | 3.4 | 4.0 | 1.8 | 1.7B・クローン |
 
 ### Confucius4-TTS（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は audio.cpp（2.6 秒）。** 日本語は読みが大きく崩れた。
+**精度が落ちない中で最も速いのは、GPU は audio.cpp（2.9 秒）。** 日本語は読みが大きく崩れた。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| audio.cpp | 2568 | — | 2339 | 0.389 | 2.84 | 0.96 | 0.692 | 9.4 | 7.1 | 4.3 |  |
-| CrispASR | 28309 | — | 26715 | 0.410 | 2.87 | 0.95 | 7.460 | 16.6 | 3.1 | 1.7 |  |
+| audio.cpp | 2852 | — | 2834 | 0.429 | 3.66 | 0.95 | 0.728 | 10.0 | 7.2 | 3.9 |  |
+| CrispASR | 31792 | — | 29847 | 0.409 | 3.71 | 0.94 | 8.462 | 19.8 | 3.1 | 1.7 |  |
 
 ### Fish Audio S2 Pro（クローン）
 
-**GPU は audio.cpp（2.3 秒）。**
+**GPU は audio.cpp（2.4 秒）。**
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| audio.cpp | 2304 | — | 91 | 0.004 | 3.85 | 0.96 | 0.666 | 8.9 | 6.9 | 7.4 |  |
+| audio.cpp | 2419 | — | 112 | 0.000 | 3.93 | 0.96 | 0.670 | 9.2 | 5.9 | 7.2 |  |
 
 ### Higgs Audio TTS 3 4B（クローン）
 
-**GPU は audio.cpp（1.3 秒）。**
+**GPU は audio.cpp（965 ms）。**
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| audio.cpp | 1292 | — | 205 | 0.004 | 4.01 | 0.95 | 0.329 | 6.3 | 5.0 | 5.4 |  |
+| audio.cpp | 965 | — | 207 | 0.004 | 4.10 | 0.95 | 0.259 | 6.8 | 5.1 | 5.5 |  |
 
 ### OuteTTS 1.0 1B（クローン）
 
-**GPU は audio.cpp（23.1 秒）。**
+**GPU は audio.cpp（23.1 秒）。** 新しい参照音声では音声の終わりが出ず止まらなくなったので、前の参照音声（音割れあり）での値。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -677,11 +677,11 @@
 
 ### GPT-SoVITS v2ProPlus（クローン）
 
-**GPU・CPU とも GPT-SoVITS（2.1 秒・4.0 秒）。** 学習なしのクローンで自然さの推定値が高いが、1 文 2 秒ほどかかる。
+**GPU・CPU とも GPT-SoVITS（1.3 秒・3.0 秒）。** 学習なしで声を真似られる。1 文 1.3 秒ほどかかるが、逐次に作れるので最初の声は 309 ms で出る。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GPT-SoVITS（PyTorch） | 2084 | 4036 | 382 | 0.011 | 3.88 | 0.96 | 0.458 | 12.2 | 2.1 | 3.8 |  |
+| GPT-SoVITS（PyTorch） | 1327 | 3022 | 309 | 0.008 | 3.65 | 0.96 | 0.309 | 11.0 | 2.2 | 3.6 |  |
 
 ### Qwen3-TTS 1.7B VoiceDesign（声を文章で指定）
 
@@ -721,21 +721,21 @@
 
 ### Ming-3.0-tts 0.5B（クローン）
 
-**GPU は Ming-3.0-tts（4.4 秒）。** 読みとクローンは正確だが、実時間より遅い。
+**GPU は Ming-3.0-tts（4.2 秒）。** 読みとクローンは正確だが、実時間より遅い。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Ming-3.0-tts（PyTorch・BF16） | 4420 | — | 3899 ＊ | 0.002 | 2.96 | 0.96 | 1.341 | 9.6 | 3.3 | 2.9 | 数字などの正規化なし |
+| Ming-3.0-tts（PyTorch・BF16） | 4227 | — | 3932 ＊ | 0.004 | 3.71 | 0.94 | 1.041 | 7.9 | 3.2 | 2.6 | 数字などの正規化なし |
 
 ### Sarashina2.2-TTS（クローン）
 
-**精度が落ちない中で最も速いのは、GPU は llama.cpp b13375 + PyTorch（666 ms）。** 読みが正確で、声の近さも高い。公式の PyTorch は 1 文 3 秒以上かかるが、言語モデルだけを llama.cpp に替えると、質は同じまま 4 倍以上速くなる。残りの時間の多くは、音を作る部分（PyTorch）。非商用。
+**精度が落ちない中で最も速いのは、GPU は llama.cpp b13375 + PyTorch（701 ms）。** 読みが正確で、声の近さも高い。公式の PyTorch は 1 文 3 秒以上かかるが、言語モデルだけを llama.cpp に替えると、質は同じまま 4 倍以上速くなる。残りの時間の多くは、音を作る部分（PyTorch）。非商用。
 
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | 話者の近さ | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| sarashina-tts（PyTorch・transformers） | 3219 | — | 3013 ＊ | 0.002 | 3.71 | 0.96 | 0.662 | 18.5 | 4.1 | 5.4 | 透かしの処理を含む |
-| llama.cpp b13375 + PyTorch（Q8_0） | 692 | — | 664 ＊ | 0.000 | 3.74 | 0.96 | 0.157 | 16.8 | 3.6 | 4.4 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
-| llama.cpp b13375 + PyTorch（Q4_K_M） | 666 | — | 674 ＊ | 0.002 | 3.65 | 0.96 | 0.135 | 16.7 | 3.3 | 4.2 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
+| sarashina-tts（PyTorch・transformers） | 3519 | — | 3370 ＊ | 0.007 | 4.08 | 0.95 | 0.697 | 17.2 | 4.0 | 5.3 | 透かしの処理を含む |
+| llama.cpp b13375 + PyTorch（Q8_0） | 758 | — | 720 ＊ | 0.004 | 4.13 | 0.94 | 0.167 | 16.1 | 3.5 | 4.3 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
+| llama.cpp b13375 + PyTorch（Q4_K_M） | 701 | — | 683 ＊ | 0.004 | 4.09 | 0.95 | 0.157 | 16.0 | 3.3 | 4.1 | 言語モデルだけ GGUF（有志の変換）。ほかは公式のまま |
 
 ### Phonon 40M ja（付属の声）
 
@@ -917,12 +917,12 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Irodori-TTS v4 Small | speech.cpp（Vulkan） | 439 | 439 / 431 | 535 | 571 | ほぼまとめて届く |
 | Irodori-TTS v4 Small | audio.cpp | 302 | 302 / 306 | 604 | 394 | ほぼまとめて届く |
 | Irodori-TTS v5 Small | speech.cpp v0.16.0（Vulkan） | 531 | 531 / 523 | 613 | 632 | ほぼまとめて届く・同じキャプション・40 ステップ |
-| Irodori-TTS v5 Small MF（クローン） | speech.cpp v0.16.0（Vulkan） | 68 | 68 / 66 | 140 | 161 | 逐次に届く・Q8_0 |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step（v0.19.0・Vulkan） | 71 | 71 / 68 | 146 | 164 | 逐次に届く・Q8_0 |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w768（v0.19.0・Vulkan） | 64 | 64 / 62 | 100 | 121 | ほぼまとめて届く・Q8_0 |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w384（v0.19.0・Vulkan） | 63 | 63 / 61 | 86 | 101 | ほぼまとめて届く・Q8_0 |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step（v0.19.0・Vulkan） | 47 | 47 / 46 | 127 | 138 | 逐次に届く・Q8_0 |
-| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（v0.19.0・Vulkan） | 38 | 38 / 37 | 58 | 78 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small MF（クローン） | speech.cpp v0.16.0（Vulkan） | 71 | 71 / 68 | 147 | 169 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step（v0.19.0・Vulkan） | 73 | 73 / 69 | 148 | 165 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w768（v0.19.0・Vulkan） | 66 | 66 / 62 | 105 | 119 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w384（v0.19.0・Vulkan） | 64 | 64 / 60 | 84 | 99 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step（v0.19.0・Vulkan） | 47 | 47 / 46 | 125 | 145 | 逐次に届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（v0.19.0・Vulkan） | 39 | 39 / 37 | 59 | 75 | ほぼまとめて届く・Q8_0 |
 | Irodori-TTS v4.1 Small MF | speech.cpp（Vulkan） | 57 | 57 / 57 | 146 | 165 | 逐次に届く |
 | Irodori-TTS v4.1 Small MF | audio.cpp | 125 | 125 / 125 | 420 | 207 | 逐次に届く |
 | Irodori-TTS v4.1 Anime | audio.cpp | 305 | 305 / 304 | 597 | 390 | ほぼまとめて届く |
@@ -931,29 +931,29 @@ TTS は上と同じ 20 文をストリーミングで要求した（[tts/scripts
 | Irodori-TTS 500M v3 | CrispASR | 1718 | 1718 / 1783 | 1784 | 1800 | ほぼまとめて届く |
 | Irodori-TTS 600M v3 VoiceDesign | audio.cpp | 280 | 280 / 280 | 576 | 366 | 逐次に届く |
 | Irodori-TTS 600M v3 VoiceDesign | CrispASR | 1769 | 1769 / 1848 | 1850 | 1887 | ほぼまとめて届く・Q4_K |
-| Qwen3-TTS 0.6B Base（クローン） | audio.cpp | 40 | 83 / 91 | 691 | 612 | 逐次に届く |
-| Qwen3-TTS 0.6B Base（クローン） | CrispASR | 114 | 114 / 114 | 937 | 1036 | 逐次に届く |
+| Qwen3-TTS 0.6B Base（クローン） | audio.cpp | 43 | 144 / 159 | 620 | 584 | 逐次に届く |
+| Qwen3-TTS 0.6B Base（クローン） | CrispASR | 116 | 117 / 128 | 881 | 721 | 逐次に届く |
 | Qwen3-TTS 0.6B CustomVoice（Ono_Anna） | speech.cpp（Vulkan） | 14 | 81 / 89 | 546 | 604 | 逐次に届く |
 | Qwen3-TTS 0.6B CustomVoice（Ono_Anna） | CrispASR | 112 | 114 / 153 | 1132 | 869 | 逐次に届く |
-| Qwen3-TTS 1.7B Base（クローン） | audio.cpp | 44 | 93 / 106 | 760 | 679 | 逐次に届く |
-| Qwen3-TTS 1.7B Base（クローン） | CrispASR | 123 | 123 / 125 | 925 | 756 | 逐次に届く |
+| Qwen3-TTS 1.7B Base（クローン） | audio.cpp | 48 | 161 / 189 | 731 | 680 | 逐次に届く |
+| Qwen3-TTS 1.7B Base（クローン） | CrispASR | 128 | 128 / 141 | 996 | 824 | 逐次に届く |
 | Qwen3-TTS 1.7B CustomVoice（Ono_Anna） | speech.cpp（Vulkan） | 19 | 32 / 32 | 577 | 620 | 逐次に届く |
 | Qwen3-TTS 1.7B CustomVoice（Ono_Anna） | audio.cpp | 23 | 71 / 70 | 719 | 635 | 逐次に届く |
 | Qwen3-TTS 1.7B CustomVoice（Ono_Anna） | CrispASR | 118 | 118 / 120 | 1030 | 820 | 逐次に届く |
 | OmniVoice | audio.cpp | 306 | 306 / 319 | 321 | 363 | ほぼまとめて届く |
 | OmniVoice | CrispASR | 445 | 445 / 459 | 459 | 508 | ほぼまとめて届く |
-| CosyVoice3 0.5B（クローン・カタカナで入力） | CosyVoice（公式・PyTorch） | 2675 | 2675 / 2683 | 2761 | 3337 | ほぼまとめて届く |
-| CosyVoice3 0.5B（クローン・カタカナで入力） | CrispASR | 399 | 399 / 417 | 418 | 450 | ほぼまとめて届く・LLM は Q4_K |
-| MOSS-TTS-Nano（クローン） | audio.cpp | 17 | 18 / 20 | 338 | 229 | 逐次に届く |
-| MOSS-TTS-Local v1.5（クローン） | CrispASR | 1286 | 1286 / 1372 | 1373 | 1364 | ほぼまとめて届く |
-| VoxCPM2（クローン） | audio.cpp | 58 | 58 / 58 | 763 | 781 | 逐次に届く |
-| VoxCPM2（クローン） | CrispASR | 1327 | 1327 / 1309 | 1310 | 1368 | ほぼまとめて届く |
+| CosyVoice3 0.5B（クローン・カタカナで入力） | CosyVoice（公式・PyTorch） | 3427 | 3427 / 3476 | 3518 | 3473 | ほぼまとめて届く |
+| CosyVoice3 0.5B（クローン・カタカナで入力） | CrispASR | 522 | 522 / 544 | 544 | 570 | ほぼまとめて届く・LLM は Q4_K |
+| MOSS-TTS-Nano（クローン） | audio.cpp | 17 | 19 / 20 | 274 | 190 | 逐次に届く |
+| MOSS-TTS-Local v1.5（クローン） | CrispASR | 1246 | 1246 / 1349 | 1349 | 1461 | ほぼまとめて届く |
+| VoxCPM2（クローン） | audio.cpp | 62 | 62 / 62 | 697 | 686 | 逐次に届く |
+| VoxCPM2（クローン） | CrispASR | 1888 | 1888 / 1892 | 1892 | 1934 | ほぼまとめて届く |
 | MioTTS | CrispASR | 1342 | 1342 / 1578 | 1579 | 1637 | ほぼまとめて届く・0.6B・温度 0.8 |
-| Confucius4-TTS（クローン） | audio.cpp | 2339 | 2339 / 2508 | 2509 | 2568 | ほぼまとめて届く |
-| Confucius4-TTS（クローン） | CrispASR | 26715 | 26715 / 28207 | 28208 | 28309 | ほぼまとめて届く |
-| Fish Audio S2 Pro（クローン） | audio.cpp | 91 | 91 / 115 | 2433 | 2304 | 逐次に届く |
-| Higgs Audio TTS 3 4B（クローン） | audio.cpp | 183 | 205 / 214 | 1075 | 1292 | 逐次に届く |
-| GPT-SoVITS v2ProPlus（クローン） | GPT-SoVITS（PyTorch） | 382 | 382 / 570 | 1244 | 2084 | 逐次に届く |
+| Confucius4-TTS（クローン） | audio.cpp | 2834 | 2834 / 2858 | 2859 | 2852 | ほぼまとめて届く |
+| Confucius4-TTS（クローン） | CrispASR | 29847 | 29847 / 31619 | 31620 | 31792 | ほぼまとめて届く |
+| Fish Audio S2 Pro（クローン） | audio.cpp | 112 | 112 / 136 | 2586 | 2419 | 逐次に届く |
+| Higgs Audio TTS 3 4B（クローン） | audio.cpp | 185 | 207 / 200 | 997 | 965 | 逐次に届く |
+| GPT-SoVITS v2ProPlus（クローン） | GPT-SoVITS（PyTorch） | 309 | 309 / 465 | 1008 | 1327 | 逐次に届く |
 | Qwen3-TTS 1.7B VoiceDesign（声を文章で指定） | audio.cpp | 24 | 25 / 40 | 753 | 710 | 逐次に届く・説明：落ち着いた若い女性の声 |
 | LFM2.5-Audio-1.5B-JP（TTS） | audio.cpp | 22 | 51 / 54 | 331 | 328 | 逐次に届く |
 | ZONOS3-Mini | audio.cpp | 61 | 88 / 97 | 240 | 225 | 逐次に届く |

@@ -110,7 +110,7 @@ ninja -C build-win irodori-cpu
 .venv-tts/Scripts/python benchmarks/tts/scripts/smoke_runtimes.py crispasr-supertonic-3
 ```
 
-- 声をクローンする TTS の参照音声は `data/voices/ref_ja.wav`（Common Voice 8.0 の 1 発話・CC0）と書き起こし `ref_ja.txt`。Qwen3-TTS の Base には 24 kHz の `ref_ja_24k.wav` を使う
+- 声をクローンする TTS の参照音声は [data/voices](../data/voices/README.md) にある。アプリと例は `default`、測定は `bench`。Qwen3-TTS の Base などには 24 kHz の `_24k.wav` を使う
 - 結果には読み込み時間（`load_s`）・GPU のメモリの増え方の最大（`gpu_mem_mb`）・RAM の最大（`ram_mb`、子プロセスを含む）も入る（`runtimes/memwatch.py`）
 
 ### ストリーミングの呼び方

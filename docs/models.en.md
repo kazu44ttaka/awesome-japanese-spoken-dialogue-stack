@@ -134,30 +134,30 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch, JVNV voice](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 121 | **0.000** | 3.46 | 64 | [speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 161 | 0.002 | 3.11 | 68 | [speech.cpp 0.16.0, Q8_0, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 0.002 | 3.90 | 66 | [speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 169 | **0.000** | 3.79 | 71 | [speech.cpp 0.16.0, Q8_0, cloning](../benchmarks/2026-11-runtimes.md) |
 | [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | 0.004 | 3.46 | **24** | [ptts, CPU, 8 threads, q8](../benchmarks/2026-11-runtimes.md) |
 | [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 328 | 0.007 | 3.63 | 51 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp, automatic voice](../benchmarks/2026-11-runtimes.md) |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 0.004 | 3.85 | 398 ＊ | [engine](../benchmarks/tts/2026-11-tts.md) |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 450 | 0.013 | 3.39 | 399 | [CrispASR, katakana](../benchmarks/2026-11-runtimes.md) |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 570 | 0.013 | 3.90 | 522 | [CrispASR, katakana](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0, 40 steps](../benchmarks/2026-11-runtimes.md) |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 679 | 0.005 | 4.00 | 92 | [audio.cpp, 1.7B Base, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 692 | **0.000** | 3.74 | 664 ＊ | [llama.cpp (Q8_0) + PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 680 | 0.011 | 4.04 | 161 | [audio.cpp, 1.7B Base, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 701 | 0.004 | 4.09 | 683 ＊ | [llama.cpp (Q4_K_M) + PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | 47 | [CPU, 8 threads, 6 layers, CC BY version](../benchmarks/2026-11-runtimes.md) |
+| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 775 | 0.007 | 3.30 | 744 ＊ | [audio.cpp, 1.7B, cloning](../benchmarks/2026-11-runtimes.md) |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ server](../benchmarks/tts/2026-11-tts.md) |
-| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 806 | 0.005 | 3.28 | 764 ＊ | [audio.cpp, 1.7B, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 910 | 0.011 | 1.60 | 905 ＊ | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 1292 | 0.004 | 4.01 | 205 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 965 | 0.004 | 4.10 | 207 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 1327 | 0.008 | 3.65 | 309 | [PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1334 | **0.000** | 3.45 | 1474 ＊ | [PyTorch, 40 steps](../benchmarks/tts/2026-11-tts.md) |
-| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1364 | 0.006 | 3.85 | 1286 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
-| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1368 | 0.011 | 3.66 | 1327 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 2084 | 0.011 | 3.88 | 382 | [PyTorch, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2304 | 0.004 | 3.85 | 91 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1461 | 0.005 | 3.67 | 1246 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1934 | 0.013 | 3.75 | 1888 | [CrispASR, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2419 | **0.000** | 3.93 | 112 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
-| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2568 | 0.389 | 2.84 | 2338 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
-| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4420 | 0.002 | 2.96 | 3899 ＊ | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2852 | 0.429 | 3.66 | 2834 | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
+| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4227 | 0.004 | 3.71 | 3932 ＊ | [PyTorch, BF16, cloning](../benchmarks/2026-11-runtimes.md) |
 | [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp, cloning](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
@@ -181,14 +181,14 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | Alibaba (Qwen) | multilingual | PyTorch, audio.cpp, speech.cpp, CrispASR | 0.6B / 1.7B | Apache-2.0 | yes |
 | [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | dedicated | PyTorch (transformers / vLLM), llama.cpp (language model only, community GGUF) | 0.5B LLM plus decoder (3.8 GB weights) | Sarashina Model NonCommercial License | no |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104 (fine-tuned from Kyutai Pocket TTS) | dedicated | PyTorch (pocket-tts), CPU | 110M (6 layers) / 336M (24 layers) | CC-BY-4.0 (-cc) / CC-BY-NC-4.0 (plain) | yes |
-| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | dedicated | C++ / GGML (no Python) | ~489 MB (0.1B Q8 + codec) | MIT (code; the MioTTS models are Apache-2.0) | yes |
 | [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | dedicated | audio.cpp, CrispASR | 0.6B / 1.7B (+ MioCodec) | Apache-2.0 (MioCodec is MIT) | yes |
+| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | dedicated | C++ / GGML (no Python) | ~489 MB (0.1B Q8 + codec) | MIT (code; the MioTTS models are Apache-2.0) | yes |
 | [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | KittenML (Stellon Labs) | multilingual | kittenml (PyTorch, vLLM) | ~1 GB weights | Stellon Labs Community License (commercial use requires registration, under USD 1M annual revenue and funding, attribution required) | conditional |
 | [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | Boson AI | multilingual | PyTorch, audio.cpp | 4B | Research and non-commercial license | no |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | RVC-Boss | multilingual | PyTorch | v2ProPlus (~1.4 GB of weights) | MIT | yes |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | Aratako | dedicated | PyTorch, audio.cpp, speech.cpp | ~2.9 GB (runtime VRAM 3.6 GB) | MIT (code and model) | yes |
 | [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | OpenMOSS | multilingual | PyTorch, CrispASR, audio.cpp | — | Apache-2.0 | yes |
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | OpenBMB | multilingual | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | yes |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | RVC-Boss | multilingual | PyTorch | v2ProPlus (~1.4 GB of weights) | MIT | yes |
 | [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | Fish Audio | multilingual | PyTorch, audio.cpp | 4B (weights ~11 GB, VRAM 24 GB +) | Model: Fish Audio Research License (non-commercial; commercial use needs a separate licence). Code: Fish Audio Community License (commercial use under USD 500K annual revenue) | no |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | multilingual | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | yes |
 | [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | NetEase Youdao | multilingual | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | yes |
@@ -202,31 +202,31 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **VOICEVOX**: The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). voicevox_core 0.17.1 adds streaming synthesis (needs the new VVM format), but a sentence already takes ~50 ms so first audio is no earlier. Terms differ per voice
 - **Supertonic3**: Highest UTMOS. Set 4-8 threads for the Python ONNX build on CPU. Development ended 2026-07
 - **Style-Bert-VITS2**: Fast and accurate (~1.3 s per sentence even on CPU). Voice and UTMOS depend on the trained model; AivisSpeech uses the same family
-- **Irodori-TTS v5 Small PDD (4-step / 2-step)**: Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 121 ms per sentence, faster than MF (161 ms) with a higher UTMOS (3.46 vs 3.11). The fastest, 2-step with w384, takes 78 ms and 38 ms to first audio (UTMOS 3.24). 2.0 GB GPU
-- **Irodori-TTS v5 Small MF**: Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 225 ms per sentence, UTMOS 3.33, 5.4 GB GPU; speech.cpp: 161 ms, 1.9 GB. On CPU alone, irodori-cpu takes 241 ms per sentence (speech.cpp on CPU: 4.1 s)
+- **Irodori-TTS v5 Small PDD (4-step / 2-step)**: Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 119 ms per sentence, faster than MF (169 ms) with a slightly higher UTMOS (3.90 vs 3.79). The fastest, 2-step with w384, takes 75 ms and 39 ms to first audio (UTMOS 3.64). 2.0 GB GPU
+- **Irodori-TTS v5 Small MF**: Released 2026-12-10. v5 distilled with MeanFlow to 4 steps. The voice comes from reference audio and cannot be described in words. PyTorch: 276 ms per sentence, 5.3 GB GPU; speech.cpp: 169 ms, 1.9 GB. On CPU alone, irodori-cpu takes 248 ms per sentence (speech.cpp on CPU: 3.8 s)
 - **ZONOS3-Mini**: Fast, but no number normalisation, so years and similar numbers are misread. ~225 ms per sentence with audio.cpp, 88 ms to first audio
 - **Phonon 40M ja**: Released 2026-12-09. A small model built on Pocket TTS and Mimi. 24 ms to first audio on CPU alone with ~0.3 GB RAM and near-perfect readings. Times are on CPU. One built-in voice. Non-commercial
 - **LFM2.5-Audio-1.5B-JP**: TTS mode of a speech-to-speech model; single voice. ~0.33 s per sentence with audio.cpp, 51 ms to first audio. Also usable as ASR with audio.cpp (CER 0.033-0.246), while CrispASR loops on phrases
 - **OmniVoice**: Multilingual cloning. ~1 s per sentence with PyTorch
 - **AivisSpeech**: Easy to install with accurate readings; time varies little with sentence length. ~1.8 s per sentence on CPU
-- **CosyVoice3 0.5B**: Pass Japanese as katakana (kanji input gives CER 0.44). ~3.3 s per sentence with official PyTorch
+- **CosyVoice3 0.5B**: Pass Japanese as katakana (kanji input gives CER 0.44). ~3.5 s per sentence with official PyTorch
 - **Irodori-TTS v5 Small**: Released 2026-12-07. Separate captions for voice and style, fine control with tags, and continuation. Slightly faster and more accurate than v4.1. Quantized builds halve GPU memory but are not faster. speech.cpp 0.16.0: 632 ms per sentence, 2.0 GB GPU
-- **Qwen3-TTS (0.6B / 1.7B)**: Voice instructions, design and cloning. 8-9 s per sentence with official PyTorch; 32-81 ms to first audio with speech.cpp. VoiceDesign (voice from a description) takes 0.71 s per sentence with audio.cpp, 25 ms to first audio
-- **Sarashina2.2-TTS**: Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.96). 3.2 s per sentence with the official PyTorch code, 0.69 s when only the language model runs on llama.cpp (community GGUF). Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only
+- **Qwen3-TTS (0.6B / 1.7B)**: Voice instructions, design and cloning. 6-8 s per sentence with official PyTorch; 32-81 ms to first audio with speech.cpp. VoiceDesign (voice from a description) takes 0.71 s per sentence with audio.cpp, 25 ms to first audio
+- **Sarashina2.2-TTS**: Released 2026-04-28. Japanese-centric cloning from a few seconds of audio. Accurate readings and high speaker similarity (0.95). 3.5 s per sentence with the official PyTorch code, 0.70 s when only the language model runs on llama.cpp (community GGUF). Output carries an inaudible watermark. Its successor, Sarashina3.2 TTS, is API-only
 - **Pocket TTS ja**: 47 ms to first audio on CPU alone with near-perfect readings. Time per sentence is on CPU. The 24-layer model is slower with lower UTMOS
-- **mio-tts-cpp**: Pure C++ with a small footprint; ~0.7 s per sentence even on CPU. Normalise numbers first; may append extra words
 - **MioTTS (0.6B / 1.7B)**: Larger versions of the mio-tts-cpp model. Set temperature 0.8 for the CrispASR 0.6B (the default 0 runs on)
+- **mio-tts-cpp**: Pure C++ with a small footprint; ~0.7 s per sentence even on CPU. Normalise numbers first; may append extra words
 - **Kitten TTS 2**: Four Japanese voices with accurate readings. Slow with torch, ~0.9 s per sentence with audio.cpp
 - **Higgs Audio TTS 3 4B**: Accurate readings when cloning. Non-commercial
-- **Irodori-TTS v4.1 Small**: Voice design from a caption, plus cloning. ~0.8 s with the official fast setting (6 steps, sway). With audio.cpp, v4 Small takes ~0.4 s and v4.1 Small MF ~0.2 s
-- **MOSS-TTS-Local v1.5**: 9 GB of GPU memory; audio.cpp grows to 11.6 GB and takes ~10 s per sentence
-- **VoxCPM2**: Cloning in 30 languages. audio.cpp is faster (~0.8 s) but CER 0.068
 - **GPT-SoVITS**: Zero-shot cloning from ~5 s of reference audio (speaker similarity 0.96)
+- **Irodori-TTS v4.1 Small**: Voice design from a caption, plus cloning. ~0.8 s with the official fast setting (6 steps, sway). With audio.cpp, v4 Small takes ~0.4 s and v4.1 Small MF ~0.2 s
+- **MOSS-TTS-Local v1.5**: 9 GB of GPU memory; audio.cpp grows to 11.6 GB and takes ~10 s per sentence. With CrispASR the voice only loosely matches the reference (speaker similarity 0.67)
+- **VoxCPM2**: Cloning in 30 languages. audio.cpp is faster (~0.7 s) but CER 0.035
 - **Fish Audio S2 Pro**: The PyTorch release does not fit a 12 GB GPU, but audio.cpp (Q8_0) runs it
 - **MOSS-TTS-Nano**: 0.1B model that runs on CPU. Frequent kanji misreadings
 - **Confucius4-TTS**: Japanese readings broke down (also with CrispASR)
-- **Ming-3.0-tts 0.5B**: Accurate readings and close cloning (speaker similarity 0.96), but ~4.4 s per sentence (RTF 1.3), slower than real time
-- **OuteTTS 1.0 1B**: Slow with audio.cpp (~23 s per sentence)
+- **Ming-3.0-tts 0.5B**: Accurate readings and close cloning (speaker similarity 0.94), but ~4.2 s per sentence (RTF 1.04), slightly slower than real time
+- **OuteTTS 1.0 1B**: Slow with audio.cpp (~23 s per sentence). Generation ran on with the new reference voice, so these values use the old, clipped one
 - **Tsukasa Speech**: Very fast (RTF 0.015), anime style. Non-commercial; hard to install
 - **Kokoro-82M**: Japanese phonemisation broke down; not usable
 

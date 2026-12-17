@@ -167,7 +167,8 @@ TTS_GROUPS = [
 
 
 # GPU では測っていない構成 → CPU の結果の名前（表の CPU の欄に入れる）
-TTS_CPU_NAME = {"supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
+TTS_CPU_NAME = {"irodori": "",  # CPU は未測定（irodori-cpu は別の実行系の結果なので、拾わないようにする）
+                "supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
                 "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja",
                 "irodori-cpu": "irodori-cpu", "irodori-cpu-f32": "irodori-cpu-f32", "irodori-cpu-win": "irodori-cpu-win", "irodori-cpu-win-f32": "irodori-cpu-win-f32"}
 TTS_CPU_ONLY = {"irodori-cpu", "irodori-cpu-f32", "irodori-cpu-win", "irodori-cpu-win-f32", "supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
@@ -232,19 +233,20 @@ ASR_NOTE = {
 TTS_NOTE = {
     "VOICEVOX（四国めたん）": "0.17.1 からストリーミングできるが、1 文がもともと約 50 ms なので短い文ではほとんど早まらない。",
     "Irodori-TTS v5 Small": "torchao の量子化版は GPU メモリが約半分になるが、速くはならない。",
-    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。",
-    "Irodori-TTS v5 Small PDD（DeNA・クローン）": "DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（161 → 121 ms）、自然さの推定値も高い（3.11 → 3.46）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。",
+    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。Windows 用のビルドの int8 はさらに速い（248 ms）が、自動の比較からは外れている（声は正しく読めているのに、採点用の ASR が 1 文の片方を聞き落として CER が 0.020 になったため）。",
+    "Irodori-TTS v5 Small PDD（DeNA・クローン）": "DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（169 → 119 ms）、自然さの推定値も少し高い（3.79 → 3.90）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。",
     "Irodori-TTS v4.1 Small MF": "CPU では 1 文 4 秒以上かかり、対話には向かない。",
-    "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
-    "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 8〜9 秒。ggml の実行系で 10 倍以上速くなる。",
+    "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。",
+    "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。",
     "CosyVoice3 0.5B（クローン・カタカナで入力）": "日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。",
     "MOSS-TTS-Nano（クローン）": "audio.cpp は 10 倍速いが、もともと多い漢字の読み間違いがさらに増える。",
-    "MOSS-TTS-Local v1.5（クローン）": "audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR。",
-    "VoxCPM2（クローン）": "audio.cpp のほうが速く、最初の声も早い（58 ms）が、読みの CER が悪い。",
+    "MOSS-TTS-Local v1.5（クローン）": "audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR だが、声はあまり似ない。audio.cpp の行は、前の参照音声（音割れあり）での値（メモリが足りず測り直していない）。",
+    "VoxCPM2（クローン）": "audio.cpp のほうが速く、最初の声も早い（62 ms）が、読みの CER が少し悪い。",
     "MioTTS": "CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。",
     "Confucius4-TTS（クローン）": "日本語は読みが大きく崩れた。",
+    "OuteTTS 1.0 1B（クローン）": "新しい参照音声では音声の終わりが出ず止まらなくなったので、前の参照音声（音割れあり）での値。",
     "Style-Bert-VITS2 JP-Extra": "声と自然さは学習したモデルで変わる。ここの値は例の声（JVNV）のもの。",
-    "GPT-SoVITS v2ProPlus（クローン）": "学習なしのクローンで自然さの推定値が高いが、1 文 2 秒ほどかかる。",
+    "GPT-SoVITS v2ProPlus（クローン）": "学習なしで声を真似られる。1 文 1.3 秒ほどかかるが、逐次に作れるので最初の声は 309 ms で出る。",
     "Qwen3-TTS 1.7B VoiceDesign（声を文章で指定）": "最初の声が出るのが特に早い。",
     "Kitten TTS 2": "audio.cpp で 3 倍以上速くなり、読みの正確さは同じ。",
     "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 8 倍速くなる。声は選べない。",
@@ -333,7 +335,9 @@ def tts_table() -> str:
         val = lambda d, k: d.get(k) if d else None  # noqa: E731
         # TTS は元の実装を測っていないモデルがあるので、最も正確な構成と比べる
         ref = min((val(r[i], "corpus_cer_kana") for r in res for i in (3, 4) if val(r[i], "corpus_cer_kana") is not None), default=None)
-        gpu, cpu = (_fastest([(_short_rt(r[1]), val(r[i], "mean_synth_ms"), val(r[i], "corpus_cer_kana")) for r in res], ref) for i in (3, 4))
+        # 読みが大きく崩れるモデル（CER 0.15 以上）では、わずかな CER の差で遅いほうを選ばないよう、1 割までの差は同じとみなす
+        slack = max(0.0, 0.1 * ref - TOL) if ref is not None else 0.0
+        gpu, cpu = (_fastest([(_short_rt(r[1]), val(r[i], "mean_synth_ms"), val(r[i], "corpus_cer_kana")) for r in res], None if ref is None else ref + slack) for i in (3, 4))
         over.append((model, gpu, cpu))
         sim_h, sim_l = ((" 話者の近さ |", "---:|") if clone else ("", ""))
         out += [_conclusion(gpu, cpu, TTS_NOTE.get(model, ""), len(rows) > 1) + "\n",
