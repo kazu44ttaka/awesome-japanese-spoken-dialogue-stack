@@ -197,6 +197,14 @@ def main() -> None:
     t_load = time.perf_counter()
     recognize = make_backend(args.backend, args)
     load_s = time.perf_counter() - t_load
+    import importlib.util
+
+    if importlib.util.find_spec("e2k") is None:
+        print("注意: e2k が無い環境なので、英字を読みに直さずに採点する（CER が悪く出る）。CER を載せるときは、"
+              "e2k のある環境で rescore.py を動かして採点し直す", file=sys.stderr)
+    if type(recognize).__name__ == "VenvASR":
+        print("注意: 別の環境の子プロセスで動いているので、時間に受け渡しの分（GPU の NeMo で 10〜20 ms）が入る。"
+              "速さを載せるときは、その環境の python でこのスクリプトを動かす", file=sys.stderr)
     for audio in audios[: max(1, args.warmup)]:  # ウォームアップ
         recognize(audio)
 

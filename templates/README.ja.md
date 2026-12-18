@@ -26,7 +26,7 @@
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
-| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
+| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.5（haas-asr）：1 発話 45 ms、会話にも強い<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
 | CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
@@ -39,6 +39,10 @@
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-19**
+- ASR：Haas-ja v1.5 と、その非公式の 4bit・三値圧縮版を追加
+- ASR：専用の環境で動くモデルの速さを測り直し（Kanaria の GPU は 57 → 53 ms など）
 
 **2026-12-17**
 - TTS：声を真似るモデルを、音割れのない参照音声で測り直し

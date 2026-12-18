@@ -27,7 +27,7 @@
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
-| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.0（speech.cpp）：1 発話 43 ms<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
+| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.5（haas-asr）：1 発話 45 ms、会話にも強い<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
 | CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
@@ -40,6 +40,10 @@
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-19**
+- ASR：Haas-ja v1.5 と、その非公式の 4bit・三値圧縮版を追加
+- ASR：専用の環境で動くモデルの速さを測り直し（Kanaria の GPU は 57 → 53 ms など）
 
 **2026-12-17**
 - TTS：声を真似るモデルを、音割れのない参照音声で測り直し
@@ -109,8 +113,9 @@
 |---|---:|---:|---:|---:|---:|---|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | △ | 可 | 会話・読み上げとも最上位級 |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | △ | 可 | 会話に強い。放送の音声では崩れる |
-| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | △ | 可 | CPU でも速く、会話に強い |
-| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 40 | 286 | 156 | △ | 不可 | 速くて会話に強い。句読点なし |
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 53 | 85 | 126 | △ | 可 | CPU でも速く、会話に強い |
+| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 45 | 348 | 167 | △ | 可 | v1.0 と同じ速さで、会話に強くなった |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 38 | 286 | 156 | △ | 不可 | 速くて会話に強い。句読点なし |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | △ | 可 | どの評価データでも上位。GPU でも遅め |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | ○ | 可 | 真のストリーミングで会話が最もよい |
 | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 109 | 231 | 155 | △ | 可 | Cohere Transcribe 2 の小型版 |

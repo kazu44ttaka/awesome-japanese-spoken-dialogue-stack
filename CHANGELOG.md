@@ -2,6 +2,16 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-19
+
+- ASR に Haas-ja v1.5（Third Intelligence、2026-12-18 公開、Apache-2.0）を追加。v1.0 と同じ速さ（GPU 45 ms）で、会話の CER が 0.123 → 0.088 に下がった。FLEURS は同じくらい（0.019 → 0.017）。ReazonSpeech は大きく悪い（0.036 → 0.126。主に正解の区切りの前後の声まで書き起こすため）
+- Haas-ja v1.5 の真のストリーミング（遅れ 0.8 秒の設定）も測った。会話 0.106、音素を話し終えてから文字が出るまでの中央値は 1025 ms
+- Haas-ja v1.5 の非公式の圧縮版（StudioYebisu）を追加。4bit 版は精度がほぼ同じで、GPU メモリは 3.9 → 1.5 GB。三値版は会話 0.137 と悪い
+- **速さの測り直し**：専用の環境で動くモデルの時間に、子プロセスとの受け渡しの分が入っていた（GPU の NeMo で約 10 ms）。その環境で直接動かして測り直した。認識した文字は同じ
+  - GPU：Kanaria v1.0（sherpa-onnx）57 → 53 ms、KLab-ASR v1.0（NeMo）48 → 38 ms、parakeet-ja-fazon 55 → 46 ms、Parakeet TDT-CTC 0.6B ja（NeMo）54 → 45 ms、ReazonSpeech NeMo v2（NeMo）348 → 300 ms など
+  - CPU：Parakeet CTC 1.1B ja 593 → 533 ms、parakeet-ja-fazon 380 → 348 ms、Cohere Transcribe 2（PyTorch）1448 → 1297 ms など
+  - [ASR の精度](benchmarks/asr/2026-11-3sets.md) のページの時間と、疑似ストリーミングの「音素から文字まで」は測り直していないので、専用の環境で動くモデルの値には受け渡しの分が残っている
+
 ## 2026-12-17
 
 - **参照音声の訂正**：声を真似る TTS の測定に使っていた録音は、音が割れていた。アプリと例の声を、MaAI-SDS の既定の声と同じ合成音声（音割れなし）に替えた

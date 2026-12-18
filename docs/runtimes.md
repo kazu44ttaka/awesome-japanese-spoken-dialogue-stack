@@ -105,6 +105,9 @@ ninja -C build-win irodori-cpu
 # ストリーミング（実時間で送る）
 .venv/Scripts/python benchmarks/asr/scripts/stream_asr.py --backend audiocpp-nemotron-streaming
 .venv-tts/Scripts/python benchmarks/tts/scripts/stream_tts.py --engine speechcpp-qwen3-tts-0.6b-customvoice
+# 専用の環境で動くモデルの速さは、その環境の python で測る（.venv から動かすと、子プロセスとの受け渡しの分が入る）
+.venv-haas/Scripts/python benchmarks/asr/scripts/eval_asr.py --manifest data/eval/timing100/manifest.json \
+    --backend haas-ja-v1.5 --device cuda --warmup 3 --out data/results/timing_gpu/haas-ja-v1.5.json
 # 動くかだけ確かめる（2 発話・2 文）
 .venv/Scripts/python benchmarks/asr/scripts/smoke_runtimes.py crispasr-haas-ja
 .venv-tts/Scripts/python benchmarks/tts/scripts/smoke_runtimes.py crispasr-supertonic-3

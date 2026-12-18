@@ -27,7 +27,7 @@ Models nearer the top left are both faster and better.
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
-| Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
+| Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.5 (haas-asr): 45 ms per utterance, strong on conversation<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
 | ASR on CPU only | Kanaria v1.0 (sherpa-onnx): 85 ms per utterance<br>ReazonSpeech k2-v2 (sherpa-onnx): 94 ms |
 | Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 62 ms from phoneme to text<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 94 ms |
@@ -40,6 +40,10 @@ Models nearer the top left are both faster and better.
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-19**
+- ASR: added Haas-ja v1.5 and its unofficial 4-bit and ternary compressions
+- ASR: re-measured the speed of models that run in their own environment (e.g. Kanaria on GPU 57 â†’ 53 ms)
 
 **2026-12-17**
 - TTS: re-measured the voice-cloning models with an unclipped reference voice
@@ -109,8 +113,9 @@ Main models, sorted by conversation CER. **[All models and all four test sets â†
 |---|---:|---:|---:|---:|---:|---|---|---|
 | [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 176 | 767 | 166 | pseudo | yes | Among the best on both conversation and read speech |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 165 | 2321 | 167 | pseudo | yes | Strong on conversation; degrades on broadcast speech |
-| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 57 | 85 | 126 | pseudo | yes | Fast even on CPU; strong on conversation |
-| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 40 | 286 | 156 | pseudo | no | Fast and strong on conversation; no punctuation |
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 53 | 85 | 126 | pseudo | yes | Fast even on CPU; strong on conversation |
+| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 45 | 348 | 167 | pseudo | yes | As fast as v1.0, much better on conversation |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 38 | 286 | 156 | pseudo | no | Fast and strong on conversation; no punctuation |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 639 | 1755 | 538 | pseudo | yes | High accuracy on every set; slow even on GPU |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1431 | 846 | 566 | yes | yes | Best true-streaming model on conversation |
 | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 109 | 231 | 155 | pseudo | yes | Small version of Cohere Transcribe 2 |

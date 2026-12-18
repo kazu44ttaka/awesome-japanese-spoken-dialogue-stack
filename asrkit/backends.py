@@ -96,6 +96,11 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("parakeet-ja-fazon", "parakeet-ja-fazon（NeMo・専用の環境）", "nemo", True),
     BackendInfo("klab-asr", "KLab-ASR v1.0（NeMo・専用の環境・非商用）", "nemo", True),
     BackendInfo("haas-ja-ternary", "Haas-ja v1.0 三値圧縮版（付属の PyTorch）", "pytorch", True),
+    # Haas-ja v1.5（2026-12-18・Apache-2.0）。同じ重みで一括の認識も真のストリーミングもできる
+    BackendInfo("haas-ja-v1.5", "Haas-ja v1.5（haas-asr・専用の環境）", "haas-asr", True),
+    BackendInfo("haas-ja-v1.5-stream", "Haas-ja v1.5（haas-asr・800 ms・真のストリーミング・専用の環境）", "haas-asr", True, True),
+    BackendInfo("haas-ja-v1.5-ternary", "Haas-ja v1.5 三値圧縮版（付属の PyTorch）", "pytorch", True),
+    BackendInfo("haas-ja-v1.5-q4", "Haas-ja v1.5 4bit 圧縮版（付属の PyTorch）", "pytorch", True),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -308,6 +313,8 @@ _VENV_MODELS = {
     "parakeet-ctc-1.1b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "reazonspeech-nemo-v2": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "parakeet-tdt-ctc-0.6b-ja": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    "haas-ja-v1.5": ("haas_asr", REPO / ".venv-haas" / "Scripts" / "python.exe"),
+    "haas-ja-v1.5-stream": ("haas_asr", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "haas-ja-dialogue": ("haas_asr", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "parakeet-tdt-ctc-0.6b-ja-dialogue": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
@@ -328,24 +335,45 @@ _GPU_VENV_MODELS = {
 
 
 class HaasASR:
-    """Third Intelligence の Haas-ja-v1.0（haas-asr。NeMo 2.7 と flash-linear-attention を使う）。
+    """Third Intelligence の Haas-ja（haas-asr。NeMo 2.7 と flash-linear-attention を使う）。CPU で動くのは v1.5 のコードから。
 
     公式は Linux 専用だが、Windows でも triton-windows を入れれば動く（別の環境 .venv-haas。apps/README.md）。
     1 回目の認識は Triton のカーネルを作るので 10 秒ほどかかる。
     """
 
-    def __init__(self, model_id: str, filename: str | None = None) -> None:
+    def __init__(self, model_id: str, filename: str | None = None, device: str = "cuda") -> None:
         import haas_asr
 
         if filename:  # リポジトリの .nemo（DeNA の対話版など）
             from huggingface_hub import hf_hub_download
 
             model_id = hf_hub_download(model_id, filename)
-        self.model = haas_asr.load_model(model_id)
+        self.model = haas_asr.load_model(model_id, device=device)
 
     def __call__(self, audio: np.ndarray) -> str:
         out = self.model.transcribe([np.ascontiguousarray(audio, dtype=np.float32)])
         return out[0].text.strip() if out else ""
+
+
+class HaasStreaming(HaasASR):
+    """Haas-ja-v1.5 の真のストリーミング（haas_asr.StreamSession）。
+
+    160 ms ずつ、右に 640 ms 待ってから文字を出す（公式の既定。計算を除いた遅れは 800 ms）。出した文字は変わらない。
+    """
+
+    def start(self) -> None:
+        import haas_asr
+
+        self.session = haas_asr.StreamSession(self.model, chunk=2, right=8)
+
+    def feed(self, audio: np.ndarray) -> str:
+        self.session.push(np.array(audio, dtype=np.float32))
+        while self.session.step():
+            pass
+        return self.session.text if self.session.decoded else ""
+
+    def finish(self) -> str:
+        return self.session.flush().strip()
 
 
 class NemoASR:
@@ -365,19 +393,24 @@ class NemoASR:
 
 
 class HaasTernary:
-    """Haas-ja-v1.0-Ternary（StudioYebisu。Haas-ja の重みを三値に圧縮した非公式版、167 MiB）。
+    """StudioYebisu の Haas-ja 圧縮版（非公式。v1.0 の三値 167 MiB、v1.5 の三値 168 MiB と 4bit 323 MiB）。
 
     付属の haas.py（PyTorch だけで動く）を、中身を確かめた版に固定して使う。重みは読み込むときに元の大きさへ展開されるので、
     小さいのはファイルだけ。精度は GPU が bf16、CPU は AVX-512 BF16 か AMX が無ければ fp32（配布元の既定）。
     """
 
-    REPO, REV = "StudioYebisu-ship-it/Haas-ja-v1.0-Ternary", "ca524571ffb88d048abf3fba3211e2e2d1fad9e4"
+    V10 = ("StudioYebisu-ship-it/Haas-ja-v1.0-Ternary", "ca524571ffb88d048abf3fba3211e2e2d1fad9e4")
+    V15 = ("StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit", "fcf26b08e09086a101995644c6d29cfc28cf9563")
 
-    def __init__(self, device: str, threads: int = 8) -> None:
+    def __init__(self, device: str, threads: int = 8, source: tuple[str, str] = V10,
+                 weights: str = "haas-ja-ternary.safetensors") -> None:
         import torch
         from huggingface_hub import snapshot_download
 
-        d = snapshot_download(self.REPO, revision=self.REV, allow_patterns=["haas.py", "packing.py", "*.safetensors"])
+        d = snapshot_download(source[0], revision=source[1],
+                              allow_patterns=["haas.py", "packing.py", "fetch_data.py", f"*{weights}"])
+        for m in ("haas", "packing", "fetch_data"):  # 版ごとに同じ名前の別のコードなので、前に読んだものを使わない
+            sys.modules.pop(m, None)
         sys.path.insert(0, d)
         try:
             import haas
@@ -387,7 +420,7 @@ class HaasTernary:
         self.torch, self.segments = torch, haas.segments
         if not device.startswith("cuda"):
             torch.set_num_threads(threads)
-        self.model = haas.Haas.load(Path(d) / "haas-ja-ternary.safetensors", device=device, dtype=haas.inference_dtype(device))
+        self.model = haas.Haas.load(next(Path(d).rglob(weights)), device=device, dtype=haas.inference_dtype(device))
 
     def __call__(self, audio: np.ndarray) -> str:
         wave = self.torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32))
@@ -989,6 +1022,8 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
         if importlib.util.find_spec("moonshine_voice") is None:
             return VenvASR(name, _VENV_MODELS[name][1], "cpu", threads)
         return MoonshineVoice(name.split("-")[2])
+    if name == "haas-ja-v1.5-stream":
+        return create(name, device, threads)
     if name in ("nemotron-nemo", "nemotron-nemo-dialogue"):
         cfg = dict((config if config is not None else load_config()).get("nemotron_nemo", {}))
         cfg["device"] = "cuda" if device.startswith("cuda") else "cpu"  # アプリで選んだデバイスを使う
@@ -1022,6 +1057,10 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "kanaria": lambda: KanariaONNX(threads, device=device),
         "parakeet-ja-fazon": lambda: NemoASR("FazonNexus/parakeet-ja-fazon", "parakeet-ja-fazon.nemo", device),
         "haas-ja-ternary": lambda: HaasTernary(device, threads),
+        "haas-ja-v1.5": lambda: HaasASR("third-intelligence/Haas-ja-v1.5", "Haas-ja-v1.5.nemo", device),
+        "haas-ja-v1.5-stream": lambda: HaasStreaming("third-intelligence/Haas-ja-v1.5", "Haas-ja-v1.5.nemo", device),
+        "haas-ja-v1.5-ternary": lambda: HaasTernary(device, threads, HaasTernary.V15),
+        "haas-ja-v1.5-q4": lambda: HaasTernary(device, threads, HaasTernary.V15, "haas-ja-q4.safetensors"),
         "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),

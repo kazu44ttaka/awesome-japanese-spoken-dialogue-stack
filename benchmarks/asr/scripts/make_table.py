@@ -21,6 +21,11 @@ from scoring import score_pair, summarize  # noqa: E402
 REPO = Path(__file__).resolve().parents[3]
 
 
+def num(d: dict, key: str, digits: int = 0) -> str:
+    """精度だけを測った結果（速さの欄が無い）は「—」にする。"""
+    return "—" if d.get(key) is None else f"{d[key]:.{digits}f}"
+
+
 def table(dataset: str) -> str:
     rows_out = []
     for path in sorted((REPO / "data" / "results" / dataset).glob("*.json")):
@@ -39,19 +44,19 @@ def table(dataset: str) -> str:
         lo, hi = s["ci95_corpus_cer_kana"]
         lines.append(
             f"| {name} | {d.get('device', '')} | {s['corpus_cer']:.3f} | {s['corpus_cer_nopunct']:.3f} | "
-            f"**{s['corpus_cer_kana']:.3f}**（{lo:.3f}〜{hi:.3f}） | {d['mean_ms']:.0f} | {d['p95_ms']:.0f} | {d['rtf']:.3f} |"
+            f"**{s['corpus_cer_kana']:.3f}**（{lo:.3f}〜{hi:.3f}） | {num(d, 'mean_ms')} | {num(d, 'p95_ms')} | {num(d, 'rtf', 3)} |"
         )
     return "\n".join(lines)
 
 
 def summary(datasets: list[str]) -> str:
     """評価セットごとの読みの CER と平均 ms を横に並べる。すべてのセットで測ったモデルだけを載せる。"""
-    per: dict[str, dict[str, tuple[float, float, str]]] = {}
+    per: dict[str, dict[str, tuple[float, str, str]]] = {}
     for ds in datasets:
         for path in sorted((REPO / "data" / "results" / ds).glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
             s = summarize([score_pair(r["ref"], r["hyp"]) for r in data["rows"]])
-            per.setdefault(path.stem, {})[ds] = (s["corpus_cer_kana"], data["mean_ms"], data.get("device", ""))
+            per.setdefault(path.stem, {})[ds] = (s["corpus_cer_kana"], num(data, "mean_ms"), data.get("device", ""))
     names = [n for n, v in per.items() if all(ds in v for ds in datasets)]
     ranks = {n: 0.0 for n in names}
     for ds in datasets:
@@ -62,7 +67,7 @@ def summary(datasets: list[str]) -> str:
     lines = [head, "|---|---|" + "---:|" * (2 * len(datasets) + 1)]
     for n in names:
         cers = " | ".join(f"{per[n][ds][0]:.3f}" for ds in datasets)
-        mss = " | ".join(f"{per[n][ds][1]:.0f}" for ds in datasets)
+        mss = " | ".join(f"{per[n][ds][1]}" for ds in datasets)
         lines.append(f"| {n} | {per[n][datasets[0]][2]} | {cers} | {ranks[n]:.1f} | {mss} |")
     return "\n".join(lines)
 

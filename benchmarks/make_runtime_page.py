@@ -25,6 +25,9 @@ ASR_GROUPS = [
     ("Haas-ja v1.0", [("haas-ja", "haas-asr（PyTorch・NeMo）", ""), ("speechcpp-haas-ja", "", ""),
                       ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "CrispASR v0.8.60", ""),
                       ("haas-ja-ternary", "三値圧縮版（PyTorch）", "非公式。ファイルは 167 MB だが、読み込むと元の大きさに展開される")]),
+    ("Haas-ja v1.5", [("haas-ja-v1.5", "haas-asr（PyTorch・NeMo）", ""),
+                      ("haas-ja-v1.5-q4", "4bit 圧縮版（PyTorch）", "非公式。ファイルは 339 MB"),
+                      ("haas-ja-v1.5-ternary", "三値圧縮版（PyTorch）", "非公式。ファイルは 176 MB")]),
     ("Haas-ja v1.0 対話版（DeNA）", [("haas-ja-dialogue", "haas-asr（PyTorch・NeMo）", ""),
                                   ("speechcpp-haas-ja-dialogue", "speech.cpp v0.14.0（Vulkan）", "")]),
     ("ReazonSpeech NeMo v2", [("reazonspeech-nemo-v2", "NeMo", ""), ("speechcpp-reazonspeech-nemo-v2", "", ""),
@@ -204,6 +207,7 @@ def load_s(d: dict | None) -> str:
 # 表の上に置く、モデルごとの結論（1〜2 文）。どの実行系が最も速いかは結果から自動で書くので、ここには書かない
 ASR_NOTE = {
     "Haas-ja v1.0": "元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。非公式の三値圧縮版は、ファイルが小さいだけで精度が落ち、速くもならない。",
+    "Haas-ja v1.5": "GPU の速さは v1.0 と同じで、会話の精度がはっきり上がった。非公式の 4bit 圧縮版は、精度がほぼ同じで GPU メモリが半分以下。三値圧縮版は、会話で何も出さないことが多い。",
     "Haas-ja v1.0 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
     "ReazonSpeech NeMo v2": "speech.cpp にすると、精度は同じまま NeMo の 3 倍以上速い。",
     "Parakeet TDT-CTC 0.6B ja": "話している途中の文字が最も早く出る（疑似ストリーミング）。",
@@ -376,6 +380,7 @@ STREAM_ASR = [
         ("audiocpp-haas-ja", "", "audiocpp-haas-ja", "2 秒の窓で認識し直す（右に 2 秒待つ）"),
         ("speechcpp-haas-ja", "", "speechcpp-haas-ja", "0.2 秒ごとに頭から認識し直す"),
         ("crispasr-haas-ja", "", "crispasr-haas-ja", "途中経過なし（終わりを送ってから 1 回認識）")]),
+    ("Haas-ja v1.5", [("haas-ja-v1.5-stream", "haas-asr（160 ms・GPU）", "haas-ja-v1.5", "真のストリーミング。右に 0.64 秒待つ")]),
     ("ReazonSpeech NeMo v2", [("speechcpp-reazonspeech-nemo-v2", "", "speechcpp-reazonspeech-nemo-v2", "0.2 秒ごとに頭から")]),
     ("Parakeet TDT-CTC 0.6B ja", [("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", "speechcpp-parakeet-tdt-ctc-0.6b-ja", "0.2 秒ごとに頭から")]),
     ("DeNA 対話版", [
@@ -414,7 +419,8 @@ def stream_asr_table() -> str:
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
-APP_LABEL = {"haas-ja-ternary": "三値圧縮版（PyTorch）", "fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
+APP_LABEL = {"haas-ja-ternary": "三値圧縮版（PyTorch）", "haas-ja-v1.5": "haas-asr", "haas-ja-v1.5-q4": "4bit 圧縮版（PyTorch）",
+             "haas-ja-v1.5-ternary": "三値圧縮版（PyTorch）", "fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
 

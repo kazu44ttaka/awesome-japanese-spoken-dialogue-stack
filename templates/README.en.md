@@ -26,7 +26,7 @@ Models nearer the top left are both faster and better.
 
 | Goal | Models (runtime) and rough numbers |
 |---|---|
-| Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.0 (speech.cpp): 43 ms per utterance<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
+| Fast, accurate ASR on GPU | KLab-ASR v1.0 (speech.cpp, non-commercial): 40 ms per utterance, strong on conversation<br>Haas-ja v1.5 (haas-asr): 45 ms per utterance, strong on conversation<br>Parakeet TDT-CTC 0.6B ja (speech.cpp): 42 ms |
 | ASR on CPU only | Kanaria v1.0 (sherpa-onnx): 85 ms per utterance<br>ReazonSpeech k2-v2 (sherpa-onnx): 94 ms |
 | Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 62 ms from phoneme to text<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 94 ms |
@@ -39,6 +39,10 @@ Models nearer the top left are both faster and better.
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-19**
+- ASR: added Haas-ja v1.5 and its unofficial 4-bit and ternary compressions
+- ASR: re-measured the speed of models that run in their own environment (e.g. Kanaria on GPU 57 → 53 ms)
 
 **2026-12-17**
 - TTS: re-measured the voice-cloning models with an unclipped reference voice

@@ -61,7 +61,8 @@ def _points(data: dict, plot: dict, lang: str) -> list[dict]:
         name = (r.get("plot_en") or r.get("plot") or r.get("name_en") or r["name"]) if lang == "en" else (r.get("plot") or r["name"])
         if plot["kind"] == "tts" and cpu:
             name = r.get("plot_cpu") or name
-        out.append({"x": x, "y": y, "name": name, "main": bool(r.get("main") or (cpu and r.get("plot_cpu"))), "ok": r.get("commercial") == "yes"})
+        out.append({"x": x, "y": y, "name": name, "main": bool(r.get("main") or (cpu and r.get("plot_cpu"))), "ok": r.get("commercial") == "yes",
+                    "show": r.get("plot_label", True)})
     sign = -1 if plot["yr"][0] > plot["yr"][1] else 1
     best = -math.inf
     for p in sorted(out, key=lambda p: (p["x"], -sign * p["y"])):
@@ -75,26 +76,46 @@ def _width(text: str, size: float) -> float:
     return sum(size * (1.0 if ord(c) > 0x2E7F else 0.34 if c in " .,()-/il|1:" else 0.62 if c.isupper() else 0.56) for c in text)
 
 
+def _end(p: dict, box: tuple) -> tuple[float, float]:
+    """引き出し線の、名前の側の端（名前の枠の中で、点に最も近いところ）。"""
+    return min(max(p["px"], box[0]), box[2]), min(max(p["py"], box[1]), box[3])
+
+
+def _crosses(p: dict, box: tuple, q: dict) -> bool:
+    """点 p から名前への引き出し線が、ほかの点 q の上を通るか。"""
+    (bx, by), x, y = _end(p, box), p["px"], p["py"]
+    n = (bx - x) ** 2 + (by - y) ** 2 or 1.0
+    k = min(1.0, max(0.0, ((q["px"] - x) * (bx - x) + (q["py"] - y) * (by - y)) / n))
+    return math.hypot(x + k * (bx - x) - q["px"], y + k * (by - y) - q["py"]) < q["r"] + 1
+
+
 def _place(pts: list[dict], size: float, lines: list[tuple]) -> None:
     """名前の置き場所を、ほかの名前・点・枠と重ならない候補から順に選ぶ（同じ入力なら必ず同じ結果になる）。"""
     dots = [(p["px"] - p["r"] - 2, p["py"] - p["r"] - 2, p["px"] + p["r"] + 2, p["py"] + p["r"] + 2) for p in pts]
     used: list[tuple] = []
     hit = lambda a, b: max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))  # noqa: E731
+    gap = lambda b, q: math.hypot(max(b[0] - q["px"], 0, q["px"] - b[2]), max(b[1] - q["py"], 0, q["py"] - b[3])) - q["r"]  # noqa: E731
     for i, p in sorted(((i, p) for i, p in enumerate(pts) if p["label"]), key=lambda t: (not t[1]["front"], t[1]["px"])):
         w, h, best = _width(p["name"], size), size * 1.15, None
         for rank, (dx, dy) in enumerate([(1, 0), (-1, 0), (0, -1), (0, 1), (1, -1), (1, 1), (-1, -1), (-1, 1), (1, -2), (1, 2), (-1, -2), (-1, 2), (0, -2), (0, 2),
-                                         (1, -3), (1, 3), (-1, -3), (-1, 3)]):
+                                         (1, -3), (1, 3), (-1, -3), (-1, 3), (1, 4), (-1, 4), (1, -4), (-1, -4),
+                                         (-2, 0), (2, 0), (-2, 1), (-2, -1), (2, 1), (2, -1), (-2, 2), (-2, -2)]):  # ±2 は少し離して引き出し線を付ける
             g = p["r"] + 5
-            x0 = p["px"] + g if dx == 1 else p["px"] - g - w if dx == -1 else p["px"] - w / 2
+            far = 16 * (abs(dx) == 2)
+            x0 = p["px"] + g + far if dx > 0 else p["px"] - g - w - far if dx < 0 else p["px"] - w / 2
             yc = p["py"] + dy * (h * 0.95 if dx else h * 0.6 + g - 2 if abs(dy) == 1 else h)
             box = (x0, yc - h / 2, x0 + w, yc + h / 2)
             cost = rank * 4 + sum(hit(box, u) for u in used) * 10 + sum(hit(box, d) for j, d in enumerate(dots) if j != i) * 4
+            if abs(dy) < 2 and abs(dx) < 2:  # 引き出し線の無い名前が、自分の点より別の点の近くに来ると、どの点の名前か分からなくなる
+                cost += 400 * sum(q["label"] and gap(box, q) < gap(box, p) + 3 for q in pts if q is not p)
+            else:
+                cost += 400 * sum(_crosses(p, box, q) for q in pts if q is not p)
             cost += 500 * sum(hit(box, s) > 0 for s in lines)  # 線の上には置かない
             cost += 1e5 * (box[0] < LEFT + 2 or box[2] > W - 4 or box[1] < TOP - 4 or box[3] > H - BOTTOM - 2)
             if best is None or cost < best[0]:
                 best = (cost, box, dx, dy)
         _, box, dx, dy = best
-        p["box"], p["leader"] = box, abs(dy) >= 2
+        p["box"], p["leader"] = box, abs(dy) >= 2 or abs(dx) >= 2
         used.append(box)
 
 
@@ -107,7 +128,7 @@ def render(data: dict, key: str, lang: str, theme: str) -> str:
     pts = _points(data, plot, lang)
     for p in pts:
         assert x0 <= p["x"] <= x1 and min(y0, y1) <= p["y"] <= max(y0, y1), f"{key} の範囲の外：{p['name']} {p['x']} {p['y']}"
-        p["label"] = p["main"] or p["front"] or p["near"]
+        p["label"] = p["main"] or p["front"] or (p["near"] and p["show"])
         p["px"], p["py"], p["r"] = px(p["x"]), py(p["y"]), 6 if p["label"] else 3.5
     front = sorted((p for p in pts if p["front"]), key=lambda p: p["x"])
     lines = []
@@ -144,8 +165,7 @@ def render(data: dict, key: str, lang: str, theme: str) -> str:
     o.append(f'<path d="{path}" fill="none" stroke="{c["line"]}" stroke-width="2"/>')
     for p in sorted(pts, key=lambda p: p["label"]):
         if p["label"] and p["leader"]:
-            bx = min(max(p["px"], p["box"][0]), p["box"][2])
-            by = p["box"][1] if p["box"][1] > p["py"] else p["box"][3]
+            bx, by = _end(p, p["box"])
             o.append(f'<line x1="{p["px"]:.1f}" y1="{p["py"]:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{c["line"]}"/>')
         o.append(f'<circle cx="{p["px"]:.1f}" cy="{p["py"]:.1f}" r="{p["r"]}" fill="{c["ok" if p["ok"] else "lim"]}" stroke="{c["bg"]}" '
                  f'stroke-width="2" paint-order="stroke"><title>{escape(p["name"])}</title></circle>')
