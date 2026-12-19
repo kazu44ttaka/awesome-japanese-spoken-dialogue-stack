@@ -44,6 +44,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 0.025 | 0.071† | 0.013† | 0.181 | 16 | 316 | 104 / 304 | pseudo | [Transformers (speed: GPU Transformers, CPU Transformers) (phoneme→text: Transformers)](../benchmarks/asr/2026-11-3sets.md) |
 | [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | 0.065 | 0.216† | 0.104 | 0.184 | 46 | 348 | 135 / 318 | pseudo | [NeMo (speed: GPU NeMo, CPU NeMo) (phoneme→text: NeMo)](../benchmarks/asr/2026-11-3sets.md) |
 | [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | 0.055 | 0.083† | 0.058† | 0.184 | 480 | 2785 | — | — | [CrispASR, Q4_K (others use Q8_0 or full precision) (speed: GPU CrispASR, CPU CrispASR)](../benchmarks/2026-11-runtimes.md) |
+| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | 0.049 | 0.085† | 0.039† | 0.207 | 263 | 425 | — | — | [PyTorch, beam search (speed: GPU PyTorch, CPU PyTorch)](../benchmarks/asr/2026-11-3sets.md) |
 | [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | 0.067 | **0.044** | 0.033 | 0.216 | 321 | 330 | — | — | [Transformers (speed: GPU Transformers, CPU Transformers)](../benchmarks/asr/2026-11-3sets.md) |
 | [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | 0.029 | 0.092† | 0.014† | 0.223 | 1166 | 5156 | — | — | [Transformers (speed: GPU Transformers, CPU Transformers)](../benchmarks/asr/2026-11-3sets.md) |
 | [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | 0.060 | 0.183 | 0.061 | 0.226 | 1349 | — | 763 / 894 | yes | [Transformers (conversation: CrispASR) (speed: GPU CrispASR) (phoneme→text: audio.cpp)](../benchmarks/asr/2026-11-3sets.md) |
@@ -84,6 +85,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 | [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | IBM | multilingual | Transformers (>=5.16), transcribe.cpp (GGUF) | 470M (encoder-only CTC) | Apache-2.0 | yes |
 | [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | FazonNexus | dedicated | NeMo, ONNX (WebGPU in the browser) | 0.6B | CC-BY-4.0 | yes |
 | [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | IBM | multilingual | Transformers, CrispASR | 2B | Apache-2.0 | yes |
+| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | Simulacra | dedicated | PyTorch, chibi-runtime (WebAssembly, browser, Node.js) | 27.7M | Apache-2.0 | yes |
 | [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | Moonshine AI (Useful Sensors) | dedicated | Transformers, ONNX, CrispASR | ~240 MB weights | Moonshine AI Community License (commercial use allowed under USD 1M annual revenue) | conditional |
 | [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | IBM | multilingual | Transformers, CrispASR | 1B (~4.4 GB weights) | Apache-2.0 | yes |
 | [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | Mistral AI | multilingual | Transformers, vLLM, audio.cpp, CrispASR | 4B (~8.3 GB weights) | Apache-2.0 | yes |
@@ -122,6 +124,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 - **Granite Speech 5.0 470M TurboCTC**: Fastest on GPU (16 ms per utterance). ~320 ms on CPU in float32 (~6 s in bfloat16). Rarely outputs commas
 - **parakeet-ja-fazon**: Parakeet TDT-CTC 0.6B ja fine-tuned on livestream chat (much Kansai dialect). Worse than the base on every test set; adds sentences that are not in short clips
 - **Granite Speech 4.1 2B**: ~480 ms per utterance. Sometimes loops on a phrase. The Plus variant is similar (conversation 0.151); the NAR variant does not handle Japanese
+- **chibi-asr**: Released 2026-12-19. A 27.7M-parameter model that also runs in the browser. Times include the beam search, which takes nearly 90% of them (the official PyTorch code recomputes all previous tokens at every step). The official browser runtime (single CPU thread) takes 452 ms with the same accuracy (officially 29.7x real time on an Apple M5; 15.8x on this PC with JSUT). Weak on casual conversation
 - **Moonshine base-ja**: Strong on broadcast speech. ~330 ms on CPU. CrispASR (GGUF) is faster on GPU (~130 ms) but worse on broadcast speech (0.086). May repeat at the end of utterances over 20 s
 - **Granite 4.0 1B Speech**: LLM-style, ~1.2 s even on GPU (~460 ms with CrispASR Q4_K). Trained with Common Voice
 - **Voxtral Mini 4B Realtime**: Empty outputs on some utterances; no language hint. ~1.3 s with audio.cpp or CrispASR
@@ -137,7 +140,8 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 
 | Model | ms/sentence | Reading CER | UTMOS | First audio ms | Measured with |
 |---|---:|---:|---:|---:|---|
-| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **25** | 0.004 | 2.75 | **24 ＊** | [PyTorch, CPU, 8 threads, voice yamato](../benchmarks/2026-11-runtimes.md) |
+| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 53 | **0.000** | 2.74 | 50 | [voicevox_core (first audio with 0.17.1)](../benchmarks/tts/2026-11-tts.md) |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch, JVNV voice](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 0.002 | 3.90 | 66 | [speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning](../benchmarks/2026-11-runtimes.md) |
@@ -172,6 +176,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 
 | Model | Developer | Japanese | Runtime | Size | License | Commercial |
 |---|---|---|---|---|---|---|
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | Simulacra | dedicated | PyTorch, chibi-runtime (WebAssembly, browser, Node.js) | 4.5M + 10.3M (chibi-yomi, for readings) | Apache-2.0 | yes |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | VOICEVOX | dedicated | standalone engine + HTTP API, voicevox_core (C API / Python) | — | engine LGPL-3.0 / per-character terms for voices | per voice/model |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | Supertone | multilingual | ONNX (C++ / C# / Go / Rust / Node, etc.), audio.cpp, CrispASR | 99M | Code MIT, model OpenRAIL-M | yes |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | litagin02 | dedicated | PyTorch, ONNX (AivisSpeech) | Per voice model (JP-Extra ~250 MB + BERT) | Code AGPL-3.0 / voices per model (the JVNV example voice is CC-BY-SA-4.0) | per voice/model |
@@ -205,6 +210,7 @@ Commercial "conditional" means allowed under conditions such as a revenue cap; "
 
 ### Notes (TTS)
 
+- **chibi-tts**: Released 2026-12-19. A tiny model distilled from Irodori-TTS v4.1 Small. 25 ms per sentence on CPU alone. The official browser runtime (single thread) takes 122 ms with only 0.15 GB RAM. Readings of the 20 test sentences are nearly perfect, but words whose reading depends on context can be misread. Two voices, yamato and mio (UTMOS 1.91); adding one from a recording needs extra training
 - **VOICEVOX**: The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). voicevox_core 0.17.1 adds streaming synthesis (needs the new VVM format), but a sentence already takes ~50 ms so first audio is no earlier. Terms differ per voice
 - **Supertonic3**: Highest UTMOS. Set 4-8 threads for the Python ONNX build on CPU. Development ended 2026-07
 - **Style-Bert-VITS2**: Fast and accurate (~1.3 s per sentence even on CPU). Voice and UTMOS depend on the trained model; AivisSpeech uses the same family

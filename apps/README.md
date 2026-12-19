@@ -8,7 +8,7 @@
 - `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/MaAI-Kyoto/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
-- ベンチマークで測った構成は全部選べる（ASR 93・TTS 84）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に [data/voices](../data/voices/README.md) の `default` を使う
+- ベンチマークで測った構成は全部選べる（ASR 95・TTS 86）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に [data/voices](../data/voices/README.md) の `default` を使う
 - ブラウザのマイクは安全な接続でしか使えない。この PC で開く（127.0.0.1 / localhost）なら使えるが、`--host 0.0.0.0` でほかの PC から開くときは HTTPS が要る（TTS の再生はそのまま使える）
 - Web 版を同時に使えるのは 1 つのページだけ（あとから開いたページが引き継ぐ）
 - 使い方：モデル（エンジン）とデバイスを選んで「起動」し、状態が「稼働」になったら使う。「停止」で閉じる。AivisSpeech / VOICEVOX は、動いていなければ「起動」で立ち上げる
@@ -42,6 +42,7 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | DeNA の対話版（Parakeet TDT-CTC・Haas-ja） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版は v0.14.0 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 | Haas-ja v1.0・v1.5 の非公式の圧縮版（三値・4bit） | なし（配布元の PyTorch のコードを、版を固定して使う） |
 | DeNA の対話版（Nemotron） | Nemotron と同じ NeMo の環境で動く |
+| chibi-asr（PyTorch・chibi-runtime） | `uv pip install --python .venv --no-deps "git+https://github.com/simulacra-inc/chibi-asr@9c6bbd68d7e10907b487d06d77848f8859dcd9af"`。chibi-runtime 版は Node.js が要る（[docs/runtimes.md](../docs/runtimes.md#chibi-runtime)） |
 | Moonshine Streaming ja（transformers） | なし（`.venv` の transformers 5.23 で動く） |
 | Kanaria v1.0（公式の onnxruntime） | `uv pip install --python .venv kaldi-native-fbank`。GPU で動かすには別の環境 `.venv-ort-gpu` に `"onnxruntime-gpu[cuda,cudnn]" kaldi-native-fbank numpy soundfile huggingface_hub`。重みは初回に取得。sherpa-onnx 版は追加なし |
 | Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx） | `uv pip install --python .venv onnx` のあと `python benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py` で、配布の ONNX を sherpa-onnx で読める形に写す（`models/parakeet-nemotron-ja-sherpa`） |
@@ -110,6 +111,7 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | MOSS-TTS-Nano | 別の環境 `.venv-nano`（Python 3.12）に clone した MOSS-TTS-Nano | CPU で動く。日本語の声は配布物の 1 つ（Yui） |
 | Sarashina2.2-TTS（非商用） | 別の環境 `.venv-sarashina`（Python 3.11）に torch 2.9.0+cu128・torchaudio 2.9.0 を入れてから、公式のコードを `uv pip install -e models/src/sarashina2.2-tts`（e0ac9c9 で確かめた） | なし（初回に取得、3.8 GB）。使うとライセンスに同意したことになる。声は参照音声で決める。透かしは外さない。言語モデルだけを llama.cpp で動かす版（`sarashina2.2-tts-gguf`）は 4 倍以上速く、[llama.cpp の配布](https://github.com/ggml-org/llama.cpp/releases/tag/b13375)の `llama-b13375-bin-win-cuda-13.5-x64.zip` と `cudart-…` を `models/src/llamacpp-b13375/` に展開しておく |
 | Phonon 40M ja | 別の環境 `.venv-phonon` に `ptts numpy soundfile` | なし（初回に取得、75 MB）。CPU で動く。非商用で、Hugging Face で利用条件に同意してログインしておく。文の途中から再生するストリーミング |
+| chibi-tts（PyTorch・chibi-runtime） | `uv pip install --python .venv-tts --no-deps "git+https://github.com/simulacra-inc/chibi-tts@ea733af9bec50e175dfd12def2d010ed5541e599" "git+https://github.com/simulacra-inc/chibi-yomi@d288b12e09e1121acf4976894041ff1a7b8344a5"` と `safetensors` | なし（初回に取得、60 MB）。CPU で動く。声は付属の yamato と mio。chibi-runtime 版は Node.js が要る（[docs/runtimes.md](../docs/runtimes.md#chibi-runtime)） |
 | Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
 | Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |
 | Irodori-TTS v5 | 別の環境 `.venv-irodori5`（Python 3.12）に v5 のコード（下） | なし（初回に取得）。v5 のコードは v4.1 を読めないので、v4.1 とは別の環境にする |

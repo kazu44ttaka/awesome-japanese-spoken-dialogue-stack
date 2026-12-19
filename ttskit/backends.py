@@ -72,6 +72,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
                 "公式のコードを別の環境 .venv-sarashina に入れる。重みは初回に取る（3.8 GB）。使うとライセンスに同意したことになる"),
     BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
                 "ptts を別の環境 .venv-phonon に入れる。Hugging Face で利用条件に同意してログインしておく（75 MB）"),
+    BackendInfo("chibi-tts", "chibi-tts（PyTorch・CPU）", "chibi-tts と chibi-yomi を入れる（apps/README.md）。重みは初回に取る（60 MB）"),
+    BackendInfo("chibi-tts-wasm", "chibi-tts（chibi-runtime・int4・CPU・Node.js）", "Node.js と chibi-runtime を入れる（docs/runtimes.md）。重みは初回に取る（10 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
                 "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/default.wav"),
     BackendInfo("moss_nano", "MOSS-TTS-Nano 0.1B（別の環境）", "MOSS-TTS-Nano を clone して入れる（別の環境 .venv-nano）"),
@@ -1254,6 +1256,53 @@ class Phonon:
             yield from (np.asarray(c, dtype=np.float32) for c in chunks)
 
 
+class ChibiTTS:
+    """Simulacra の chibi-tts（450 万パラメータ）と、読みを決める chibi-yomi（1,030 万）。どちらも Apache-2.0。
+
+    声は付属の mio と yamato。設定: runtime（torch / wasm）、threads（torch だけ。wasm は 1 スレッド）。
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        from runtimes.chibi import TORCH_FILES, Node, fetch
+
+        self.node = None
+        if cfg.get("runtime") == "wasm":
+            self.node = Node("tts", "int4")
+            self.names, self.rate = list(self.node.info["voices"]), int(self.node.info["rate"])
+            return
+        import chibi_tts
+        import torch
+        from chibi_tts.text import reader
+
+        torch.set_num_threads(int(cfg.get("threads", 8)))
+        self.speak = chibi_tts.speak
+        self.model = chibi_tts.load(str(fetch("chibi-tts", *TORCH_FILES)))
+        yomi = fetch("chibi-yomi", *TORCH_FILES, "words.tsv")
+        self.reader = reader(str(yomi), str(yomi / "words.tsv"))
+        self.names, self.rate = list(self.model.config.voices), int(self.model.config.sample_rate)
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(v, v) for v in self.names]
+
+    @property
+    def sample_rate(self) -> int:
+        return self.rate
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        voice = voice or self.voices()[0][0]
+        if self.node is not None:
+            return self.node.speak(text, voice, speed), self.rate
+        wave, _ = self.speak(self.model, self.reader, text, voice, speed=speed)
+        return wave.numpy().astype(np.float32), self.rate
+
+    def close(self) -> None:
+        if self.node is not None:
+            self.node.close()
+
+
 class SarashinaTTS:
     """SB Intuitions の Sarashina2.2-TTS（公式の PyTorch・transformers。非商用の独自ライセンス）。
 
@@ -1470,7 +1519,7 @@ _LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "chibi-tts": "ChibiTTS", "chibi-tts-wasm": "ChibiTTS", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",
@@ -1489,6 +1538,8 @@ def create_local(name: str, cfg: dict):
                                   _program_files("VOICEVOX", "vv-engine", "run.exe"))
     if name not in _LOCAL:
         raise ValueError(f"unknown backend: {name}")
+    if name == "chibi-tts-wasm":
+        cfg = {**cfg, "runtime": "wasm"}
     return globals()[_LOCAL[name]](cfg)
 
 

@@ -4,6 +4,8 @@
 
 ## 2026-12-19
 
+- TTS に chibi-tts（Simulacra、2026-12-19 公開、Apache-2.0）を追加。450 万パラメータで、CPU だけで 1 文 25 ms と、測った中で最も速い。読みの CER 0.004、UTMOS 2.75（声 yamato。mio は 1.91）。公式のブラウザ用の実行系 chibi-runtime（Node.js・1 スレッド）では 122 ms、RAM 0.15 GB
+- ASR に chibi-asr（同、2,770 万パラメータ）を追加。公式の標準の使い方（ビームサーチ込み）で GPU 263 ms・CPU 425 ms、会話の CER 0.207。chibi-runtime では 452 ms で、精度は同じ
 - ASR に Haas-ja v1.5（Third Intelligence、2026-12-18 公開、Apache-2.0）を追加。v1.0 と同じ速さ（GPU 45 ms）で、会話の CER が 0.123 → 0.088 に下がった。FLEURS は同じくらい（0.019 → 0.017）。ReazonSpeech は大きく悪い（0.036 → 0.126。主に正解の区切りの前後の声まで書き起こすため）
 - Haas-ja v1.5 の真のストリーミング（遅れ 0.8 秒の設定）も測った。会話 0.106、音素を話し終えてから文字が出るまでの中央値は 1025 ms
 - Haas-ja v1.5 の非公式の圧縮版（StudioYebisu）を追加。4bit 版は精度がほぼ同じで、GPU メモリは 3.9 → 1.5 GB。三値版は会話 0.137 と悪い

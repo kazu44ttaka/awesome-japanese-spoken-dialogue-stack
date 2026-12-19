@@ -817,6 +817,28 @@ note_ja = "放送の話し言葉に強い。CPU 約 330 ms。CrispASR（GGUF）�
 note_en = "Strong on broadcast speech. ~330 ms on CPU. CrispASR (GGUF) is faster on GPU (~130 ms) but worse on broadcast speech (0.086). May repeat at the end of utterances over 20 s"
 
 [[asr]]
+name = "chibi-asr"
+url = "https://huggingface.co/simulacra-inc/chibi-asr"
+org = "Simulacra"
+ja = "native"
+streaming = "no"
+runtime = "PyTorch, chibi-runtime（WebAssembly・ブラウザ・Node.js）"
+runtime_en = "PyTorch, chibi-runtime (WebAssembly, browser, Node.js)"
+size = "27.7M"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.049, 0.085, 0.039, 0.207]
+gpu_ms = 263
+cpu_ms = 425
+speed_runtime = "GPU PyTorch・CPU PyTorch"
+overlap = ["reazonspeech", "cv"]
+measured = "PyTorch・ビームサーチ"
+measured_en = "PyTorch, beam search"
+note_ja = "2026-12-19 公開。2,770 万パラメータの小型モデルで、ブラウザでも動く。時間はビームサーチ込みで、その 9 割近くを占める（公式の PyTorch 版は、1 文字ごとにそれまでの文字を計算し直す）。ブラウザ用の公式の実行系（CPU 1 スレッド）は 452 ms で、精度は同じ（公式の値は Apple M5 で実時間の 29.7 倍、この PC では JSUT で 15.8 倍）。くだけた会話は苦手"
+note_en = "Released 2026-12-19. A 27.7M-parameter model that also runs in the browser. Times include the beam search, which takes nearly 90% of them (the official PyTorch code recomputes all previous tokens at every step). The official browser runtime (single CPU thread) takes 452 ms with the same accuracy (officially 29.7x real time on an Apple M5; 15.8x on this PC with JSUT). Weak on casual conversation"
+
+[[asr]]
 name = "Moonshine Streaming ja（small / tiny）"
 name_en = "Moonshine Streaming ja (small / tiny)"
 url = "https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja"
@@ -969,8 +991,8 @@ cpu_measured = "voicevox_core"
 measured = "voicevox_core（最初の声は 0.17.1）"
 measured_en = "voicevox_core (first audio with 0.17.1)"
 main = true
-short_ja = "最も速く、読みの誤りなし"
-short_en = "Fastest, with no reading errors"
+short_ja = "GPU で最も速く、読みの誤りなし"
+short_en = "Fastest on GPU, with no reading errors"
 note_ja = "日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う"
 note_en = "The Japanese standard: fastest with no reading errors, ~500 ms even on CPU (8 threads). voicevox_core 0.17.1 adds streaming synthesis (needs the new VVM format), but a sentence already takes ~50 ms so first audio is no earlier. Terms differ per voice"
 bench = "benchmarks/tts/2026-11-tts.md"
@@ -1535,6 +1557,36 @@ short_ja = "CPU だけで最も早く声が出る"
 short_en = "Earliest first audio, on CPU alone"
 note_ja = "2026-12-09 公開。Pocket TTS と Mimi を基にした小型モデル。CPU だけで最初の声まで 24 ms、RAM 約 0.3 GB、読みもほぼ正確。時間は CPU の値。声は付属の 1 つ。非商用"
 note_en = "Released 2026-12-09. A small model built on Pocket TTS and Mimi. 24 ms to first audio on CPU alone with ~0.3 GB RAM and near-perfect readings. Times are on CPU. One built-in voice. Non-commercial"
+
+[[tts]]
+name = "chibi-tts"
+url = "https://huggingface.co/simulacra-inc/chibi-tts"
+org = "Simulacra"
+ja = "native"
+streaming = "no"
+runtime = "PyTorch, chibi-runtime（WebAssembly・ブラウザ・Node.js）"
+runtime_en = "PyTorch, chibi-runtime (WebAssembly, browser, Node.js)"
+size = "4.5M + 読みの chibi-yomi 10.3M"
+size_en = "4.5M + 10.3M (chibi-yomi, for readings)"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/2026-11-runtimes.md"
+tts_ms = 25
+tts_cer = 0.004
+utmos = 2.75
+first_voice_ms = 24
+first_voice_full = true
+cpu_first_voice_ms = 24
+cpu_utmos = 2.75
+cpu_measured = "PyTorch"
+cpu_only = true
+measured = "PyTorch・CPU 8 スレッド・声 yamato"
+measured_en = "PyTorch, CPU, 8 threads, voice yamato"
+main = true
+short_ja = "CPU だけで 1 文が最も速い。自然さは低め"
+short_en = "Fastest per sentence, on CPU alone; less natural"
+note_ja = "2026-12-19 公開。Irodori-TTS v4.1 Small の音声をまねて学習した極小のモデル。CPU だけで 1 文 25 ms。ブラウザ用の公式の実行系（1 スレッド）は 1 文 122 ms・RAM 0.15 GB。測定の 20 文の読みはほぼ正確だが、「人気（ひとけ）のない」のように文脈で読みが変わる語は間違えることがある。声は yamato と mio（UTMOS 1.91）の 2 つで、録音から足すには追加の学習が要る"
+note_en = "Released 2026-12-19. A tiny model distilled from Irodori-TTS v4.1 Small. 25 ms per sentence on CPU alone. The official browser runtime (single thread) takes 122 ms with only 0.15 GB RAM. Readings of the 20 test sentences are nearly perfect, but words whose reading depends on context can be misread. Two voices, yamato and mio (UTMOS 1.91); adding one from a recording needs extra training"
 
 [[tts]]
 name = "Pocket TTS ja"

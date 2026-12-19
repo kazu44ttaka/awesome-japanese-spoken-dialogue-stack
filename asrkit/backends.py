@@ -101,6 +101,9 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("haas-ja-v1.5-stream", "Haas-ja v1.5（haas-asr・800 ms・真のストリーミング・専用の環境）", "haas-asr", True, True),
     BackendInfo("haas-ja-v1.5-ternary", "Haas-ja v1.5 三値圧縮版（付属の PyTorch）", "pytorch", True),
     BackendInfo("haas-ja-v1.5-q4", "Haas-ja v1.5 4bit 圧縮版（付属の PyTorch）", "pytorch", True),
+    # Simulacra の chibi-asr（2026-12-19・Apache-2.0。2,770 万パラメータ）。PyTorch と、公式の実行系（WebAssembly・CPU 1 スレッド）
+    BackendInfo("chibi-asr", "chibi-asr（PyTorch）", "pytorch", True),
+    BackendInfo("chibi-asr-wasm", "chibi-asr（chibi-runtime・int8・CPU だけ・Node.js）", "chibi-runtime", False),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -425,6 +428,43 @@ class HaasTernary:
     def __call__(self, audio: np.ndarray) -> str:
         wave = self.torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32))
         return "".join(self.model.transcribe([y])[0] for y in self.segments(wave)).strip()
+
+
+class ChibiASR:
+    """Simulacra の chibi-asr（公式の PyTorch）。
+
+    公式の recognize は、前後に 0.5 秒の無音を足し、デコーダーのビームサーチと CTC の候補を合わせて選ぶ。時間の 9 割近くは
+    ビームサーチ。
+    """
+
+    def __init__(self, device: str, threads: int = 8) -> None:
+        import chibi_asr
+        import torch
+
+        from runtimes.chibi import TORCH_FILES, fetch
+
+        if not device.startswith("cuda"):
+            torch.set_num_threads(threads)
+        self.device = device
+        self.rec = chibi_asr.load(str(fetch("chibi-asr", *TORCH_FILES)), device=device)
+
+    def __call__(self, audio: np.ndarray) -> str:
+        return self.rec.recognize(np.asarray(audio, dtype=np.float32)).text.strip()
+
+
+class ChibiASRWasm:
+    """chibi-asr を公式の実行系 chibi-runtime（WebAssembly・int8・CPU 1 スレッド）で動かす。"""
+
+    def __init__(self) -> None:
+        from runtimes.chibi import Node
+
+        self.node, self.device = Node("asr", "int8"), "cpu"
+
+    def __call__(self, audio: np.ndarray) -> str:
+        return self.node.recognize(audio)
+
+    def close(self) -> None:
+        self.node.close()
 
 
 class Moonshine:
@@ -1061,6 +1101,8 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "haas-ja-v1.5-stream": lambda: HaasStreaming("third-intelligence/Haas-ja-v1.5", "Haas-ja-v1.5.nemo", device),
         "haas-ja-v1.5-ternary": lambda: HaasTernary(device, threads, HaasTernary.V15),
         "haas-ja-v1.5-q4": lambda: HaasTernary(device, threads, HaasTernary.V15, "haas-ja-q4.safetensors"),
+        "chibi-asr": lambda: ChibiASR(device, threads),
+        "chibi-asr-wasm": lambda: ChibiASRWasm(),
         "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),

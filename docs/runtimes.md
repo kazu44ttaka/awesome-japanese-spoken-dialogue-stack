@@ -91,6 +91,17 @@ ninja -C build-win irodori-cpu
 
 `ttskit` と TTS アプリの `irodori-cpu-win` を選ぶと、声のファイル作りとサーバーの起動は自動で行う（設定は `apps/tts_engines.example.toml`）。文を「。」で分けて作り、あいだに 0.3 秒の無音を入れる。
 
+### chibi-runtime
+
+Simulacra の chibi-asr・chibi-tts の公式の実行系（WebAssembly・CPU 1 スレッド）。ブラウザ用だが、Node.js 22 以降でも動く（確かめたのは 24.15）。`asrkit`・`ttskit` の `chibi-asr-wasm`・`chibi-tts-wasm` が使う。
+
+```bash
+npm install --prefix models/src/chibi-runtime --ignore-scripts chibi-runtime@0.1.0
+```
+
+- 重みは `models/chibi/` に、測った版に固定して取る（`runtimes/chibi.py`）。読み込むときに、パッケージが大きさと SHA-256 を照合する
+- アプリと測定は、Node.js の子プロセス（`runtimes/chibi_worker.mjs`）と標準入出力でやり取りする
+
 ## このリポジトリから使う
 
 モデルの名前と立ち上げ方は `runtimes/catalog.py` にあります。構成の名前は `<実行系>-<名前>`（例 `speechcpp-haas-ja`・`audiocpp-supertonic-3`）で、ASR は `asrkit`、TTS は `ttskit` からそのまま使えます。サーバーは空いているポートで自動で立ち上げ、終わると止めます。

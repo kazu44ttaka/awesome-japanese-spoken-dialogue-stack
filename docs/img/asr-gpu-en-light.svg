@@ -54,6 +54,7 @@
 <circle cx="754.4" cy="362.0" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Granite 4.0 1B Speech</title></circle>
 <circle cx="620.1" cy="293.2" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Granite Speech 4.1 2B</title></circle>
 <circle cx="559.2" cy="349.6" r="3.5" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Moonshine base-ja</title></circle>
+<circle cx="529.1" cy="333.8" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>chibi-asr</title></circle>
 <circle cx="457.6" cy="266.7" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Moonshine Streaming ja (small / tiny)</title></circle>
 <circle cx="324.4" cy="256.1" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet CTC 1.1B ja</title></circle>
 <circle cx="776.4" cy="367.3" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Voxtral Mini 4B Realtime</title></circle>

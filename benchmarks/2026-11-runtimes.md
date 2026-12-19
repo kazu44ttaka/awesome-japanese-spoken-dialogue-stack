@@ -55,6 +55,7 @@
 | parakeet-ja-fazon | NeMo（46 ms） | NeMo（348 ms） |
 | Whisper large-v3-turbo | CrispASR（195 ms） | transformers（6.5 秒） |
 | LFM2.5-Audio-1.5B-JP | audio.cpp（143 ms） | audio.cpp（1.3 秒） |
+| chibi-asr（Simulacra） | chibi-asr（263 ms） | chibi-asr（425 ms） |
 | Moonshine tiny-ja | transformers（235 ms） | transformers（187 ms） |
 | Moonshine base-ja | transformers（321 ms） | transformers（330 ms） |
 | Moonshine Streaming small-ja | transformers（164 ms） | transformers（353 ms） |
@@ -332,6 +333,15 @@
 | CrispASR | 196 | — | 0.329 | 1.5 | 2.3 | 1.4 | Q5_K。同じ句をくり返すことがある |
 | audio.cpp | 143 | 1273 | 0.076 | 1.2 | 1.7 | 0.6 | Q8_0。CrispASR のような繰り返しは出ない |
 
+### chibi-asr（Simulacra）
+
+**精度が落ちない中で最も速いのは、GPU・CPU とも chibi-asr（263 ms・425 ms）。** 公式の標準の使い方では、時間の 9 割近くが仕上げのビームサーチ（GPU で 260 ms のうち 229 ms）。公式の PyTorch 版は 1 文字ごとにそれまでの文字を計算し直すので、作り次第で縮む余地がある。公式の chibi-runtime（ブラウザ用の WebAssembly・1 スレッド）は計算し直しを省いていて、精度は PyTorch と同じ。公式の値は Apple M5 の Chrome で実時間の 29.7 倍、この PC では同じ数え方で 15.8 倍（JSUT）。
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| chibi-asr（PyTorch） | 263 | 425 | 0.052 | 2.5 | 0.4 | 1.6 | ビームサーチ込み（公式の標準） |
+| chibi-runtime（公式・int8・CPU 1 スレッド） | — | 452 | 0.053 | — | — | — | ブラウザ用の WebAssembly を Node.js で動かした |
+
 ### Moonshine tiny-ja
 
 **精度が落ちない中で最も速いのは、GPU・CPU とも transformers（235 ms・187 ms）。** CrispASR は GPU で約 3 倍速いが、放送の話し言葉の精度が落ちる。
@@ -422,6 +432,7 @@
 | Ming-3.0-tts 0.5B（クローン） | Ming-3.0-tts（4.2 秒） | — |
 | Sarashina2.2-TTS（クローン） | llama.cpp b13375 + PyTorch（701 ms） | — |
 | Phonon 40M ja（付属の声） | — | ptts（280 ms） |
+| chibi-tts（付属の声） | — | chibi-tts（25 ms） |
 | Pocket TTS ja（CC BY 版・声 female_03） | — | pocket-tts（754 ms） |
 
 ### VOICEVOX（四国めたん）
@@ -755,6 +766,16 @@
 | 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | ptts（Rust・CPU 8 スレッド） | — | 280 | 24 | 0.004 | 3.46 | — | 1.7 | 0.0 | 0.3 | q8 |
+
+### chibi-tts（付属の声）
+
+**精度が落ちない中で最も速いのは、CPU は chibi-tts（25 ms）。** CPU だけで、1 文を作り終えるのが全構成で最も速い。自然さの推定値は低めで、声 mio はさらに低い。公式の chibi-runtime はブラウザ用の WebAssembly で、1 スレッドだけで動き、RAM が最も少ない。
+
+| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS | RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| chibi-tts（PyTorch・CPU 8 スレッド） | — | 25 | 24 ＊ | 0.004 | 2.75 | — | 2.0 | 0.0 | 0.6 | 声 yamato |
+| chibi-tts（PyTorch・CPU 8 スレッド・声 mio） | — | 25 | 24 ＊ | 0.000 | 1.91 | — | — | — | — | 声 mio |
+| chibi-runtime（公式・int4・CPU 1 スレッド） | — | 122 | 110 ＊ | 0.004 | 2.75 | — | 0.3 | 0.0 | 0.1 | 声 yamato。ブラウザ用の WebAssembly を Node.js で動かした |
 
 ### Pocket TTS ja（CC BY 版・声 female_03）
 

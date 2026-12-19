@@ -79,6 +79,8 @@ ASR_GROUPS = [
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
                                 ("crispasr-whisper-large-v3-turbo", "", "whisper.cpp の ggml")]),
     ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K。同じ句をくり返すことがある"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
+    ("chibi-asr（Simulacra）", [("chibi-asr", "chibi-asr（PyTorch）", "ビームサーチ込み（公式の標準）"),
+                               ("chibi-asr-wasm", "chibi-runtime（公式・int8・CPU 1 スレッド）", "ブラウザ用の WebAssembly を Node.js で動かした")]),
     ("Moonshine tiny-ja", [("moonshine-tiny-ja", "transformers", ""), ("crispasr-moonshine-tiny-ja", "", "F16・言語は auto で渡す")]),
     ("Moonshine base-ja", [("moonshine-base-ja", "transformers", ""), ("crispasr-moonshine-base-ja", "", "F16・言語は auto で渡す")]),
     ("Moonshine Streaming small-ja", [("moonshine-streaming-small-ja", "transformers", ""),
@@ -164,6 +166,9 @@ TTS_GROUPS = [
                                   ("sarashina2.2-tts-gguf", "llama.cpp b13375 + PyTorch（Q8_0）", "言語モデルだけ GGUF（有志の変換）。ほかは公式のまま"),
                                   ("sarashina2.2-tts-gguf-q4", "llama.cpp b13375 + PyTorch（Q4_K_M）", "言語モデルだけ GGUF（有志の変換）。ほかは公式のまま")]),
     ("Phonon 40M ja（付属の声）", [("phonon-40m-ja", "ptts（Rust・CPU 8 スレッド）", "q8")]),
+    ("chibi-tts（付属の声）", [("chibi-tts", "chibi-tts（PyTorch・CPU 8 スレッド）", "声 yamato"),
+                         ("chibi-tts-mio", "chibi-tts（PyTorch・CPU 8 スレッド・声 mio）", "声 mio"),
+                         ("chibi-tts-wasm", "chibi-runtime（公式・int4・CPU 1 スレッド）", "声 yamato。ブラウザ用の WebAssembly を Node.js で動かした")]),
     ("Pocket TTS ja（CC BY 版・声 female_03）", [("pocket-tts-ja", "pocket-tts（PyTorch・CPU 8 スレッド）", "6 層"),
                                              ("pocket-tts-ja-24l", "pocket-tts（PyTorch・CPU 8 スレッド）", "24 層")]),
 ]
@@ -173,8 +178,9 @@ TTS_GROUPS = [
 TTS_CPU_NAME = {"irodori": "",  # CPU は未測定（irodori-cpu は別の実行系の結果なので、拾わないようにする）
                 "supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
                 "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja",
+                "chibi-tts": "chibi-tts", "chibi-tts-mio": "chibi-tts-mio", "chibi-tts-wasm": "chibi-tts-wasm",
                 "irodori-cpu": "irodori-cpu", "irodori-cpu-f32": "irodori-cpu-f32", "irodori-cpu-win": "irodori-cpu-win", "irodori-cpu-win-f32": "irodori-cpu-win-f32"}
-TTS_CPU_ONLY = {"irodori-cpu", "irodori-cpu-f32", "irodori-cpu-win", "irodori-cpu-win-f32", "supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
+TTS_CPU_ONLY = {"chibi-tts", "chibi-tts-mio", "chibi-tts-wasm", "irodori-cpu", "irodori-cpu-f32", "irodori-cpu-win", "irodori-cpu-win-f32", "supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
 
 
 def load(*parts: str) -> dict | None:
@@ -229,6 +235,7 @@ ASR_NOTE = {
     "parakeet-ja-fazon": "短い発話に聞こえない文を足すことがあり、どの評価データでも元のモデルより悪い。",
     "Whisper large-v3-turbo": "faster-whisper はさらに速い（GPU 180 ms・CPU 3.5 秒）が、CER が少し悪い。",
     "LFM2.5-Audio-1.5B-JP": "CrispASR は同じ句をくり返すので、使うなら audio.cpp。",
+    "chibi-asr（Simulacra）": "公式の標準の使い方では、時間の 9 割近くが仕上げのビームサーチ（GPU で 260 ms のうち 229 ms）。公式の PyTorch 版は 1 文字ごとにそれまでの文字を計算し直すので、作り次第で縮む余地がある。公式の chibi-runtime（ブラウザ用の WebAssembly・1 スレッド）は計算し直しを省いていて、精度は PyTorch と同じ。公式の値は Apple M5 の Chrome で実時間の 29.7 倍、この PC では同じ数え方で 15.8 倍（JSUT）。",
     "Moonshine tiny-ja": "CrispASR は GPU で約 3 倍速いが、放送の話し言葉の精度が落ちる。",
     "Moonshine base-ja": "CrispASR は GPU で 2 倍以上速いが、放送の話し言葉の精度が落ちる。",
     "Moonshine Streaming small-ja": "公式の moonshine-voice は、途中の文字を約 0.56 秒ごとにしか出さない。",
@@ -257,6 +264,7 @@ TTS_NOTE = {
     "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、実時間より遅い。",
     "Sarashina2.2-TTS（クローン）": "読みが正確で、声の近さも高い。公式の PyTorch は 1 文 3 秒以上かかるが、言語モデルだけを llama.cpp に替えると、質は同じまま 4 倍以上速くなる。残りの時間の多くは、音を作る部分（PyTorch）。非商用。",
     "Phonon 40M ja（付属の声）": "CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。",
+    "chibi-tts（付属の声）": "CPU だけで、1 文を作り終えるのが全構成で最も速い。自然さの推定値は低めで、声 mio はさらに低い。公式の chibi-runtime はブラウザ用の WebAssembly で、1 スレッドだけで動き、RAM が最も少ない。",
     "Pocket TTS ja（CC BY 版・声 female_03）": "CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。",
 }
 TOL = 0.015  # 精度が落ちたとみなす CER の差（先頭の構成と比べる）

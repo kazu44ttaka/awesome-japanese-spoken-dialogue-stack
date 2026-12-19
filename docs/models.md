@@ -44,6 +44,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 0.025 | 0.071† | 0.013† | 0.181 | 16 | 316 | 104 / 304 | △ | [Transformers（速さ：GPU Transformers・CPU Transformers）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
 | [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | 0.065 | 0.216† | 0.104 | 0.184 | 46 | 348 | 135 / 318 | △ | [NeMo（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
 | [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | 0.055 | 0.083† | 0.058† | 0.184 | 480 | 2785 | — | — | [CrispASR・Q4_K（ほかは Q8_0 か元の精度）（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/2026-11-runtimes.md) |
+| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | 0.049 | 0.085† | 0.039† | 0.207 | 263 | 425 | — | — | [PyTorch・ビームサーチ（速さ：GPU PyTorch・CPU PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
 | [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | 0.067 | **0.044** | 0.033 | 0.216 | 321 | 330 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
 | [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | 0.029 | 0.092† | 0.014† | 0.223 | 1166 | 5156 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
 | [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | 0.060 | 0.183 | 0.061 | 0.226 | 1349 | — | 763 / 894 | ○ | [Transformers（会話は CrispASR）（速さ：GPU CrispASR）（音素→文字：audio.cpp）](../benchmarks/asr/2026-11-3sets.md) |
@@ -84,6 +85,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | IBM | 多言語 | Transformers (>=5.16), transcribe.cpp (GGUF) | 470M（エンコーダのみ・CTC） | Apache-2.0 | 可 |
 | [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | FazonNexus | 専用 | NeMo, ONNX（ブラウザの WebGPU） | 0.6B | CC-BY-4.0 | 可 |
 | [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | IBM | 多言語 | Transformers, CrispASR | 2B | Apache-2.0 | 可 |
+| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | Simulacra | 専用 | PyTorch, chibi-runtime（WebAssembly・ブラウザ・Node.js） | 27.7M | Apache-2.0 | 可 |
 | [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | Moonshine AI (Useful Sensors) | 専用 | Transformers, ONNX, CrispASR | 重み 約 240 MB | Moonshine AI Community License（年商 100 万ドル未満なら商用可） | 条件つき |
 | [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | IBM | 多言語 | Transformers, CrispASR | 1B（重み 約 4.4 GB） | Apache-2.0 | 可 |
 | [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | Mistral AI | 多言語 | Transformers, vLLM, audio.cpp, CrispASR | 4B（重み 約 8.3 GB） | Apache-2.0 | 可 |
@@ -122,6 +124,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 - **Granite Speech 5.0 470M TurboCTC**：GPU で 1 発話 16 ms と最も速い。CPU は float32 で 約 320 ms（bfloat16 のままだと 約 6 秒）。読点をほぼ出さない
 - **parakeet-ja-fazon**：Parakeet TDT-CTC 0.6B ja を配信の雑談（関西弁が多め）で追加学習。どの評価データでも元より悪く、短い発話に聞こえない文を足すことがある
 - **Granite Speech 4.1 2B**：1 発話 約 480 ms。同じ句をくり返すことがある。Plus 版も同じくらい（会話 0.151）。NAR 版は日本語に非対応
+- **chibi-asr**：2026-12-19 公開。2,770 万パラメータの小型モデルで、ブラウザでも動く。時間はビームサーチ込みで、その 9 割近くを占める（公式の PyTorch 版は、1 文字ごとにそれまでの文字を計算し直す）。ブラウザ用の公式の実行系（CPU 1 スレッド）は 452 ms で、精度は同じ（公式の値は Apple M5 で実時間の 29.7 倍、この PC では JSUT で 15.8 倍）。くだけた会話は苦手
 - **Moonshine base-ja**：放送の話し言葉に強い。CPU 約 330 ms。CrispASR（GGUF）は GPU で 約 130 ms と速いが、放送の話し言葉で悪い（0.086）。20 秒を超えると最後に繰り返すことがある
 - **Granite 4.0 1B Speech**：LLM 型で GPU でも 約 1.2 秒（CrispASR の Q4_K で 約 460 ms）。Common Voice で学習
 - **Voxtral Mini 4B Realtime**：何も出さない発話がある。言語を指定できない。audio.cpp・CrispASR で 約 1.3 秒
@@ -137,7 +140,8 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 | モデル | 1 文 ms | 読みの CER | UTMOS | 最初の声 ms | 値を測った構成 |
 |---|---:|---:|---:|---:|---|
-| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | **0.000** | 2.74 | 50 | [voicevox_core（最初の声は 0.17.1）](../benchmarks/tts/2026-11-tts.md) |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **25** | 0.004 | 2.75 | **24 ＊** | [PyTorch・CPU 8 スレッド・声 yamato](../benchmarks/2026-11-runtimes.md) |
+| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 53 | **0.000** | 2.74 | 50 | [voicevox_core（最初の声は 0.17.1）](../benchmarks/tts/2026-11-tts.md) |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch・JVNV の声](../benchmarks/2026-11-runtimes.md) |
 | [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 0.002 | 3.90 | 66 | [speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン](../benchmarks/2026-11-runtimes.md) |
@@ -172,6 +176,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 | モデル | 開発元 | 日本語 | 動かし方 | 大きさ | ライセンス | 商用 |
 |---|---|---|---|---|---|---|
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | Simulacra | 専用 | PyTorch, chibi-runtime（WebAssembly・ブラウザ・Node.js） | 4.5M + 読みの chibi-yomi 10.3M | Apache-2.0 | 可 |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | VOICEVOX | 専用 | 独立エンジン + HTTP API, voicevox_core（C API / Python） | — | エンジン LGPL-3.0 / 声はキャラクターごとの規約 | 声・モデルごと |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | Supertone | 多言語 | ONNX（C++ / C# / Go / Rust / Node など）, audio.cpp, CrispASR | 99M | コード MIT・モデル OpenRAIL-M | 可 |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | litagin02 | 専用 | PyTorch, ONNX（AivisSpeech） | モデルごと（JP-Extra 約 250 MB + BERT） | コード AGPL-3.0 / 声はモデルごと（例の JVNV の声は CC-BY-SA-4.0） | 声・モデルごと |
@@ -205,6 +210,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 ### メモ（TTS）
 
+- **chibi-tts**：2026-12-19 公開。Irodori-TTS v4.1 Small の音声をまねて学習した極小のモデル。CPU だけで 1 文 25 ms。ブラウザ用の公式の実行系（1 スレッド）は 1 文 122 ms・RAM 0.15 GB。測定の 20 文の読みはほぼ正確だが、「人気（ひとけ）のない」のように文脈で読みが変わる語は間違えることがある。声は yamato と mio（UTMOS 1.91）の 2 つで、録音から足すには追加の学習が要る
 - **VOICEVOX**：日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う
 - **Supertonic3**：UTMOS が最も高い。Python の ONNX 版（CPU）はスレッドを 4〜8 にする。開発は 2026-07 に終了
 - **Style-Bert-VITS2**：速く読みも正確（CPU でも 1 文 約 1.3 秒）。声と UTMOS は学習したモデルごと。AivisSpeech も同じ系統

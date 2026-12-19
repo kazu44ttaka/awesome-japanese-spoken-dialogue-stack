@@ -34,7 +34,7 @@ Models nearer the top left are both faster and better.
 | True streaming ASR | Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): conversation CER 0.097<br>Nemotron 0.6B ja dialogue, DeNA (speech.cpp): 0.126 |
 | Fast TTS on GPU | VOICEVOX (voicevox_core): 53 ms per sentence<br>Supertonic 3 (audio.cpp): 91 ms<br>Style-Bert-VITS2: 114 ms |
 | Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.18, 91 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.04, 161 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.90, 119 ms per sentence |
-| TTS on CPU only | Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>Irodori-TTS v5 Small MF (irodori-cpu): 248 ms per sentence, with voice cloning<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
+| TTS on CPU only | chibi-tts (PyTorch): 25 ms per sentence, lower estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 24 ms to first audio<br>Pocket TTS ja (pocket-tts): 47 ms to first audio<br>Irodori-TTS v5 Small MF (irodori-cpu): 248 ms per sentence, with voice cloning<br>VOICEVOX (voicevox_core): ~500 ms per sentence |
 | Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 66 ms to first audio, 119 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp): 161 ms |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 25 ms to first audio<br>Irodori-TTS v5 Small (speech.cpp): 531 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
@@ -42,6 +42,8 @@ Models nearer the top left are both faster and better.
 ## Updates
 
 **2026-12-19**
+- ASR: added chibi-asr (Simulacra)
+- TTS: added chibi-tts (Simulacra)
 - ASR: added Haas-ja v1.5 and its unofficial 4-bit and ternary compressions
 - ASR: re-measured the speed of models that run in their own environment (e.g. Kanaria on GPU 57 → 53 ms)
 
@@ -136,7 +138,8 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 
 | Model | ms/sentence | First audio ms | Reading CER | Naturalness (UTMOS) | Commercial | In short |
 |---|---:|---:|---:|---:|---|---|
-| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | **53** | 50 | **0.000** | 2.74 | per voice/model | Fastest, with no reading errors |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **25** | **24 ＊** | 0.004 | 2.75 | yes | Fastest per sentence, on CPU alone; less natural |
+| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 53 | 50 | **0.000** | 2.74 | per voice/model | Fastest on GPU, with no reading errors |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 69 | 0.022 | **4.18** | yes | Highest estimated naturalness |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 99 ＊ | 0.002 | 2.61 | per voice/model | Fast and accurate; voices per trained model |
 | [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 66 | 0.002 | 3.90 | yes | Fast and natural; voice from audio or a caption |
