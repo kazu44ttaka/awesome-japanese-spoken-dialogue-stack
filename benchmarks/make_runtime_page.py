@@ -5,7 +5,7 @@
 使う結果（data/results/ の下。無いところは「—」）
 - ASR：timing_gpu・timing_cpu（timing100 の 100 発話）、fleurs-ja・reazonspeech-test・cv8-ja（3 つの評価データ）、
   mem_gpu（最長 10 発話でのメモリと読み込み時間）
-- TTS：tts（20 文。CPU は <構成>-cpu）、mem_tts（3 文でのメモリと読み込み時間）
+- TTS：tts（100 文。遅いものは 20 文。CPU は <構成>-cpu）、mem_tts（3 文でのメモリと読み込み時間）
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ ASR_GROUPS = [
                       ("audiocpp-haas-ja", "", ""), ("crispasr-haas-ja", "CrispASR v0.8.60", ""),
                       ("haas-ja-ternary", "三値圧縮版（PyTorch）", "非公式。ファイルは 167 MB だが、読み込むと元の大きさに展開される")]),
     ("Haas-ja v1.5", [("haas-ja-v1.5", "haas-asr（PyTorch・NeMo）", ""),
+                      ("speechcpp-haas-ja-v1.5", "speech.cpp v0.20.0（Vulkan）", ""),
+                      ("haas-ja-v1.5-onnx", "onnxruntime（公式の ONNX・int8・CPU 8 スレッド）", ""),
                       ("haas-ja-v1.5-q4", "4bit 圧縮版（PyTorch）", "非公式。ファイルは 339 MB"),
                       ("haas-ja-v1.5-ternary", "三値圧縮版（PyTorch）", "非公式。ファイルは 176 MB")]),
     ("Haas-ja v1.0 対話版（DeNA）", [("haas-ja-dialogue", "haas-asr（PyTorch・NeMo）", ""),
@@ -79,6 +81,7 @@ ASR_GROUPS = [
                                 ("faster-whisper", "faster-whisper（CTranslate2）", ""),
                                 ("crispasr-whisper-large-v3-turbo", "", "whisper.cpp の ggml")]),
     ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K。同じ句をくり返すことがある"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
+    ("TinyASR ja", [("tinyasr-ja", "tinyasr（公式・int4・CPU 8 スレッド）", "ビーム幅 4（公式の既定）")]),
     ("chibi-asr（Simulacra）", [("chibi-asr", "chibi-asr（PyTorch）", "ビームサーチ込み（公式の標準）"),
                                ("chibi-asr-wasm", "chibi-runtime（公式・int8・CPU 1 スレッド）", "ブラウザ用の WebAssembly を Node.js で動かした")]),
     ("Moonshine tiny-ja", [("moonshine-tiny-ja", "transformers", ""), ("crispasr-moonshine-tiny-ja", "", "F16・言語は auto で渡す")]),
@@ -110,8 +113,9 @@ TTS_GROUPS = [
                                          ("speechcpp-irodori-tts-v5-mf", "speech.cpp v0.16.0（Vulkan）", "Q8_0"),
                                          ("irodori-cpu-win", "irodori-cpu（Windows 用に自前でビルド・int8）", "Q8_0"),
                                          ("irodori-cpu-win-f32", "irodori-cpu（Windows 用に自前でビルド・f32）", "Q8_0"),
-                                         ("irodori-cpu", "irodori-cpu（WSL2・int8）", "Q8_0"),
-                                         ("irodori-cpu-f32", "irodori-cpu（WSL2・f32）", "Q8_0")]),
+                                         ("irodori-cpu-win-fast", "irodori-cpu + Fast Decoder（同・int8）", "Q8_0・24 kHz"),
+                                         ("irodori-cpu", "irodori-cpu（WSL2・int8）", "Q8_0・前の版（0.1.8）"),
+                                         ("irodori-cpu-f32", "irodori-cpu（WSL2・f32）", "Q8_0・前の版（0.1.8）")]),
     ("Irodori-TTS v5 Small PDD（DeNA・クローン）", [("irodori-v5-pdd4", "PyTorch 4-step（BF16）", ""),
                                               ("irodori-v5-pdd2", "PyTorch 2-step（BF16）", ""),
                                               ("irodori-v5-pdd2-dec768", "PyTorch 2-step + w768（BF16）", ""),
@@ -120,8 +124,16 @@ TTS_GROUPS = [
                                               ("speechcpp-irodori-tts-v5-pdd4-dec768", "speech.cpp 4-step + w768（v0.19.0・Vulkan）", "Q8_0"),
                                               ("speechcpp-irodori-tts-v5-pdd4-dec384", "speech.cpp 4-step + w384（v0.19.0・Vulkan）", "Q8_0"),
                                               ("speechcpp-irodori-tts-v5-pdd2", "speech.cpp 2-step（v0.19.0・Vulkan）", "Q8_0"),
-                                              ("speechcpp-irodori-tts-v5-pdd2-dec384", "speech.cpp 2-step + w384（v0.19.0・Vulkan）", "Q8_0")]),
-    ("Irodori-TTS v4.1 Small MF", [("speechcpp-irodori-tts-v4-small-mf", "", ""),
+                                              ("speechcpp-irodori-tts-v5-pdd2-dec384", "speech.cpp 2-step + w384（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd4", "irodori-cpu 4-step（自前でビルド・int8）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd4-w768", "irodori-cpu 4-step + w768（同）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd4-w384", "irodori-cpu 4-step + w384（同）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd4-fast", "irodori-cpu 4-step + Fast Decoder（同）", "Q8_0・24 kHz"),
+                                              ("irodori-cpu-win-pdd2", "irodori-cpu 2-step（同）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd2-w768", "irodori-cpu 2-step + w768（同）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd2-w384", "irodori-cpu 2-step + w384（同）", "Q8_0"),
+                                              ("irodori-cpu-win-pdd2-fast", "irodori-cpu 2-step + Fast Decoder（同）", "Q8_0・24 kHz")]),
+    ("Irodori-TTS v4.1 Small MF", [("speechcpp-irodori-tts-v4-small-mf", "", "最初の声の平均は、測るたびに 79〜113 ms とばらつく"),
                                    ("audiocpp-irodori-tts-v4-small-mf", "", "")]),
     ("Irodori-TTS v4.1 Anime", [("audiocpp-irodori-tts-v4-anime", "", "")]),
     ("Irodori-TTS Large", [("speechcpp-irodori-tts-large", "", "")]),
@@ -166,6 +178,8 @@ TTS_GROUPS = [
                                   ("sarashina2.2-tts-gguf", "llama.cpp b13375 + PyTorch（Q8_0）", "言語モデルだけ GGUF（有志の変換）。ほかは公式のまま"),
                                   ("sarashina2.2-tts-gguf-q4", "llama.cpp b13375 + PyTorch（Q4_K_M）", "言語モデルだけ GGUF（有志の変換）。ほかは公式のまま")]),
     ("Phonon 40M ja（付属の声）", [("phonon-40m-ja", "ptts（Rust・CPU 8 スレッド）", "q8")]),
+    ("Koyori-TTS 2.0（付属の声）", [("koyori-large", "koyori-tts（公式・CPU 1 スレッド）", "Large"),
+                              ("koyori-lite", "koyori-tts（公式・CPU 1 スレッド）", "Lite")]),
     ("chibi-tts（付属の声）", [("chibi-tts", "chibi-tts（PyTorch・CPU 8 スレッド）", "声 yamato"),
                          ("chibi-tts-mio", "chibi-tts（PyTorch・CPU 8 スレッド・声 mio）", "声 mio"),
                          ("chibi-tts-wasm", "chibi-runtime（公式・int4・CPU 1 スレッド）", "声 yamato。ブラウザ用の WebAssembly を Node.js で動かした")]),
@@ -175,17 +189,27 @@ TTS_GROUPS = [
 
 
 # GPU では測っていない構成 → CPU の結果の名前（表の CPU の欄に入れる）
-TTS_CPU_NAME = {"irodori": "",  # CPU は未測定（irodori-cpu は別の実行系の結果なので、拾わないようにする）
-                "supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
-                "pocket-tts-ja": "pocket-tts-ja", "pocket-tts-ja-24l": "pocket-tts-ja-24l", "phonon-40m-ja": "phonon-40m-ja",
-                "chibi-tts": "chibi-tts", "chibi-tts-mio": "chibi-tts-mio", "chibi-tts-wasm": "chibi-tts-wasm",
-                "irodori-cpu": "irodori-cpu", "irodori-cpu-f32": "irodori-cpu-f32", "irodori-cpu-win": "irodori-cpu-win", "irodori-cpu-win-f32": "irodori-cpu-win-f32"}
-TTS_CPU_ONLY = {"chibi-tts", "chibi-tts-mio", "chibi-tts-wasm", "irodori-cpu", "irodori-cpu-f32", "irodori-cpu-win", "irodori-cpu-win-f32", "supertonic", "phonon-40m-ja", "pocket-tts-ja", "pocket-tts-ja-24l"}
+# CPU だけで動く構成（結果の名前に -cpu が付かない）
+TTS_CPU_ONLY = {"koyori-large", "koyori-lite", "chibi-tts", "chibi-tts-mio", "chibi-tts-wasm", "supertonic", "phonon-40m-ja", "pocket-tts-ja",
+                "pocket-tts-ja-24l", "irodori-cpu", "irodori-cpu-f32", *(n for _, rows in TTS_GROUPS for n, _, _ in rows if n.startswith("irodori-cpu-win"))}
+TTS_CPU_NAME = {**{n: n for n in TTS_CPU_ONLY}, "supertonic": "supertonic_t4", "moss_nano_gpu": "moss_nano",
+                "irodori": ""}  # irodori の CPU は未測定（irodori-cpu は別の実行系の結果なので、拾わないようにする）
 
 
 def load(*parts: str) -> dict | None:
     p = R.joinpath(*parts)
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+
+
+def _marks(note: str, d: dict | None, c: dict | None = None) -> str:
+    """ほかと条件が違う値に注を付ける。d は GPU、c は CPU の結果。時間がかかるものは 100 文でなく 20 文で測った。"""
+    if d and not d.get("clock_locked"):
+        note = "。".join(x for x in (note, "GPU はクロック固定前の値") if x)
+    if d and d.get("speed_count", d.get("count")) == 20:
+        note = "。".join(x for x in (note, "20 文で測定") if x)
+    elif c and c.get("speed_count", c.get("count")) == 20:
+        note = "。".join(x for x in (note, "CPU は 20 文で測定") if x)
+    return note
 
 
 def runtime_label(name: str, label: str) -> str:
@@ -213,10 +237,10 @@ def load_s(d: dict | None) -> str:
 # 表の上に置く、モデルごとの結論（1〜2 文）。どの実行系が最も速いかは結果から自動で書くので、ここには書かない
 ASR_NOTE = {
     "Haas-ja v1.0": "元の実装・speech.cpp・audio.cpp の GPU は同じ速さ。メモリは speech.cpp が最も少ない。非公式の三値圧縮版は、ファイルが小さいだけで精度が落ち、速くもならない。",
-    "Haas-ja v1.5": "GPU の速さは v1.0 と同じで、会話の精度がはっきり上がった。非公式の 4bit 圧縮版は、精度がほぼ同じで GPU メモリが半分以下。三値圧縮版は、会話で何も出さないことが多い。",
+    "Haas-ja v1.5": "GPU の速さは v1.0 と同じで、会話の精度がはっきり上がった。CPU では、公式の ONNX 版（int8）が PyTorch の約 3 倍速く、精度も同じ。非公式の 4bit 圧縮版は、精度がほぼ同じで GPU メモリが半分以下。三値圧縮版は、会話で何も出さないことが多い。",
     "Haas-ja v1.0 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
-    "ReazonSpeech NeMo v2": "speech.cpp にすると、精度は同じまま NeMo の 3 倍以上速い。",
-    "Parakeet TDT-CTC 0.6B ja": "話している途中の文字が最も早く出る（疑似ストリーミング）。",
+    "ReazonSpeech NeMo v2": "speech.cpp にすると、精度は同じまま NeMo の約 3 倍速い。",
+    "Parakeet TDT-CTC 0.6B ja": "話している途中の文字が早く出る（疑似ストリーミング）。DeNA の対話版はさらに早い。",
     "Parakeet TDT-CTC 0.6B ja 対話版（DeNA）": "速さは元の版と同じ。会話では短い相づちを落とすことが増え、元の版より少し悪い。",
     "Parakeet CTC 1.1B ja": "CrispASR 向けに配布されている GGUF は別の版からの変換とみられ、精度が大きく悪い。",
     "Qwen3-ASR 0.6B": "LLM 型なので、ggml の実行系で大きく速くなる。",
@@ -226,15 +250,16 @@ ASR_NOTE = {
     "Cohere Transcribe 2": "CrispASR は約 2 倍速い。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。",
     "Cohere Transcribe 2 Nano": "CrispASR は約 2 倍速く、CPU でも使える速さ。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。",
     "Granite 4.1 2B Speech": "Plus 版は 2B と同じくらい。NAR 版は日本語に対応していない。",
-    "Voxtral Mini 4B Realtime": "PyTorch は遅すぎて対話に使えないが、ggml の実行系なら 1.3 秒ほど。",
+    "Voxtral Mini 4B Realtime": "PyTorch は遅すぎて対話に使えないが、ggml の実行系なら 1.3〜1.5 秒ほど。",
     "Nemotron 3.5 ASR streaming 0.6B": "audio.cpp が飛び抜けて速いが、精度は NeMo より落ちる。",
     "Nemotron 3.5 ASR streaming 0.6B ja 対話版（DeNA）": "短い相づちをほとんど落とさなくなり、会話が元の版より大きくよい。",
-    "Nemotron 3.5 ASR streaming ja v0.1（Parakeet）": "会話の精度は、真のストリーミングのモデルで最もよい。配布が CPU 向けの q8 だけなので、GPU ではかえって遅い。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。",
+    "Nemotron 3.5 ASR streaming ja v0.1（Parakeet）": "会話の精度は、真のストリーミングのモデルで Haas-ja v1.5 と並んで上位。配布が CPU 向けの q8 だけなので、GPU ではかえって遅い。配布の ONNX は [このスクリプト](asr/scripts/make_parakeet_nemotron_ja_sherpa.py) で sherpa-onnx 用に写す。",
     "Kanaria v1.0（Parakeet）": "CPU でも GPU とあまり変わらない速さ。GPU メモリを減らすなら speech.cpp（0.4 GB）だが、CPU では sherpa-onnx の 3 分の 1 の速さ。公式と sherpa-onnx では、q8 のとき 100 発話中 13 で文字が変わる（ONNX Runtime の版による計算の差。fp32 なら同じ）。",
     "KLab-ASR v1.0": "Haas-ja と同じくらい速く、会話ではずっと正確。speech.cpp は精度が NeMo と同じで、GPU メモリは 5.1 → 0.8 GB。非商用。",
     "parakeet-ja-fazon": "短い発話に聞こえない文を足すことがあり、どの評価データでも元のモデルより悪い。",
-    "Whisper large-v3-turbo": "faster-whisper はさらに速い（GPU 180 ms・CPU 3.5 秒）が、CER が少し悪い。",
+    "Whisper large-v3-turbo": "faster-whisper は CPU で約 1.7 倍速い（3.3 秒）が、CER が少し悪い。GPU では CrispASR と同じくらい。",
     "LFM2.5-Audio-1.5B-JP": "CrispASR は同じ句をくり返すので、使うなら audio.cpp。",
+    "TinyASR ja": "CPU だけで動く小さなモデル。真のストリーミングでも、音素を話し終えてから 約 90 ms で文字が出る。会話の精度は大きいモデルに届かない。",
     "chibi-asr（Simulacra）": "公式の標準の使い方では、時間の 9 割近くが仕上げのビームサーチ（GPU で 260 ms のうち 229 ms）。公式の PyTorch 版は 1 文字ごとにそれまでの文字を計算し直すので、作り次第で縮む余地がある。公式の chibi-runtime（ブラウザ用の WebAssembly・1 スレッド）は計算し直しを省いていて、精度は PyTorch と同じ。公式の値は Apple M5 の Chrome で実時間の 29.7 倍、この PC では同じ数え方で 15.8 倍（JSUT）。",
     "Moonshine tiny-ja": "CrispASR は GPU で約 3 倍速いが、放送の話し言葉の精度が落ちる。",
     "Moonshine base-ja": "CrispASR は GPU で 2 倍以上速いが、放送の話し言葉の精度が落ちる。",
@@ -244,27 +269,28 @@ ASR_NOTE = {
 TTS_NOTE = {
     "VOICEVOX（四国めたん）": "0.17.1 からストリーミングできるが、1 文がもともと約 50 ms なので短い文ではほとんど早まらない。",
     "Irodori-TTS v5 Small": "torchao の量子化版は GPU メモリが約半分になるが、速くはならない。",
-    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。Windows 用のビルドの int8 はさらに速い（248 ms）が、自動の比較からは外れている（声は正しく読めているのに、採点用の ASR が 1 文の片方を聞き落として CER が 0.020 になったため）。",
-    "Irodori-TTS v5 Small PDD（DeNA・クローン）": "DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（169 → 119 ms）、自然さの推定値も少し高い（3.79 → 3.90）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU ではデコーダーが重いので、軽いデコーダーが特に効く。",
+    "Irodori-TTS v5 Small MF（クローン）": "v5 を 4 ステップにしたもの。声は文章では指定できず、参照音声で決める。CPU では [irodori-cpu](../docs/runtimes.md#irodori-cpu) が speech.cpp の 10 倍以上速い。軽いデコーダー（Fast Decoder・24 kHz）を使うとさらに速い（208 → 121 ms）が、自然さの推定値は少し下がる。",
+    "Irodori-TTS v5 Small PDD（DeNA・クローン）": "DeNA が v5 を 4・2 ステップに蒸留したもの。w768・w384 は、同時に公開された軽いデコーダー。speech.cpp の 4 ステップ + w768 は、MF より速く（224 → 146 ms）、自然さの推定値も少し高い（3.78 → 3.86）。w384 と 2 ステップはさらに速いが、w384 は自然さの推定値が下がる。CPU では irodori-cpu が 1 文 82〜201 ms と速い。自然さとの釣り合いがよいのは、4 ステップ + w768（140 ms・3.85）か Fast Decoder（116 ms・3.82）。",
     "Irodori-TTS v4.1 Small MF": "CPU では 1 文 4 秒以上かかり、対話には向かない。",
-    "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。",
-    "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 6〜8 秒。ggml の実行系で 9 倍以上速くなる。",
-    "CosyVoice3 0.5B（クローン・カタカナで入力）": "日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。",
+    "Qwen3-TTS 0.6B Base（クローン）": "公式の PyTorch は 1 文 約 5 秒。ggml の実行系で 7 倍以上速くなる。",
+    "Qwen3-TTS 1.7B Base（クローン）": "公式の PyTorch は 1 文 約 5 秒。ggml の実行系で 7 倍以上速くなる。",
+    "CosyVoice3 0.5B（クローン・カタカナで入力）": "日本語はカタカナで渡す。漢字のまま渡すと読みが崩れる（CrispASR で CER 0.44）。CrispASR の CER 0.047 の多くは、音声が崩れた 1 文（100 文中）による。",
     "MOSS-TTS-Nano（クローン）": "audio.cpp は 10 倍速いが、もともと多い漢字の読み間違いがさらに増える。",
-    "MOSS-TTS-Local v1.5（クローン）": "audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 10 秒かかる。使うなら CrispASR だが、声はあまり似ない。audio.cpp の行は、前の参照音声（音割れあり）での値（メモリが足りず測り直していない）。",
-    "VoxCPM2（クローン）": "audio.cpp のほうが速く、最初の声も早い（62 ms）が、読みの CER が少し悪い。",
-    "MioTTS": "CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。",
+    "MOSS-TTS-Local v1.5（クローン）": "audio.cpp は GPU メモリを 12 GB 近く使い、1 文に約 9 秒かかる。使うなら CrispASR だが、声はあまり似ない。",
+    "VoxCPM2（クローン）": "audio.cpp のほうが速く、最初の声も早い（71 ms）が、読みの CER が悪い。",
+    "MioTTS": "mio-tts-cpp は、100 文中 3 文で音声が止まらず 25 秒前後続いた。CrispASR の 0.6B は、温度を 0.8 にしないと止まらない文がある。",
     "Confucius4-TTS（クローン）": "日本語は読みが大きく崩れた。",
     "OuteTTS 1.0 1B（クローン）": "新しい参照音声では音声の終わりが出ず止まらなくなったので、前の参照音声（音割れあり）での値。",
     "Style-Bert-VITS2 JP-Extra": "声と自然さは学習したモデルで変わる。ここの値は例の声（JVNV）のもの。",
-    "GPT-SoVITS v2ProPlus（クローン）": "学習なしで声を真似られる。1 文 1.3 秒ほどかかるが、逐次に作れるので最初の声は 309 ms で出る。",
-    "Qwen3-TTS 1.7B VoiceDesign（声を文章で指定）": "最初の声が出るのが特に早い。",
+    "GPT-SoVITS v2ProPlus（クローン）": "学習なしで声を真似られる。1 文 約 1 秒かかるが、逐次に作れるので最初の声は 約 220 ms で出る。",
+    "Qwen3-TTS 1.7B VoiceDesign（声を文章で指定）": "audio.cpp は最初の声が出るのが特に早い（28 ms）が、100 文中 1 文で音声が止まらず 34 秒続いた。CrispASR では起きなかった。",
     "Kitten TTS 2": "audio.cpp で 3 倍以上速くなり、読みの正確さは同じ。",
-    "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 8 倍速くなる。声は選べない。",
-    "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、実時間より遅い。",
+    "LFM2.5-Audio-1.5B-JP（TTS）": "audio.cpp で約 6 倍速くなる。声は選べない。",
+    "Ming-3.0-tts 0.5B（クローン）": "読みとクローンは正確だが、作るのに音声の長さと同じくらいの時間がかかる。",
     "Sarashina2.2-TTS（クローン）": "読みが正確で、声の近さも高い。公式の PyTorch は 1 文 3 秒以上かかるが、言語モデルだけを llama.cpp に替えると、質は同じまま 4 倍以上速くなる。残りの時間の多くは、音を作る部分（PyTorch）。非商用。",
     "Phonon 40M ja（付属の声）": "CPU だけで、最初の声が出るのが全構成で最も早い部類。RAM も 0.3 GB と少ない。非商用で、声は付属の 1 つ。",
-    "chibi-tts（付属の声）": "CPU だけで、1 文を作り終えるのが全構成で最も速い。自然さの推定値は低めで、声 mio はさらに低い。公式の chibi-runtime はブラウザ用の WebAssembly で、1 スレッドだけで動き、RAM が最も少ない。",
+    "chibi-tts（付属の声）": "CPU だけで、1 文を作り終えるのが Koyori-TTS と並んで最も速い。自然さの推定値は低めで、声 mio はさらに低い。公式の chibi-runtime はブラウザ用の WebAssembly で、1 スレッドだけで動き、RAM が最も少ない。",
+    "Koyori-TTS 2.0（付属の声）": "CPU 1 スレッドだけで、1 文を作り終えるのが最も速い部類。読みは正確だが、自然さの推定値は低い。",
     "Pocket TTS ja（CC BY 版・声 female_03）": "CPU だけで動き、最初の声が出るのが早い。24 層より 6 層のほうが速く、自然さの推定値も高い。",
 }
 TOL = 0.015  # 精度が落ちたとみなす CER の差（先頭の構成と比べる）
@@ -321,8 +347,8 @@ def asr_table() -> str:
         out += [_conclusion(gpu, cpu, ASR_NOTE.get(model, ""), len(rows) > 1) + "\n",
                 "| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |", "|---|---:|---:|---:|---:|---:|---:|---|"]
         for label, g, c, name, note in res:
-            m = load("mem_gpu", f"{name}.json") or g
-            out.append(f"| {label} | {ms(g)} | {ms(c)} | {cer(g or c)} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
+            m = load("mem_gpu", f"{name}.json") or g or c
+            out.append(f"| {label} | {ms(g)} | {ms(c)} | {cer(g or c)} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {_marks(note, g)} |")
         out.append("")
     return "\n".join([*_overview(over), *out])
 
@@ -331,7 +357,8 @@ def _first_voice(st: dict | None, d: dict | None) -> str:
     """最初の声まで。ストリーミングを測っていない構成は、1 文を作り終えたときに届くので、1 文の時間の中央値に ＊ を付ける。"""
     if st:
         return ms(st, "p50_first_voice_ms")
-    synth = [r["synth_s"] for r in (d or {}).get("rows", []) if r.get("synth_s")]
+    d = d or {}
+    synth = [r["synth_s"] for r in d.get("speed_rows") or d.get("rows", []) if r.get("synth_s")]
     return f"{int(statistics.median(synth) * 1000 + 0.5)} ＊" if synth else "—"
 
 
@@ -346,23 +373,31 @@ def tts_table() -> str:
             res.append((name, runtime_label(name, label), note, d, load("tts", f"{TTS_CPU_NAME.get(name, name + '-cpu')}.json")))
         val = lambda d, k: d.get(k) if d else None  # noqa: E731
         # TTS は元の実装を測っていないモデルがあるので、最も正確な構成と比べる
-        ref = min((val(r[i], "corpus_cer_kana") for r in res for i in (3, 4) if val(r[i], "corpus_cer_kana") is not None), default=None)
+        # 20 文だけの構成があるときは、100 文の構成どうし（100 文）と、全構成（先頭の 20 文）の両方で比べる
+        full = [d for r in res for d in r[3:5] if d and len(d.get("rows", [])) > 20 and d.get("corpus_cer_kana") is not None]
+        ref = min((d["corpus_cer_kana"] for d in full), default=None)
+        ref20 = min((d["corpus_cer_kana_first20"] for r in res for d in r[3:5] if d and d.get("corpus_cer_kana_first20") is not None), default=None)
         # 読みが大きく崩れるモデル（CER 0.15 以上）では、わずかな CER の差で遅いほうを選ばないよう、1 割までの差は同じとみなす
-        slack = max(0.0, 0.1 * ref - TOL) if ref is not None else 0.0
-        gpu, cpu = (_fastest([(_short_rt(r[1]), val(r[i], "mean_synth_ms"), val(r[i], "corpus_cer_kana")) for r in res], None if ref is None else ref + slack) for i in (3, 4))
+        lim, lim20 = (None if x is None else x + max(TOL, 0.1 * x) for x in (ref, ref20))
+
+        def worse(d: dict | None) -> bool:
+            c20 = val(d, "corpus_cer_kana_first20")
+            return (d in full and d["corpus_cer_kana"] > lim) or (len(full) < sum(d is not None for r in res for d in r[3:5]) and c20 is not None and c20 > lim20)
+
+        gpu, cpu = (_fastest([(_short_rt(r[1]), val(r[i], "mean_synth_ms"), 1.0 if worse(r[i]) else 0.0) for r in res], 0.0) for i in (3, 4))
         over.append((model, gpu, cpu))
         sim_h, sim_l = ((" 話者の近さ |", "---:|") if clone else ("", ""))
         out += [_conclusion(gpu, cpu, TTS_NOTE.get(model, ""), len(rows) > 1) + "\n",
                 f"| 実行系 | GPU 1 文 ms | CPU 1 文 ms | 最初の声 ms | 読みの CER | UTMOS |{sim_h} RTF | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |",
                 f"|---|---:|---:|---:|---:|---:|{sim_l}---:|---:|---:|---:|---|"]
         for name, label, note, d, c in res:
-            m = load("mem_tts", f"{name}.json")
+            m = load("mem_tts", f"{name}.json") or (c if name in TTS_CPU_ONLY else None)
             q = load("tts_quality", f"{name}.json") or load("tts_quality", f"{TTS_CPU_NAME.get(name, name)}.json")
             st = load("tts_stream", f"{name}.json")
             rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
             sim = (f" {q['mean_spk_sim']:.2f} |" if q else " — |") if clone else ""
             out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {_first_voice(st, c if name in TTS_CPU_ONLY else d)} | {cer(d or c)} | "
-                       f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {note} |")
+                       f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {_marks(note, d, c)} |")
         out.append("")
     return "\n".join([*_overview(over), *out])
 
@@ -388,7 +423,11 @@ STREAM_ASR = [
         ("audiocpp-haas-ja", "", "audiocpp-haas-ja", "2 秒の窓で認識し直す（右に 2 秒待つ）"),
         ("speechcpp-haas-ja", "", "speechcpp-haas-ja", "0.2 秒ごとに頭から認識し直す"),
         ("crispasr-haas-ja", "", "crispasr-haas-ja", "途中経過なし（終わりを送ってから 1 回認識）")]),
-    ("Haas-ja v1.5", [("haas-ja-v1.5-stream", "haas-asr（160 ms・GPU）", "haas-ja-v1.5", "真のストリーミング。右に 0.64 秒待つ")]),
+    ("Haas-ja v1.5", [("haas-ja-v1.5-stream", "haas-asr（160 ms・GPU）", "haas-ja-v1.5", "真のストリーミング。右に 0.64 秒待つ"),
+                      ("haas-ja-v1.5-onnx-stream", "onnxruntime（公式・int8・CPU）", "", "真のストリーミング。右に 0.64 秒待つ"),
+                      ("speechcpp-haas-ja-v1.5-chunk80", "speech.cpp v0.20.0（Vulkan）", "", "真のストリーミング（80 ms ずつ）"),
+                      ("speechcpp-haas-ja-v1.5-chunk160", "speech.cpp v0.20.0（Vulkan）", "", "真のストリーミング（160 ms ずつ）")]),
+    ("TinyASR ja", [("tinyasr-ja-stream", "tinyasr（公式・int4・CPU）", "", "真のストリーミング")]),
     ("ReazonSpeech NeMo v2", [("speechcpp-reazonspeech-nemo-v2", "", "speechcpp-reazonspeech-nemo-v2", "0.2 秒ごとに頭から")]),
     ("Parakeet TDT-CTC 0.6B ja", [("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", "speechcpp-parakeet-tdt-ctc-0.6b-ja", "0.2 秒ごとに頭から")]),
     ("DeNA 対話版", [
@@ -427,7 +466,8 @@ def stream_asr_table() -> str:
 # 実行系がサーバーの中でストリーミングする構成の、方式の説明（JSUT の表の「方式」の欄）
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
-APP_LABEL = {"haas-ja-ternary": "三値圧縮版（PyTorch）", "haas-ja-v1.5": "haas-asr", "haas-ja-v1.5-q4": "4bit 圧縮版（PyTorch）",
+APP_LABEL = {"haas-ja-v1.5-onnx": "onnxruntime（公式・int8・CPU）", "speechcpp-haas-ja-v1.5": "speech.cpp v0.20.0（Vulkan）", "tinyasr-ja": "tinyasr（公式・int4・CPU）",
+             "haas-ja-ternary": "三値圧縮版（PyTorch）", "haas-ja-v1.5": "haas-asr", "haas-ja-v1.5-q4": "4bit 圧縮版（PyTorch）",
              "haas-ja-v1.5-ternary": "三値圧縮版（PyTorch）", "fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}
 STREAM_LABEL = {n: label for _, rows in STREAM_ASR for n, label, _, _ in rows if label}
@@ -446,6 +486,9 @@ def jsut_asr_table() -> str:
             how = "アプリの疑似ストリーミング"
         else:
             base, how = name, "ストリーミング：" + STREAM_HOW.get(name, "")
+        src = load("asr_stream_jsut", p.name) or {}
+        if src.get("device") != "cpu" and not src.get("clock_locked"):
+            how += "（クロック固定前）"
         label = APP_LABEL.get(base) or STREAM_LABEL.get(base) or (runtime_label(base, "") if base.split("-", 1)[0] in RT else base)
         rows.append((e["first_p50_ms"], f"| {base} | {label} | {how} | {e['first_p50_ms']} / {e['first_p90_ms']} | "
                      f"{e['stable_p50_ms']} / {e['stable_p90_ms']} | {e['final_after_speech_p50_ms']} / "
@@ -470,6 +513,7 @@ def stream_tts_table() -> str:
             fv, tot = d.get("mean_first_voice_ms"), d.get("mean_total_ms")
             how = "" if not fv or not tot else ("逐次に届く" if fv < tot * 0.5 else "ほぼまとめて届く")
             note = "・".join(x for x in (how, note) if x)
+            note = note if name in TTS_CPU_ONLY else _marks(note, d)
             out.append(f"| {model} | {runtime_label(name, label)} | {ms(d, 'p50_first_chunk_ms')} | "
                        f"{ms(d, 'p50_first_voice_ms')} / {ms(d, 'mean_first_voice_ms')} | {ms(d, 'mean_total_ms')} | "
                        f"{ms(off, 'mean_synth_ms')} | {note} |")

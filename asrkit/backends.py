@@ -101,6 +101,12 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("haas-ja-v1.5-stream", "Haas-ja v1.5（haas-asr・800 ms・真のストリーミング・専用の環境）", "haas-asr", True, True),
     BackendInfo("haas-ja-v1.5-ternary", "Haas-ja v1.5 三値圧縮版（付属の PyTorch）", "pytorch", True),
     BackendInfo("haas-ja-v1.5-q4", "Haas-ja v1.5 4bit 圧縮版（付属の PyTorch）", "pytorch", True),
+    # 公式の ONNX 版（int8）。公式リポジトリの ondevice/onnx のコードで動かす
+    BackendInfo("haas-ja-v1.5-onnx", "Haas-ja v1.5（公式の ONNX・int8・CPU だけ）", "onnxruntime", False),
+    BackendInfo("haas-ja-v1.5-onnx-stream", "Haas-ja v1.5（公式の ONNX・int8・CPU だけ・800 ms・真のストリーミング）", "onnxruntime", False, True),
+    # TinyASR（GPL-3.0）。モデルは日本語の ja.tzf
+    BackendInfo("tinyasr-ja", "TinyASR ja（公式の実行系・int4・CPU だけ）", "tinyasr", False),
+    BackendInfo("tinyasr-ja-stream", "TinyASR ja（公式の実行系・int4・CPU だけ・真のストリーミング）", "tinyasr", False, True),
     # Simulacra の chibi-asr（2026-12-19・Apache-2.0。2,770 万パラメータ）。PyTorch と、公式の実行系（WebAssembly・CPU 1 スレッド）
     BackendInfo("chibi-asr", "chibi-asr（PyTorch）", "pytorch", True),
     BackendInfo("chibi-asr-wasm", "chibi-asr（chibi-runtime・int8・CPU だけ・Node.js）", "chibi-runtime", False),
@@ -374,6 +380,45 @@ class HaasStreaming(HaasASR):
         while self.session.step():
             pass
         return self.session.text if self.session.decoded else ""
+
+    def finish(self) -> str:
+        return self.session.flush().strip()
+
+
+class HaasONNX:
+    """Haas-ja-v1.5 の公式の ONNX 版（int8・CPU）。公式リポジトリ（models/src/Haas-ASR）の ondevice/onnx で動かす。
+
+    stream=True は HaasStreaming と同じ真のストリーミング（公式の既定。計算を除いた遅れは 800 ms）。
+    """
+
+    REPO, REV = "third-intelligence/Haas-ja-v1.5-ONNX", "c456bae7792f550169e40c6141ce311f112795c7"
+
+    def __init__(self, threads: int = 8, stream: bool = False) -> None:
+        from huggingface_hub import snapshot_download
+
+        src = REPO / "models" / "src" / "Haas-ASR"
+        if not (src / "ondevice" / "onnx" / "run.py").is_file():
+            raise RuntimeError("Haas-ASR を models/src/Haas-ASR に clone してください（docs/runtimes.md）")
+        d = snapshot_download(self.REPO, revision=self.REV, allow_patterns=["Haas-ja-v1.5-int8/*"])
+        if str(src) not in sys.path:
+            sys.path.append(str(src))
+        from ondevice.onnx.run import OnnxTranscriber
+
+        self.model = OnnxTranscriber(Path(d) / "Haas-ja-v1.5-int8", provider="cpu", threads=threads)
+        self.device, self.streaming, self.session = "cpu", stream, None
+
+    def __call__(self, audio: np.ndarray) -> str:
+        x = np.ascontiguousarray(audio, dtype=np.float32)
+        return (self.model.transcribe_streaming(x) if self.streaming else self.model.transcribe(x)).strip()
+
+    def start(self) -> None:
+        self.session = self.model.make_stream_session()
+
+    def feed(self, audio: np.ndarray) -> str:
+        self.session.push(audio)
+        while self.session.step():
+            pass
+        return self.session.text
 
     def finish(self) -> str:
         return self.session.flush().strip()
@@ -1062,7 +1107,7 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
         if importlib.util.find_spec("moonshine_voice") is None:
             return VenvASR(name, _VENV_MODELS[name][1], "cpu", threads)
         return MoonshineVoice(name.split("-")[2])
-    if name == "haas-ja-v1.5-stream":
+    if name in ("haas-ja-v1.5-stream", "haas-ja-v1.5-onnx-stream", "tinyasr-ja-stream"):
         return create(name, device, threads)
     if name in ("nemotron-nemo", "nemotron-nemo-dialogue"):
         cfg = dict((config if config is not None else load_config()).get("nemotron_nemo", {}))
@@ -1084,6 +1129,12 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
     return NemotronStreaming(chunk, threads, model_dir, provider)
 
 
+def _tinyasr(cls: str, threads: int):
+    from runtimes import tinyasr
+
+    return getattr(tinyasr, cls)(threads)
+
+
 def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | None = None) -> Callable[[np.ndarray], str]:
     """名前からモデルを読み込み、audio → text の関数を返す。"""
     table = {
@@ -1101,6 +1152,10 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "haas-ja-v1.5-stream": lambda: HaasStreaming("third-intelligence/Haas-ja-v1.5", "Haas-ja-v1.5.nemo", device),
         "haas-ja-v1.5-ternary": lambda: HaasTernary(device, threads, HaasTernary.V15),
         "haas-ja-v1.5-q4": lambda: HaasTernary(device, threads, HaasTernary.V15, "haas-ja-q4.safetensors"),
+        "haas-ja-v1.5-onnx": lambda: HaasONNX(threads),
+        "haas-ja-v1.5-onnx-stream": lambda: HaasONNX(threads, stream=True),
+        "tinyasr-ja": lambda: _tinyasr("TinyASR", threads),
+        "tinyasr-ja-stream": lambda: _tinyasr("TinyASRStream", threads),
         "chibi-asr": lambda: ChibiASR(device, threads),
         "chibi-asr-wasm": lambda: ChibiASRWasm(),
         "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),

@@ -13,41 +13,42 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 | モデル | FLEURS | ReazonSpeech | CV | 会話 | GPU ms | CPU ms | 音素→文字 ms（中央値 / p90） | ストリーミング | 値を測った構成 |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.011** | 0.047 | **0.012** | **0.086** | 176 | 767 | 166 / 320 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
-| [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.027 | 0.180 | 0.035 | 0.087 | 165 | 2321 | 167 / 341 | △ | [speech.cpp・1.7B（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
-| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.024 | 0.129† | 0.026† | 0.087 | 53 | 85 | 126 / 281 | △ | [公式の onnxruntime・CPU・q8（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
-| [Haas-ja v1.5 4bit 圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit) | 0.017 | 0.130† | 0.010† | 0.087 | 72 | 288 | 236 / 469 | △ | [付属の PyTorch（速さ：GPU PyTorch・CPU PyTorch）（音素→文字：PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
-| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.017 | 0.126† | 0.010† | 0.088 | 45 | 348 | 167 / 402 | △ | [haas-asr（速さ：GPU haas-asr・CPU haas-asr）（音素→文字：haas-asr）](../benchmarks/asr/2026-11-3sets.md) |
-| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.017 | 0.089† | 0.018 | 0.091 | 38 | 286 | 156 / 360 | △ | [NeMo（速さ：GPU NeMo・CPU speech.cpp）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
-| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.012 | 0.058 | 0.020 | 0.095 | 639 | 1755 | 538 / 1048 | △ | [funasr（速さ：GPU funasr・CPU funasr）（音素→文字：funasr）](../benchmarks/asr/2026-11-3sets.md) |
-| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.047 | 0.144† | 0.043† | 0.097 | 1431 | 846 | 566 / 737 | ○ | [sherpa-onnx・CPU・320 ms（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.017 | 0.054 | 0.022 | 0.102 | 109 | 231 | 155 / 310 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
-| [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.032 | 0.090† | 0.021 | 0.116 | 42 | 180 | 62 / 225 | △ | [NeMo（速さ：GPU speech.cpp・CPU sherpa-onnx）（音素→文字：speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
-| [Cohere ASR ja v0.1](https://huggingface.co/efwkjn/cohere-asr-ja-v0.1) | 0.022 | 0.092 | 0.016 | 0.121 | 162 | 1405 | 176 / 349 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
-| [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.019 | 0.036† | 0.006† | 0.123 | 42 | 314 | 94 / 261 | △ | [haas-asr（速さ：GPU haas-asr・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
-| [SenseVoiceSmall](https://github.com/QwenAudio/SenseVoice) | 0.049 | 0.181 | 0.042 | 0.126 | 41 | 89 | 166 / 310 | △ | [sherpa-onnx（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
-| [Parakeet TDT-CTC 0.6B ja 対話版](https://huggingface.co/dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue) | 0.016† | 0.090† | 0.019† | 0.126 | 43 | 333 | 56 / 264 | △ | [NeMo（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：NeMo）](../benchmarks/2026-11-runtimes.md) |
-| [Nemotron Speech ASR 0.6B ja 対話版 (streaming)](https://huggingface.co/dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue) | 0.053† | 0.191 | 0.048† | 0.126 | 150 | 656 | 641 / 889 | ○ | [NeMo（GPU）（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：NeMo）](../benchmarks/2026-11-runtimes.md) |
-| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | 0.021 | 0.048 | 0.016 | 0.135 | 102 | 780 | 141 / 345 | △ | [sherpa-onnx（速さ：GPU audio.cpp・CPU sherpa-onnx）（音素→文字：audio.cpp）](../benchmarks/asr/2026-11-3sets.md) |
-| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.021 | 0.072 | 0.026 | 0.141 | 195 | 6513 | 206 / 412 | △ | [Transformers（速さ：GPU CrispASR・CPU Transformers）（音素→文字：CrispASR）](../benchmarks/asr/2026-11-3sets.md) |
-| [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.033 | 0.026† | 0.022 | 0.142 | 72 | 94 | 147 / 428 | △ | [sherpa-onnx（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
-| [anime-whisper](https://huggingface.co/litagin/anime-whisper) | 0.039 | 0.189† | 0.034 | 0.142 | 159 | 3394 | 208 / 371 | △ | [Transformers（速さ：GPU faster-whisper・CPU faster-whisper）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
-| [Kotoba-Whisper v2.2](https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2) | 0.036 | 0.110† | 0.031 | 0.145 | 176 | 3455 | 225 / 379 | △ | [faster-whisper・int8・beam 5（ほかは beam 1）・先頭に 0.5 秒の無音（速さ：GPU faster-whisper・CPU faster-whisper）（音素→文字：faster-whisper）](../benchmarks/asr/2026-08-jsut20.md) |
-| [Haas-ja v1.0 対話版](https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue) | 0.019† | 0.047† | 0.009† | 0.148 | 45 | 332 | 103 / 308 | △ | [haas-asr（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：haas-asr）](../benchmarks/2026-11-runtimes.md) |
-| [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | 0.032 | 0.037† | 0.031 | 0.154 | 98 | 506 | 142 / 354 | △ | [NeMo（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
-| [Haas-ja v1.0 三値圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary) | 0.029 | 0.083† | 0.022† | 0.161 | 70 | 309 | 125 / 296 | △ | [付属の PyTorch（速さ：GPU PyTorch・CPU PyTorch）（音素→文字：PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
-| [Parakeet CTC 1.1B ja](https://huggingface.co/grider-transwithai/parakeet-ctc-1.1b-ja) | 0.049 | 0.083 | 0.038 | 0.163 | 68 | 533 | 163 / 327 | △ | [NeMo（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
-| [Moonshine Streaming ja（small / tiny）](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 0.040 | 0.199 | 0.050 | 0.169 | 164 | 353 | 697 / 954 | ○ | [Transformers・small（速さ：GPU Transformers・CPU Transformers）（音素→文字：moonshine-voice）](../benchmarks/asr/2026-11-3sets.md) |
-| [Moonshine tiny-ja](https://huggingface.co/UsefulSensors/moonshine-tiny-ja) | 0.076 | 0.071 | 0.045 | 0.171 | 235 | 187 | 325 / 892 | △ | [Transformers（速さ：GPU Transformers・CPU Transformers）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
-| [Fun-ASR-Nano-2512](https://github.com/QwenAudio/Fun-ASR) | 0.028 | 0.123 | 0.032 | 0.172 | 122 | 741 | — | — | [funasr（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/asr/2026-11-3sets.md) |
-| [Nemotron Speech ASR 0.6B (streaming)](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | 0.062 | 0.200 | 0.098 | 0.180 | 475 | 1986 | 639 / 880 | ○ | [NeMo（GPU）（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
-| [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 0.025 | 0.071† | 0.013† | 0.181 | 16 | 316 | 104 / 304 | △ | [Transformers（速さ：GPU Transformers・CPU Transformers）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
-| [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | 0.065 | 0.216† | 0.104 | 0.184 | 46 | 348 | 135 / 318 | △ | [NeMo（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
-| [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | 0.055 | 0.083† | 0.058† | 0.184 | 480 | 2785 | — | — | [CrispASR・Q4_K（ほかは Q8_0 か元の精度）（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/2026-11-runtimes.md) |
-| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | 0.049 | 0.085† | 0.039† | 0.207 | 263 | 425 | — | — | [PyTorch・ビームサーチ（速さ：GPU PyTorch・CPU PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
-| [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | 0.067 | **0.044** | 0.033 | 0.216 | 321 | 330 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
-| [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | 0.029 | 0.092† | 0.014† | 0.223 | 1166 | 5156 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
-| [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | 0.060 | 0.183 | 0.061 | 0.226 | 1349 | — | 763 / 894 | ○ | [Transformers（会話は CrispASR）（速さ：GPU CrispASR）（音素→文字：audio.cpp）](../benchmarks/asr/2026-11-3sets.md) |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.011** | 0.047 | **0.012** | **0.086** | 177 | 721 | 163 / 319 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
+| [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.027 | 0.180 | 0.035 | 0.087 | 195 | 1774 | 180 / 361 | △ | [speech.cpp・1.7B（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.024 | 0.129† | 0.026† | 0.087 | 54 | 72 | 121 / 268 | △ | [公式の onnxruntime・CPU・q8（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
+| [Haas-ja v1.5 4bit 圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit) | 0.017 | 0.130† | 0.010† | 0.087 | 71 | 276 | 219 / 442 | △ | [付属の PyTorch（速さ：GPU PyTorch・CPU PyTorch）（音素→文字：PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
+| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.017 | 0.126† | 0.010† | 0.088 | 46 | 115 | 151 / 376 | △ | [haas-asr（速さ：GPU haas-asr・CPU ONNX（公式・int8））（音素→文字：haas-asr）](../benchmarks/asr/2026-11-3sets.md) |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.017 | 0.089† | 0.018 | 0.091 | 41 | 262 | 151 / 359 | △ | [NeMo（速さ：GPU NeMo・CPU speech.cpp）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
+| [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.012 | 0.058 | 0.020 | 0.095 | 662 | 1748 | 512 / 1044 | △ | [funasr（速さ：GPU funasr・CPU funasr）（音素→文字：funasr）](../benchmarks/asr/2026-11-3sets.md) |
+| [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.047 | 0.144† | 0.043† | 0.097 | 1423 | 772 | 566 / 737 | ○ | [sherpa-onnx・CPU・320 ms（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.017 | 0.054 | 0.022 | 0.102 | 108 | 207 | 135 / 288 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
+| [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.032 | 0.090† | 0.021 | 0.116 | 47 | 164 | 69 / 235 | △ | [NeMo（速さ：GPU speech.cpp・CPU sherpa-onnx）（音素→文字：speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
+| [Cohere ASR ja v0.1](https://huggingface.co/efwkjn/cohere-asr-ja-v0.1) | 0.022 | 0.092 | 0.016 | 0.121 | 166 | 1305 | 178 / 350 | △ | [CrispASR 0.8.60（速さ：GPU CrispASR・CPU CrispASR）（音素→文字：CrispASR）](../benchmarks/2026-11-runtimes.md) |
+| [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.019 | 0.036† | 0.006† | 0.123 | 44 | 310 | 102 / 265 | △ | [haas-asr（速さ：GPU haas-asr・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/asr/2026-11-3sets.md) |
+| [SenseVoiceSmall](https://github.com/QwenAudio/SenseVoice) | 0.049 | 0.181 | 0.042 | 0.126 | 36 | 85 | 167 / 313 | △ | [sherpa-onnx（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
+| [Parakeet TDT-CTC 0.6B ja 対話版](https://huggingface.co/dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue) | 0.016† | 0.090† | 0.019† | 0.126 | 46 | 302 | 42 / 256 | △ | [NeMo（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
+| [Nemotron Speech ASR 0.6B ja 対話版 (streaming)](https://huggingface.co/dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue) | 0.053† | 0.191 | 0.048† | 0.126 | 181 | 619 | 640 / 882 | ○ | [NeMo（GPU）（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：NeMo）](../benchmarks/2026-11-runtimes.md) |
+| [Cohere Transcribe (03-2026)](https://huggingface.co/CohereLabs/cohere-transcribe-03-2026) | 0.021 | 0.048 | 0.016 | 0.135 | 123 | 674 | 147 / 339 | △ | [sherpa-onnx（速さ：GPU audio.cpp・CPU sherpa-onnx）（音素→文字：audio.cpp）](../benchmarks/asr/2026-11-3sets.md) |
+| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.021 | 0.072 | 0.026 | 0.141 | 234 | 5644 | 251 / 461 | △ | [Transformers（速さ：GPU CrispASR・CPU Transformers）（音素→文字：CrispASR）](../benchmarks/asr/2026-11-3sets.md) |
+| [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.033 | 0.026† | 0.022 | 0.142 | 64 | 80 | 150 / 417 | △ | [sherpa-onnx（速さ：GPU sherpa-onnx・CPU sherpa-onnx）（音素→文字：sherpa-onnx）](../benchmarks/asr/2026-11-3sets.md) |
+| [anime-whisper](https://huggingface.co/litagin/anime-whisper) | 0.039 | 0.189† | 0.034 | 0.142 | 212 | 3152 | 231 / 401 | △ | [Transformers（速さ：GPU faster-whisper・CPU faster-whisper）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
+| [Kotoba-Whisper v2.2](https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2) | 0.036 | 0.110† | 0.031 | 0.145 | 217 | 3278 | 264 / 420 | △ | [faster-whisper・int8・beam 5（ほかは beam 1）・先頭に 0.5 秒の無音（速さ：GPU faster-whisper・CPU faster-whisper）（音素→文字：faster-whisper）](../benchmarks/asr/2026-08-jsut20.md) |
+| [Haas-ja v1.0 対話版](https://huggingface.co/dena-ai/Haas-ja-v1.0-dialogue) | 0.019† | 0.047† | 0.009† | 0.148 | 44 | 309 | 91 / 312 | △ | [haas-asr（速さ：GPU haas-asr・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
+| [ReazonSpeech NeMo v2](https://huggingface.co/reazon-research/reazonspeech-nemo-v2) | 0.032 | 0.037† | 0.031 | 0.154 | 111 | 496 | 148 / 357 | △ | [NeMo（速さ：GPU speech.cpp・CPU speech.cpp）（音素→文字：speech.cpp）](../benchmarks/2026-11-runtimes.md) |
+| [Haas-ja v1.0 三値圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary) | 0.029 | 0.083† | 0.022† | 0.161 | 68 | 274 | 106 / 275 | △ | [付属の PyTorch（速さ：GPU PyTorch・CPU PyTorch）（音素→文字：PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
+| [Parakeet CTC 1.1B ja](https://huggingface.co/grider-transwithai/parakeet-ctc-1.1b-ja) | 0.049 | 0.083 | 0.038 | 0.163 | 74 | 519 | 173 / 338 | △ | [NeMo（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
+| [Moonshine Streaming ja（small / tiny）](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 0.040 | 0.199 | 0.050 | 0.169 | 167 | 253 | 694 / 960 | ○ | [Transformers・small（速さ：GPU Transformers・CPU Transformers）（音素→文字：moonshine-voice）](../benchmarks/asr/2026-11-3sets.md) |
+| [TinyASR ja](https://github.com/dkaraush/tinyasr) | 0.035 | 0.088 | 0.033 | 0.170 | — | 131 | 87 / 264 | ○ | [tinyasr・CPU 8 スレッド・ビーム幅 4（速さ：CPU tinyasr）（音素→文字：tinyasr・CPU）](../benchmarks/asr/2026-11-3sets.md) |
+| [Moonshine tiny-ja](https://huggingface.co/UsefulSensors/moonshine-tiny-ja) | 0.076 | 0.071 | 0.045 | 0.171 | 238 | 175 | 325 / 849 | △ | [Transformers（速さ：GPU Transformers・CPU Transformers）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
+| [Fun-ASR-Nano-2512](https://github.com/QwenAudio/Fun-ASR) | 0.028 | 0.123 | 0.032 | 0.172 | 131 | 715 | — | — | [funasr（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/asr/2026-11-3sets.md) |
+| [Nemotron Speech ASR 0.6B (streaming)](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | 0.062 | 0.200 | 0.098 | 0.180 | 460 | 1472 | 639 / 880 | ○ | [NeMo（GPU）（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
+| [Granite Speech 5.0 470M TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 0.025 | 0.071† | 0.013† | 0.181 | 16 | 234 | 104 / 304 | △ | [Transformers（速さ：GPU Transformers・CPU Transformers）（音素→文字：Transformers）](../benchmarks/asr/2026-11-3sets.md) |
+| [parakeet-ja-fazon](https://huggingface.co/FazonNexus/parakeet-ja-fazon) | 0.065 | 0.216† | 0.104 | 0.184 | 51 | 325 | 133 / 317 | △ | [NeMo（速さ：GPU NeMo・CPU NeMo）（音素→文字：NeMo）](../benchmarks/asr/2026-11-3sets.md) |
+| [Granite Speech 4.1 2B](https://huggingface.co/ibm-granite/granite-speech-4.1-2b) | 0.055 | 0.083† | 0.058† | 0.184 | 526 | 2576 | — | — | [CrispASR・Q4_K（ほかは Q8_0 か元の精度）（速さ：GPU CrispASR・CPU CrispASR）](../benchmarks/2026-11-runtimes.md) |
+| [chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr) | 0.049 | 0.085† | 0.039† | 0.207 | 268 | 396 | — | — | [PyTorch・ビームサーチ（速さ：GPU PyTorch・CPU PyTorch）](../benchmarks/asr/2026-11-3sets.md) |
+| [Moonshine base-ja](https://huggingface.co/UsefulSensors/moonshine-base-ja) | 0.067 | **0.044** | 0.033 | 0.216 | 323 | 303 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
+| [Granite 4.0 1B Speech](https://huggingface.co/ibm-granite/granite-4.0-1b-speech) | 0.029 | 0.092† | 0.014† | 0.223 | 1198 | 5106 | — | — | [Transformers（速さ：GPU Transformers・CPU Transformers）](../benchmarks/asr/2026-11-3sets.md) |
+| [Voxtral Mini 4B Realtime](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) | 0.060 | 0.183 | 0.061 | 0.226 | 1483 | — | 764 / 895 | ○ | [Transformers（会話は CrispASR）（速さ：GPU CrispASR）（音素→文字：audio.cpp）](../benchmarks/asr/2026-11-3sets.md) |
 | [VibeVoice-ASR](https://huggingface.co/microsoft/VibeVoice-ASR) | — | — | — | — | — | — | — | — | — |
 
 ### 開発元・大きさ・ライセンス（ASR）
@@ -58,7 +59,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | Alibaba (Qwen) | 多言語 | PyTorch, sherpa-onnx, speech.cpp, audio.cpp, CrispASR | 1.7B / 0.6B | Apache-2.0 | 可 |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | Parakeet | 専用 | ONNX（公式の onnxruntime）, sherpa-onnx | 262M | Apache-2.0 | 可 |
 | [Haas-ja v1.5 4bit 圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.5-Ternary-4bit) | StudioYebisu（Haas-ja の非公式の圧縮版） | 専用 | PyTorch（付属のスクリプト） | 重み 339 MB（読み込むと元の大きさに展開） | Apache-2.0 | 可 |
-| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | Third Intelligence | 専用 | haas-asr (PyTorch), GGUF, ONNX, Core ML | 629M（重み 約 1.3 GB） | Apache-2.0 | 可 |
+| [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | Third Intelligence | 専用 | haas-asr (PyTorch), speech.cpp, ONNX, Core ML | 629M（重み 約 1.3 GB） | Apache-2.0 | 可 |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 豊橋技術科学大学 | 専用 | NeMo, speech.cpp | 0.6B（q8 約 0.65 GB） | CC-BY-NC-4.0 | 不可 |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | Alibaba (FunAudioLLM) | 多言語 | funasr (PyTorch), CrispASR | 約 0.8B | Apache-2.0 | 可 |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | Parakeet | 専用 | ONNX（Parapper。sherpa-onnx で読める形に写して測った） | 0.6B（q8 の encoder 620 MB） | OpenMDW-1.1 | 可 |
@@ -79,6 +80,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Haas-ja v1.0 三値圧縮版](https://huggingface.co/StudioYebisu-ship-it/Haas-ja-v1.0-Ternary) | StudioYebisu（Haas-ja の非公式の圧縮版） | 専用 | PyTorch（付属のスクリプト） | 重み 167 MB（読み込むと元の大きさに展開） | Apache-2.0 | 可 |
 | [Parakeet CTC 1.1B ja](https://huggingface.co/grider-transwithai/parakeet-ctc-1.1b-ja) | grider-transwithai（NVIDIA Parakeet の日本語版） | 専用 | NVIDIA NeMo | 1.1B | Apache-2.0（元の Parakeet は CC-BY-4.0） | 可 |
 | [Moonshine Streaming ja（small / tiny）](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | Moonshine AI | 専用 | Transformers, moonshine-voice（公式・量子化 ONNX・CPU） | 113M / 27M | MIT | 可 |
+| [TinyASR ja](https://github.com/dkaraush/tinyasr) | dkaraush | 専用 | tinyasr（公式・Rust・int4・CPU・ブラウザ） | 約 39 MB（int4・日本語） | GPL-3.0 | 条件つき |
 | [Moonshine tiny-ja](https://huggingface.co/UsefulSensors/moonshine-tiny-ja) | Moonshine AI (Useful Sensors) | 専用 | Transformers, ONNX, CrispASR | 27M | Moonshine AI Community License（年商 100 万ドル未満なら商用可） | 条件つき |
 | [Fun-ASR-Nano-2512](https://github.com/QwenAudio/Fun-ASR) | Alibaba (FunAudioLLM) | 多言語 | PyTorch, sherpa-onnx, CrispASR, audio.cpp | 約 0.8B（音声エンコーダ + Qwen3-0.6B デコーダ） | Apache-2.0 | 可 |
 | [Nemotron Speech ASR 0.6B (streaming)](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | NVIDIA | 多言語 | NeMo, sherpa-onnx, audio.cpp, CrispASR | 0.6B | OpenMDW-1.1 | 可 |
@@ -94,40 +96,41 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 ### メモ（ASR）
 
 - **Cohere Transcribe 2**：2026-12-07 公開。FLEURS・CV・会話で最上位級（学習データは非公開で、FLEURS・CV を含む可能性はある）。同じ句を繰り返す暴走が、PyTorch では ReazonSpeech の 1000 発話中 1 件あり（CER 0.063）、CrispASR 0.8.60 では止まる（0.047）。GPU は CrispASR で 約 175 ms
-- **Qwen3-ASR (1.7B / 0.6B)**：会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 165 ms（PyTorch の 5 倍以上速い）。0.6B は会話 0.098。sherpa-onnx では言語の指定が必要
-- **Kanaria v1.0**：2026-12-09 公開。ReazonSpeech k2-v2 から追加学習。CPU で 1 発話 約 110 ms、会話 0.087 は全構成で上位。ReazonSpeech の値は、正解の区切りの外の声まで書き起こすため悪く出る
+- **Qwen3-ASR (1.7B / 0.6B)**：会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 195 ms（PyTorch の約 4 倍速い）。0.6B は会話 0.098。sherpa-onnx では言語の指定が必要
+- **Kanaria v1.0**：2026-12-09 公開。ReazonSpeech k2-v2 から追加学習。CPU で 1 発話 約 70 ms（sherpa-onnx。公式の onnxruntime は 約 110 ms）、会話 0.087 は全構成で上位。ReazonSpeech の値は、正解の区切りの外の声まで書き起こすため悪く出る
 - **Haas-ja v1.5 4bit 圧縮版**：2026-12-18 公開。精度は v1.5 とほぼ同じで、GPU メモリは 3.9 → 1.5 GB。GPU では元より遅く、CPU では少し速い。同時に公開された三値版（176 MB）は会話 0.137 と悪く、1000 発話中 124 で何も出さない
-- **Haas-ja v1.5**：2026-12-18 公開。v1.0 の後継で、会話が 0.123 → 0.088 とはっきり良くなり、GPU の速さは同じ。ReazonSpeech が悪いのは、主に正解の区切りの前後の声まで書き起こすため。真のストリーミング（公式の既定の遅れ 0.8 秒）もでき、会話 0.106、音素から文字まで 約 1 秒。言いよどみを省く書き方と、特定の話者だけを追う機能がある（省く書き方は会話 0.107。話者を追う機能は未測定）
+- **Haas-ja v1.5**：2026-12-18 公開。v1.0 の後継で、会話が 0.123 → 0.088 とはっきり良くなり、GPU の速さは同じ。ReazonSpeech が悪いのは、主に正解の区切りの前後の声まで書き起こすため。真のストリーミング（公式の既定の遅れ 0.8 秒）もでき、会話 0.106、音素から文字まで 約 1 秒。言いよどみを省く書き方と、特定の話者だけを追う機能がある（省く書き方は会話 0.107。話者を追う機能は未測定）。公式の ONNX 版（int8）は CPU だけで 1 発話 115 ms（元の PyTorch の約 3 分の 1）、精度は同じ。CPU でも真のストリーミングができ、その会話の値は 0.090
 - **KLab-ASR v1.0**：2026-12-11 公開。日本語専用で、ReazonSpeech・J-CHAT・YODAS の約 5.8 万時間で学習。会話 0.091 は Haas-ja（0.123）よりはっきりよく、GPU の速さは同じくらい。句読点を出さず、フィラーや冒頭の感動詞を落とすことがある。非商用
-- **Fun-ASR-MLT-Nano-2512**：どの評価データでも上位（FLEURS は学習との重なりの疑い）。CrispASR は GPU で 約 160 ms だが、途中で落ちることがある（0.8.60 でも。CPU では動く）。1 回の認識が 0.25 秒の間隔に追いつかないので、話している途中の文字は約 540 ms 遅れ、話し終わってから確定まで約 1.3 秒かかる
-- **Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)**：2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで最もよい（DeNA の対話版は 0.126）。CPU で 1 発話 約 850 ms、音素から文字まで 約 570 ms。配布は CPU 向けの q8 の ONNX だけなので、GPU では約 1430 ms とかえって遅い
-- **Cohere Transcribe 2 Nano**：Transcribe 2 の小型版。前の版（2B）とほぼ同じ精度で、CrispASR なら GPU 約 110 ms・CPU 約 230 ms。会話の CER は、PyTorch では 1000 発話中 1 件の暴走で 0.128、CrispASR 0.8.60 では 0.102
-- **Parakeet TDT-CTC 0.6B ja**：GPU 約 40〜45 ms・CPU 約 180 ms。疑似ストリーミングで文字が出るまで 約 70 ms と最も速い
-- **Cohere ASR ja v0.1**：Cohere Transcribe の日本語の追加学習版。放送の話し言葉では元より悪い。GPU 約 190 ms
-- **Haas-ja v1.0**：3 つの評価データの平均順位で 1 位・GPU 約 40 ms。ReazonSpeech と Common Voice で学習しているので、その 2 つは有利
-- **SenseVoiceSmall**：CPU 約 90 ms・GPU 約 40 ms と速いが、放送の話し言葉で崩れる。sherpa-onnx は 2024-07-17 版を使う
+- **Fun-ASR-MLT-Nano-2512**：どの評価データでも上位（FLEURS は学習との重なりの疑い）。CrispASR は GPU で 約 170 ms だが、途中で落ちることがある（0.8.60 でも。CPU では動く）。1 回の認識が 0.25 秒の間隔に追いつかないので、話している途中の文字は約 510 ms 遅れ、話し終わってから確定まで約 1.4 秒かかる
+- **Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)**：2026-12-08 公開。Nemotron を日本語 約 4.4 万時間で追加学習。会話 0.097 は真のストリーミングで上位（Haas-ja v1.5 の ONNX 版は 0.090、DeNA の対話版は 0.126）。CPU で 1 発話 約 770 ms、音素から文字まで 約 570 ms。配布は CPU 向けの q8 の ONNX だけなので、GPU では約 1420 ms とかえって遅い
+- **Cohere Transcribe 2 Nano**：Transcribe 2 の小型版。前の版（2B）とほぼ同じ精度で、CrispASR なら GPU 約 110 ms・CPU 約 205 ms。会話の CER は、PyTorch では 1000 発話中 1 件の暴走で 0.128、CrispASR 0.8.60 では 0.102
+- **Parakeet TDT-CTC 0.6B ja**：GPU 約 45〜50 ms・CPU 約 165 ms。疑似ストリーミングで文字が出るまで 約 70 ms と速い
+- **Cohere ASR ja v0.1**：Cohere Transcribe の日本語の追加学習版。放送の話し言葉では元より悪い。GPU 約 165 ms
+- **Haas-ja v1.0**：3 つの評価データの平均順位で 1 位・GPU 約 45 ms。ReazonSpeech と Common Voice で学習しているので、その 2 つは有利
+- **SenseVoiceSmall**：CPU 約 85 ms・GPU 約 40 ms と速いが、放送の話し言葉で崩れる。sherpa-onnx は 2024-07-17 版を使う
 - **Parakeet TDT-CTC 0.6B ja 対話版**：2026-11-25 公開。Parakeet を相づち・雑音・数字に強くなるよう追加学習（FLEURS・CV の学習データを含む）。手元の会話では、短い相づちに何も出さないことが増えて元の版より少し悪い（0.116→0.126）。speech.cpp で GPU 約 45 ms
-- **Nemotron Speech ASR 0.6B ja 対話版 (streaming)**：2026-11-25 公開。Nemotron を日本語の対話向けに追加学習（FLEURS・CV の学習データを含む）。短い相づちを落とさなくなり、会話の CER が元の版の 0.180 から 0.126 に下がった。文字が出るまでの遅れは元と同じ 約 0.64 秒。speech.cpp なら GPU 約 150 ms
-- **Cohere Transcribe (03-2026)**：どの評価データでも上位。CPU 約 0.8 秒・GPU（audio.cpp）約 100 ms。14 言語
-- **Whisper large-v3-turbo**：比較の基準。温度を上げて出し直す設定で測った。faster-whisper（GPU）で 約 180 ms
-- **ReazonSpeech k2-v2**：CPU で 約 90 ms と速い。ReazonSpeech で 1 位（同じコーパスで学習）。音声がいきなり始まると最初の語を落とすので、先頭に無音を足す。音素→文字は、MaAI-SDS の設定（先頭に 0.5 秒の無音を足す）なら 87 ms
+- **Nemotron Speech ASR 0.6B ja 対話版 (streaming)**：2026-11-25 公開。Nemotron を日本語の対話向けに追加学習（FLEURS・CV の学習データを含む）。短い相づちを落とさなくなり、会話の CER が元の版の 0.180 から 0.126 に下がった。文字が出るまでの遅れは元と同じ 約 0.64 秒。speech.cpp なら GPU 約 180 ms
+- **Cohere Transcribe (03-2026)**：どの評価データでも上位。CPU 約 0.7 秒・GPU（audio.cpp）約 120 ms。14 言語
+- **Whisper large-v3-turbo**：比較の基準。温度を上げて出し直す設定で測った。faster-whisper（GPU）でも 約 230 ms
+- **ReazonSpeech k2-v2**：CPU で 約 80 ms と速い。ReazonSpeech で 1 位（同じコーパスで学習）。音声がいきなり始まると最初の語を落とすので、先頭に無音を足す。音素→文字は、MaAI-SDS の設定（先頭に 0.5 秒の無音を足す）なら 85 ms
 - **anime-whisper**：アニメ・ゲームの台詞で追加学習した Kotoba-Whisper。会話では元と同じくらい、放送の話し言葉では悪い。CrispASR の変換版は大きく悪い
-- **Kotoba-Whisper v2.2**：日本語特化の蒸留 Whisper。MaAI-SDS の設定（先頭に 0.5 秒の無音）。GPU 約 175 ms・CPU 約 3.5 秒
+- **Kotoba-Whisper v2.2**：日本語特化の蒸留 Whisper。MaAI-SDS の設定（先頭に 0.5 秒の無音）。GPU 約 220 ms・CPU 約 3.3 秒
 - **Haas-ja v1.0 対話版**：2026-11-25 公開。Haas-ja を相づち・雑音・数字に強くなるよう追加学習（FLEURS・CV の学習データを含む）。手元の会話では、短い相づちに何も出さないことが増えて元の版より悪い（0.123→0.148）。ReazonSpeech も悪い。speech.cpp で GPU 約 45 ms
-- **ReazonSpeech NeMo v2**：放送の話し言葉に強い。speech.cpp で 1 発話 約 100 ms（NeMo は 約 300 ms）
+- **ReazonSpeech NeMo v2**：放送の話し言葉に強い。speech.cpp で 1 発話 約 110 ms（NeMo は 約 300 ms）
 - **Haas-ja v1.0 三値圧縮版**：2026-12-15 公開。Haas-ja の重みを三値に圧縮し、ファイルを 1.2 GB から 167 MB にしたもの。精度ははっきり落ち（会話 0.123 → 0.161）、メモリも減らず、速くもならない。配布の大きさを抑えたいとき向け
-- **Parakeet CTC 1.1B ja**：GPU 約 65 ms・CPU 約 530 ms。一般向けの parakeet-ja.nemo を使う（-gal はギャルゲーの音声の版。CrispASR 向けの GGUF はこちらから変換されている）
-- **Moonshine Streaming ja（small / tiny）**：2026-08 の日本語のストリーミング版。CPU で 1 発話 約 100〜350 ms と軽いが、放送の話し言葉に弱い。公式の moonshine-voice は中の VAD で短い相づちを捨て（会話 1000 区間中 66）、途中の文字は約 0.56 秒ごと
-- **Moonshine tiny-ja**：27M と極小。CPU で 約 150 ms。CrispASR（GGUF）は GPU で 約 70 ms と速いが、放送の話し言葉で悪い（0.109）
-- **Fun-ASR-Nano-2512**：CrispASR（GPU）で 1 発話 約 120 ms と PyTorch の 5 倍速い。会話の値は相づち 3 区間の繰り返しの暴走を含む（除くと 0.090）。sherpa-onnx 版は話し言葉で崩れる
+- **Parakeet CTC 1.1B ja**：GPU 約 75 ms・CPU 約 520 ms。一般向けの parakeet-ja.nemo を使う（-gal はギャルゲーの音声の版。CrispASR 向けの GGUF はこちらから変換されている）
+- **Moonshine Streaming ja（small / tiny）**：2026-08 の日本語のストリーミング版。CPU で 1 発話 約 100〜250 ms と軽いが、放送の話し言葉に弱い。公式の moonshine-voice は中の VAD で短い相づちを捨て（会話 1000 区間中 66）、途中の文字は約 0.56 秒ごと
+- **TinyASR ja**：75 言語を言語ごとの小さなモデルで認識する。CPU だけで動き、音素から文字までの中央値は、疑似ストリーミングで 71 ms、真のストリーミングで 87 ms と短い。話し終わりの判定も付いている。chibi-asr より会話に強いが、大きいモデルには届かず、言いよどみを落としやすい。GPL-3.0 なので、組み込んで配布するソフトもソースを公開する必要がある
+- **Moonshine tiny-ja**：27M と極小。CPU で 約 175 ms。CrispASR（GGUF）は GPU で 約 70 ms と速いが、放送の話し言葉で悪い（0.109）
+- **Fun-ASR-Nano-2512**：CrispASR（GPU）で 1 発話 約 130 ms と PyTorch の 5 倍速い。会話の値は相づち 3 区間の繰り返しの暴走を含む（除くと 0.090）。sherpa-onnx 版は話し言葉で崩れる
 - **Nemotron Speech ASR 0.6B (streaming)**：真のストリーミング（80 / 560 ms チャンク）。精度は低めで、短い発話を落とすことがある。文字が出るまで 0.5〜0.8 秒
-- **Granite Speech 5.0 470M TurboCTC**：GPU で 1 発話 16 ms と最も速い。CPU は float32 で 約 320 ms（bfloat16 のままだと 約 6 秒）。読点をほぼ出さない
+- **Granite Speech 5.0 470M TurboCTC**：GPU で 1 発話 16 ms と最も速い。CPU は float32 で 約 235 ms（bfloat16 のままだと 約 6 秒）。読点をほぼ出さない
 - **parakeet-ja-fazon**：Parakeet TDT-CTC 0.6B ja を配信の雑談（関西弁が多め）で追加学習。どの評価データでも元より悪く、短い発話に聞こえない文を足すことがある
-- **Granite Speech 4.1 2B**：1 発話 約 480 ms。同じ句をくり返すことがある。Plus 版も同じくらい（会話 0.151）。NAR 版は日本語に非対応
-- **chibi-asr**：2026-12-19 公開。2,770 万パラメータの小型モデルで、ブラウザでも動く。時間はビームサーチ込みで、その 9 割近くを占める（公式の PyTorch 版は、1 文字ごとにそれまでの文字を計算し直す）。ブラウザ用の公式の実行系（CPU 1 スレッド）は 452 ms で、精度は同じ（公式の値は Apple M5 で実時間の 29.7 倍、この PC では JSUT で 15.8 倍）。くだけた会話は苦手
-- **Moonshine base-ja**：放送の話し言葉に強い。CPU 約 330 ms。CrispASR（GGUF）は GPU で 約 130 ms と速いが、放送の話し言葉で悪い（0.086）。20 秒を超えると最後に繰り返すことがある
-- **Granite 4.0 1B Speech**：LLM 型で GPU でも 約 1.2 秒（CrispASR の Q4_K で 約 460 ms）。Common Voice で学習
-- **Voxtral Mini 4B Realtime**：何も出さない発話がある。言語を指定できない。audio.cpp・CrispASR で 約 1.3 秒
+- **Granite Speech 4.1 2B**：1 発話 約 525 ms。同じ句をくり返すことがある。Plus 版も同じくらい（会話 0.151）。NAR 版は日本語に非対応
+- **chibi-asr**：2026-12-19 公開。2,770 万パラメータの小型モデルで、ブラウザでも動く。時間はビームサーチ込みで、その 9 割近くを占める（公式の PyTorch 版は、1 文字ごとにそれまでの文字を計算し直す）。ブラウザ用の公式の実行系（CPU 1 スレッド）は 433 ms で、精度は同じ（公式の値は Apple M5 で実時間の 29.7 倍、この PC では JSUT で 15.8 倍）。くだけた会話は苦手
+- **Moonshine base-ja**：放送の話し言葉に強い。CPU 約 300 ms。CrispASR（GGUF）は GPU で 約 130 ms と速いが、放送の話し言葉で悪い（0.086）。20 秒を超えると最後に繰り返すことがある
+- **Granite 4.0 1B Speech**：LLM 型で GPU でも 約 1.2 秒（CrispASR の Q4_K で 約 505 ms）。Common Voice で学習
+- **Voxtral Mini 4B Realtime**：何も出さない発話がある。言語を指定できない。audio.cpp・CrispASR で 約 1.3〜1.5 秒
 - **VibeVoice-ASR**：60 分級の長い音声を話者・時刻つきで書き起こす。未測定
 
 ## 未評価の候補
@@ -140,35 +143,36 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 | モデル | 1 文 ms | 読みの CER | UTMOS | 最初の声 ms | 値を測った構成 |
 |---|---:|---:|---:|---:|---|
-| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **25** | 0.004 | 2.75 | **24 ＊** | [PyTorch・CPU 8 スレッド・声 yamato](../benchmarks/2026-11-runtimes.md) |
-| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 53 | **0.000** | 2.74 | 50 | [voicevox_core（最初の声は 0.17.1）](../benchmarks/tts/2026-11-tts.md) |
-| [Supertonic3](https://github.com/supertone-inc/supertonic) | 91 | 0.022 | **4.18** | 69 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 114 | 0.002 | 2.61 | 99 ＊ | [PyTorch・JVNV の声](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 119 | 0.002 | 3.90 | 66 | [speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 169 | **0.000** | 3.79 | 71 | [speech.cpp 0.16.0・Q8_0・クローン](../benchmarks/2026-11-runtimes.md) |
-| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 225 | 0.020 | 3.38 | 88 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 280 | 0.004 | 3.46 | **24** | [ptts・CPU 8 スレッド・q8](../benchmarks/2026-11-runtimes.md) |
-| [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 328 | 0.007 | 3.63 | 51 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 363 | **0.000** | 3.46 | 306 | [audio.cpp・声は自動](../benchmarks/2026-11-runtimes.md) |
-| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 408 | 0.004 | 3.85 | 398 ＊ | [エンジン](../benchmarks/tts/2026-11-tts.md) |
-| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 570 | 0.013 | 3.90 | 522 | [CrispASR・カタカナ](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 632 | 0.005 | 3.29 | 531 | [speech.cpp 0.16.0・40 ステップ](../benchmarks/2026-11-runtimes.md) |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 680 | 0.011 | 4.04 | 161 | [audio.cpp・1.7B Base・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 701 | 0.004 | 4.09 | 683 ＊ | [llama.cpp（Q4_K_M）+ PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 754 | 0.004 | 3.24 | 47 | [CPU 8 スレッド・6 層・CC BY 版](../benchmarks/2026-11-runtimes.md) |
-| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 775 | 0.007 | 3.30 | 744 ＊ | [audio.cpp・1.7B・クローン](../benchmarks/2026-11-runtimes.md) |
-| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 796 | 0.017 | 2.23 | 833 ＊ | [C++ サーバー](../benchmarks/tts/2026-11-tts.md) |
-| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 910 | 0.011 | 1.60 | 905 ＊ | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
-| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 965 | 0.004 | 4.10 | 207 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
-| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 1327 | 0.008 | 3.65 | 309 | [PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1334 | **0.000** | 3.45 | 1474 ＊ | [PyTorch・40 ステップ](../benchmarks/tts/2026-11-tts.md) |
-| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1461 | 0.005 | 3.67 | 1246 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
-| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1934 | 0.013 | 3.75 | 1888 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2419 | **0.000** | 3.93 | 112 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
-| [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2499 | 0.136 | 1.50 | 2303 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
-| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2852 | 0.429 | 3.66 | 2834 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
-| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 4227 | 0.004 | 3.71 | 3932 ＊ | [PyTorch・BF16・クローン](../benchmarks/2026-11-runtimes.md) |
-| [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 23056 | 0.107 | 3.55 | 18154 ＊ | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Koyori-TTS 2.0](https://huggingface.co/yossy79/Koyori-TTS-Large) | **23** | 0.007 | 2.18 | 22 ＊ | [koyori-tts・Large・CPU 1 スレッド](../benchmarks/2026-11-runtimes.md) |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **23** | 0.006 | 2.75 | **21 ＊** | [PyTorch・CPU 8 スレッド・声 yamato](../benchmarks/2026-11-runtimes.md) |
+| [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 51 | 0.008 | 2.76 | 46 ＊ | [voicevox_core](../benchmarks/tts/2026-11-tts.md) |
+| [Supertonic3](https://github.com/supertone-inc/supertonic) | 103 | 0.032 | **4.15** | 79 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 112 | 0.015 | 2.56 | 106 ＊ | [PyTorch・JVNV の声](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 146 | 0.009 | 3.86 | 80 | [speech.cpp 0.19.0・Q8_0・4-step・デコーダー w768・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | 224 | 0.007 | 3.78 | 90 | [speech.cpp 0.16.0・Q8_0・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 260 | 0.016 | 3.53 | **21** | [ptts・CPU 8 スレッド・q8](../benchmarks/2026-11-runtimes.md) |
+| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | 268 | 0.022 | 3.34 | 102 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 364 | 0.008 | 3.93 | 359 ＊ | [エンジン](../benchmarks/tts/2026-11-tts.md) |
+| [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | 383 | 0.011 | 3.64 | 72 | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | 437 | 0.005 | 3.57 | 394 | [audio.cpp・声は自動](../benchmarks/2026-11-runtimes.md) |
+| [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 555 | 0.047 | 3.87 | 485 | [CrispASR・カタカナ](../benchmarks/2026-11-runtimes.md) |
+| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 606 | 0.009 | 3.37 | 40 | [CPU 8 スレッド・6 層・CC BY 版](../benchmarks/2026-11-runtimes.md) |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 643 | 0.017 | 4.03 | 119 | [audio.cpp・1.7B Base・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | 676 | 0.008 | 4.06 | 637 ＊ | [llama.cpp（Q4_K_M）+ PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
+| [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | 740 | 0.045 | 2.17 | 585 ＊ | [C++ サーバー](../benchmarks/tts/2026-11-tts.md) |
+| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 833 | 0.009 | 3.16 | 684 | [speech.cpp 0.16.0・40 ステップ](../benchmarks/2026-11-runtimes.md) |
+| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | 916 | 0.022 | 3.33 | 851 ＊ | [audio.cpp・1.7B・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | 927 | 0.007 | 4.06 | 224 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 983 | 0.027 | 3.62 | 219 | [PyTorch・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | 1006 | 0.026 | 1.62 | 948 ＊ | [audio.cpp](../benchmarks/tts/2026-11-tts.md) |
+| [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | 1271 | 0.018 | 3.42 | 1457 ＊ | [PyTorch・40 ステップ](../benchmarks/tts/2026-11-tts.md) |
+| [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | 1462 | 0.019 | 3.64 | 1397 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 1742 | 0.022 | 3.63 | 1627 | [CrispASR・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Fish Audio S2 Pro](https://github.com/fishaudio/fish-speech) | 2136 | 0.011 | 3.94 | 125 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | 2154 | 0.226 | 1.48 | 1977 ＊ | [PyTorch](../benchmarks/tts/2026-11-tts.md) |
+| [Confucius4-TTS](https://huggingface.co/netease-youdao/Confucius4-TTS) | 2619 | 0.411 | 3.67 | 2410 | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
+| [Ming-3.0-tts 0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | 3079 | **0.004** | 3.78 | 2932 ＊ | [PyTorch・BF16・クローン](../benchmarks/2026-11-runtimes.md) |
+| [OuteTTS 1.0 1B](https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B) | 24559 | 0.107 | 3.55 | 19354 ＊ | [audio.cpp・クローン](../benchmarks/2026-11-runtimes.md) |
 | [Tsukasa Speech](https://github.com/Respaired/Tsukasa-Speech) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | — | — | — | — | [—](../benchmarks/tts/2026-08-19.md) |
 
@@ -176,27 +180,28 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 | モデル | 開発元 | 日本語 | 動かし方 | 大きさ | ライセンス | 商用 |
 |---|---|---|---|---|---|---|
+| [Koyori-TTS 2.0](https://huggingface.co/yossy79/Koyori-TTS-Large) | yossy79 | 専用 | koyori-tts（公式・onnxruntime・CPU）, ブラウザ | Large 約 7.8 MB・Lite 約 3.0 MB（ONNX） | Koyori Model License 2.0（商用可。声を素材として配るのは不可） | 条件つき |
 | [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | Simulacra | 専用 | PyTorch, chibi-runtime（WebAssembly・ブラウザ・Node.js） | 4.5M + 読みの chibi-yomi 10.3M | Apache-2.0 | 可 |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | VOICEVOX | 専用 | 独立エンジン + HTTP API, voicevox_core（C API / Python） | — | エンジン LGPL-3.0 / 声はキャラクターごとの規約 | 声・モデルごと |
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | Supertone | 多言語 | ONNX（C++ / C# / Go / Rust / Node など）, audio.cpp, CrispASR | 99M | コード MIT・モデル OpenRAIL-M | 可 |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | litagin02 | 専用 | PyTorch, ONNX（AivisSpeech） | モデルごと（JP-Extra 約 250 MB + BERT） | コード AGPL-3.0 / 声はモデルごと（例の JVNV の声は CC-BY-SA-4.0） | 声・モデルごと |
 | [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | DeNA | 専用 | speech.cpp 0.19.0 以降（GGUF）, PyTorch（v5 のコード） | 1.19B（speech.cpp の Q8_0 1.76 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | Aratako | 専用 | PyTorch（v5 のコード）, speech.cpp 0.16.0（GGUF）, irodori-cpu（CPU） | 1.19B（speech.cpp の Q8_0 1.65 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
-| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | Zyphra | 多言語 | ggml（C++ サーバー）, audio.cpp, PyTorch | GGUF 一式 約 1.2 GB | コード MIT・重み Apache-2.0 | 可 |
 | [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | Gradium | 専用 | ptts（Rust・Python・ブラウザ）, PyTorch（transformers） | 40M（q8 75 MB） | CC-BY-NC-4.0（Hugging Face で利用条件への同意が要る） | 不可 |
+| [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | Zyphra | 多言語 | ggml（C++ サーバー）, audio.cpp, PyTorch | GGUF 一式 約 1.2 GB | コード MIT・重み Apache-2.0 | 可 |
+| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | Aivis Project | 専用 | 独立エンジン + HTTP API（Python 不要） | AIVMX モデルごと | エンジン LGPL-3.0 / 声はモデルごと | 声・モデルごと |
 | [LFM2.5-Audio-1.5B-JP](https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP) | Liquid AI | 専用 | liquid-audio (PyTorch), audio.cpp, CrispASR | 1.5B（重み 約 3.5 GB） | LFM Open License v1.0（年商 1000 万ドル未満は商用可） | 条件つき |
 | [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) | k2-fsa | 多言語 | PyTorch, audio.cpp, CrispASR | 約 0.6B（Qwen3-0.6B ベース） | コード Apache-2.0・モデル CC-BY-NC | 不可 |
-| [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | Aivis Project | 専用 | 独立エンジン + HTTP API（Python 不要） | AIVMX モデルごと | エンジン LGPL-3.0 / 声はモデルごと | 声・モデルごと |
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | Alibaba (FunAudioLLM) | 多言語 | PyTorch, ONNX, CrispASR | 0.5B（配布一式 約 9 GB） | Apache-2.0 | 可 |
-| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | Aratako | 専用 | PyTorch（v5 のコード）, speech.cpp 0.15.0 以降（GGUF） | 1.19B（FP32 約 4.5 GB、torchao の量子化版 約 1.2〜1.4 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
+| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104（Kyutai の Pocket TTS を追加学習） | 専用 | PyTorch（pocket-tts）・CPU | 110M（6 層）/ 336M（24 層） | CC-BY-4.0（-cc 版）/ CC-BY-NC-4.0（無印） | 可 |
 | [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | Alibaba (Qwen) | 多言語 | PyTorch, audio.cpp, speech.cpp, CrispASR | 0.6B / 1.7B | Apache-2.0 | 可 |
 | [Sarashina2.2-TTS](https://huggingface.co/sbintuitions/sarashina2.2-tts) | SB Intuitions | 専用 | PyTorch（transformers / vLLM）, llama.cpp（言語モデルだけ。有志の GGUF） | 0.5B の LLM ほか（重み 3.8 GB） | Sarashina Model NonCommercial License | 不可 |
-| [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | takuma104（Kyutai の Pocket TTS を追加学習） | 専用 | PyTorch（pocket-tts）・CPU | 110M（6 層）/ 336M（24 層） | CC-BY-4.0（-cc 版）/ CC-BY-NC-4.0（無印） | 可 |
-| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | 専用 | audio.cpp, CrispASR | 0.6B / 1.7B（+ MioCodec） | Apache-2.0（MioCodec は MIT） | 可 |
 | [mio-tts-cpp](https://github.com/mmnga/mio-tts-cpp) | mmnga | 専用 | C++ / GGML（Python 不要） | 約 489 MB（0.1B Q8 + コーデック） | MIT（コード。モデルは MioTTS の Apache-2.0） | 可 |
-| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | KittenML (Stellon Labs) | 多言語 | kittenml（PyTorch, vLLM）, audio.cpp | 重み 約 1 GB | Stellon Labs Community License（商用は登録が必要・年商と調達額が 100 万ドル未満・表示義務あり） | 条件つき |
+| [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | Aratako | 専用 | PyTorch（v5 のコード）, speech.cpp 0.15.0 以降（GGUF） | 1.19B（FP32 約 4.5 GB、torchao の量子化版 約 1.2〜1.4 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
+| [MioTTS (0.6B / 1.7B)](https://huggingface.co/Aratako/MioTTS-1.7B) | Aratako | 専用 | audio.cpp, CrispASR | 0.6B / 1.7B（+ MioCodec） | Apache-2.0（MioCodec は MIT） | 可 |
 | [Higgs Audio TTS 3 4B](https://huggingface.co/bosonai/higgs-tts-3-4b) | Boson AI | 多言語 | PyTorch, audio.cpp | 4B | 研究・非商用のライセンス | 不可 |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | RVC-Boss | 多言語 | PyTorch | v2ProPlus（約 1.4 GB の重み一式） | MIT | 可 |
+| [Kitten TTS 2](https://huggingface.co/KittenML/kitten-tts-2) | KittenML (Stellon Labs) | 多言語 | kittenml（PyTorch, vLLM）, audio.cpp | 重み 約 1 GB | Stellon Labs Community License（商用は登録が必要・年商と調達額が 100 万ドル未満・表示義務あり） | 条件つき |
 | [Irodori-TTS v4.1 Small](https://github.com/Aratako/Irodori-TTS) | Aratako | 専用 | PyTorch, audio.cpp, speech.cpp | 約 2.9 GB（実行時 VRAM 3.6 GB） | MIT（コード・モデル） | 可 |
 | [MOSS-TTS-Local v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) | OpenMOSS | 多言語 | PyTorch, CrispASR, audio.cpp | — | Apache-2.0 | 可 |
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | OpenBMB | 多言語 | PyTorch, audio.cpp, CrispASR | — | Apache-2.0 | 可 |
@@ -210,35 +215,36 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 
 ### メモ（TTS）
 
-- **chibi-tts**：2026-12-19 公開。Irodori-TTS v4.1 Small の音声をまねて学習した極小のモデル。CPU だけで 1 文 25 ms。ブラウザ用の公式の実行系（1 スレッド）は 1 文 122 ms・RAM 0.15 GB。測定の 20 文の読みはほぼ正確だが、「人気（ひとけ）のない」のように文脈で読みが変わる語は間違えることがある。声は yamato と mio（UTMOS 1.91）の 2 つで、録音から足すには追加の学習が要る
-- **VOICEVOX**：日本語の定番で、最も速く読みの誤りなし。CPU（8 スレッド）でも 約 500 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う
+- **Koyori-TTS 2.0**：2026-12-22 公開。CPU 1 スレッドだけで 1 文 23 ms（Lite は 20 ms）、RAM 約 0.3 GB。読みはほぼ正確（Lite は 0.010）。自然さの推定値は低め（Lite は 2.22）。声は付属の 1 つで、話す速さは変えられない
+- **chibi-tts**：2026-12-19 公開。Irodori-TTS v4.1 Small の音声をまねて学習した極小のモデル。CPU だけで 1 文 23 ms。ブラウザ用の公式の実行系（1 スレッド）は 1 文 108 ms・RAM 0.15 GB。測定の 100 文の読みはほぼ正確だが、「人気（ひとけ）のない」のように文脈で読みが変わる語は間違えることがある。声は yamato と mio（UTMOS 1.91）の 2 つで、録音から足すには追加の学習が要る
+- **VOICEVOX**：日本語の定番で、GPU で最も速く、読みもほぼ正確。CPU（8 スレッド）でも 約 460 ms。voicevox_core 0.17.1 からストリーミング合成ができる（新形式の VVM が要る）が、1 文が 約 50 ms で終わるので最初の声は早まらない。声ごとに利用規約が違う
 - **Supertonic3**：UTMOS が最も高い。Python の ONNX 版（CPU）はスレッドを 4〜8 にする。開発は 2026-07 に終了
-- **Style-Bert-VITS2**：速く読みも正確（CPU でも 1 文 約 1.3 秒）。声と UTMOS は学習したモデルごと。AivisSpeech も同じ系統
-- **Irodori-TTS v5 Small PDD（4-step / 2-step）**：2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 119 ms と MF（169 ms）より速く、UTMOS も少し高い（3.90 と 3.79）。最速は 2-step + w384 の 75 ms・最初の声 39 ms（UTMOS 3.64）。GPU メモリ 2.0 GB
-- **Irodori-TTS v5 Small MF**：2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 276 ms（GPU メモリ 5.3 GB）、speech.cpp は 169 ms・1.9 GB。CPU だけでも、irodori-cpu なら 1 文 248 ms（speech.cpp の CPU は 3.8 秒）
-- **ZONOS3-Mini**：速いが、数字の前処理が無く「2026年」などを読み違える。audio.cpp では 1 文 約 225 ms・最初の声 88 ms
-- **Phonon 40M ja**：2026-12-09 公開。Pocket TTS と Mimi を基にした小型モデル。CPU だけで最初の声まで 24 ms、RAM 約 0.3 GB、読みもほぼ正確。時間は CPU の値。声は付属の 1 つ。非商用
-- **LFM2.5-Audio-1.5B-JP**：音声対話モデルの TTS 機能で、声は選べない。audio.cpp なら 1 文 約 0.33 秒・最初の声 51 ms。ASR としても audio.cpp なら使える（CER 0.033〜0.246）が、CrispASR では同じ句をくり返す
-- **OmniVoice**：多言語のクローン。PyTorch では 1 文 約 1 秒
+- **Style-Bert-VITS2**：速く読みも正確（CPU でも 1 文 約 0.7 秒）。声と UTMOS は学習したモデルごと。AivisSpeech も同じ系統
+- **Irodori-TTS v5 Small PDD（4-step / 2-step）**：2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 146 ms と MF（224 ms）より速く、UTMOS も少し高い（3.86 と 3.78）。最速は 2-step + w384 の 93 ms・最初の声 47 ms（UTMOS 3.61）。CPU だけでも、irodori-cpu なら 4-step + w768 で 1 文 140 ms、最速の 2-step + Fast Decoder で 82 ms。GPU メモリ 2.0 GB
+- **Irodori-TTS v5 Small MF**：2026-12-10 公開。v5 を MeanFlow で 4 ステップにしたもの。声は参照音声で決め、文章では指定できない。PyTorch は 1 文 260 ms（GPU メモリ 5.3 GB）、speech.cpp は 224 ms・1.9 GB。CPU だけでも、irodori-cpu なら 1 文 208 ms（speech.cpp の CPU は 3.5 秒）
+- **Phonon 40M ja**：2026-12-09 公開。Pocket TTS と Mimi を基にした小型モデル。CPU だけで最初の声まで 21 ms、RAM 約 0.3 GB、読みもほぼ正確。時間は CPU の値。声は付属の 1 つ。非商用
+- **ZONOS3-Mini**：速いが、数字の前処理が無く「2026年」などを読み違える。audio.cpp では 1 文 約 270 ms・最初の声 102 ms
 - **AivisSpeech**：導入が楽で読みが正確。文の長さによる時間の差が小さい。CPU では 1 文 約 1.8 秒
-- **CosyVoice3 0.5B**：日本語はカタカナで渡す（漢字のままだと CER 0.44）。公式の PyTorch は 1 文 約 3.5 秒
-- **Irodori-TTS v5 Small**：2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない。speech.cpp 0.16.0 なら 1 文 632 ms・GPU メモリ 2.0 GB
-- **Qwen3-TTS (0.6B / 1.7B)**：声の指示・設計・クローン。公式の PyTorch は 1 文 6〜8 秒。speech.cpp では最初の声まで 32〜81 ms。VoiceDesign（声を文章で指定）も audio.cpp で 1 文 0.71 秒・最初の声 25 ms
-- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.95）。公式の PyTorch は 1 文 3.5 秒だが、言語モデルだけを llama.cpp（有志の GGUF）に替えると 0.70 秒。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
-- **Pocket TTS ja**：CPU だけで最初の声まで 47 ms、読みもほぼ正確。1 文の時間は CPU の値。24 層は遅く UTMOS も低い
+- **LFM2.5-Audio-1.5B-JP**：音声対話モデルの TTS 機能で、声は選べない。audio.cpp なら 1 文 約 0.38 秒・最初の声 72 ms。ASR としても audio.cpp なら使える（CER 0.033〜0.246）が、CrispASR では同じ句をくり返す
+- **OmniVoice**：多言語のクローン。PyTorch では 1 文 約 0.8 秒
+- **CosyVoice3 0.5B**：日本語はカタカナで渡す（漢字のままだと CER 0.44）。100 文中 1 文は音声が崩れた。公式の PyTorch は 1 文 約 3.4 秒
+- **Pocket TTS ja**：CPU だけで最初の声まで 40 ms、読みもほぼ正確。1 文の時間は CPU の値。24 層は遅く UTMOS も低い
+- **Qwen3-TTS (0.6B / 1.7B)**：声の指示・設計・クローン。公式の PyTorch は 1 文 5〜7 秒。speech.cpp では最初の声まで 40〜95 ms。VoiceDesign（声を文章で指定）も audio.cpp で 1 文 0.86 秒・最初の声 28 ms（100 文中 1 文は止まらず 34 秒続いた）
+- **Sarashina2.2-TTS**：2026-04-28 公開。日本語中心で、数秒の録音から声を真似る。読みは正確で、声の近さも高い（0.95）。公式の PyTorch は 1 文 3.3 秒だが、言語モデルだけを llama.cpp（有志の GGUF）に替えると 0.68 秒。聞こえない透かしが入る。後継の Sarashina3.2 TTS は API だけで、重みは公開されていない
+- **mio-tts-cpp**：C++ だけで動き省メモリ。CPU でも 1 文 約 0.6 秒。数字は前処理で読みに直す。文末に余計な言葉が付いたり、止まらなくなったり（100 文中 3 文）する
+- **Irodori-TTS v5 Small**：2026-12-07 公開。声と話し方を別のキャプションで指定し、タグで細かく制御できる。続きの生成にも対応。v4.1 より少し速く読みも正確。量子化版は GPU メモリが半分だが速くはならない。speech.cpp 0.16.0 なら 1 文 833 ms・GPU メモリ 2.0 GB
 - **MioTTS (0.6B / 1.7B)**：mio-tts-cpp の大きい版。CrispASR の 0.6B は温度を 0.8 にする（既定の 0 では止まらない）
-- **mio-tts-cpp**：C++ だけで動き省メモリ。CPU でも 1 文 約 0.7 秒。数字は前処理で読みに直す。文末に余計な言葉が付くことがある
-- **Kitten TTS 2**：日本語の声が 4 つ。読みは正確。torch では遅いが、audio.cpp なら 1 文 約 0.9 秒
 - **Higgs Audio TTS 3 4B**：クローンの読みが正確。非商用
-- **GPT-SoVITS**：5 秒ほどの参照音声で、学習なしにクローン（話者の近さ 0.96）
-- **Irodori-TTS v4.1 Small**：声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.4 秒、v4.1 Small MF が 約 0.2 秒
-- **MOSS-TTS-Local v1.5**：GPU メモリ 9 GB。audio.cpp では 11.6 GB まで増え、1 文 約 10 秒と遅い。CrispASR では、参照音声を渡しても声はあまり似ない（話者の近さ 0.67）
-- **VoxCPM2**：30 言語のクローン。audio.cpp は 約 0.7 秒と速いが CER 0.035
+- **GPT-SoVITS**：5 秒ほどの参照音声で、学習なしにクローン（話者の近さ 0.95）
+- **Kitten TTS 2**：日本語の声が 4 つ。読みは正確。torch では遅いが、audio.cpp なら 1 文 約 1 秒
+- **Irodori-TTS v4.1 Small**：声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.5 秒、v4.1 Small MF が 約 0.2 秒
+- **MOSS-TTS-Local v1.5**：GPU メモリ 9 GB。audio.cpp では 11.6 GB まで増え、1 文 約 9 秒と遅い。CrispASR では、参照音声を渡しても声はあまり似ない（話者の近さ 0.71）
+- **VoxCPM2**：30 言語のクローン。audio.cpp は 約 0.7 秒と速いが CER 0.064
 - **Fish Audio S2 Pro**：PyTorch 版は 12 GB GPU に載らないが、audio.cpp（Q8_0）なら動く
 - **MOSS-TTS-Nano**：CPU で動く 0.1B。漢字の読み間違いが多い
 - **Confucius4-TTS**：日本語は読みが大きく崩れた（CrispASR でも同じ）
-- **Ming-3.0-tts 0.5B**：読みは正確でクローンもよく似る（話者の近さ 0.94）が、1 文 約 4.2 秒（RTF 1.04）と実時間より少し遅い
-- **OuteTTS 1.0 1B**：audio.cpp では 1 文 約 23 秒と遅い。新しい参照音声では途中で止まらなくなったので、前の参照音声（音割れあり）での値
+- **Ming-3.0-tts 0.5B**：読みは正確でクローンもよく似る（話者の近さ 0.95）が、1 文 約 3.1 秒（RTF 1.01）と実時間とほぼ同じ
+- **OuteTTS 1.0 1B**：audio.cpp では 1 文 約 25 秒と遅い。新しい参照音声では途中で止まらなくなったので、前の参照音声（音割れあり）での値
 - **Tsukasa Speech**：とても速い（RTF 0.015）・アニメ調。非商用。導入が難しい
 - **Kokoro-82M**：日本語の音素化が崩れて実用にならなかった
 
@@ -271,9 +277,11 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Silero | 多言語 | PyTorch, ONNX | 約 2 MB | MIT | 可 |
 | [MaAI](https://github.com/MaAI-Kyoto/MaAI) | 京都大学 | 専用 | PyTorch | — | MIT | 可 |
 | [Smart Turn](https://github.com/pipecat-ai/smart-turn) | Pipecat | 多言語 | PyTorch, ONNX | — | BSD-2-Clause | 可 |
+| [Euphon VAD-R](https://huggingface.co/tetiai/euphon-vad-r) | tetiai | 多言語 | ONNX, GGUF | 6.5M（int8 で約 10 MB） | Apache-2.0 | 可 |
 
 ### メモ（DIALOG）
 
 - **Silero VAD**：定番の発話区間検出
 - **MaAI**：VAP によるターンテイキング・相槌・頷きの予測
 - **Smart Turn**：発話の終わり（ターンの終わり）を音声から判定
+- **Euphon VAD-R**：ユーザーとエージェントの両方の音声を聞き、発話・話し終わり・割り込みと相槌の区別・相槌を打つ所を 20 ms ごとに出す。この PC の CPU 1 スレッドで 1 回 約 3 ms（int8 の ONNX）。公開値は、日本語の発話検出の AUC が雑音なしで 0.994、雑音ありで 0.987。ここでは精度を測っていない

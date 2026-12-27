@@ -199,6 +199,11 @@ class _StreamASRBase:
             raise TimeoutError("確定した文字が返りませんでした")
         return (self.final or "").strip()
 
+    def _join_reader(self) -> None:
+        """接続を閉じたあと、受信のスレッドが終わるのを待つ。残ったまま次の発話を始めると、前の発話の切断のエラーが
+        次の発話の結果として記録されることがある。"""
+        self.reader.join(10)
+
     def close(self) -> None:
         if self.server:
             self.server.close()
@@ -282,6 +287,7 @@ class AudioCppLiveASR(_StreamASRBase):
             return super().finish(timeout)
         finally:
             self.h.close()
+            self._join_reader()
 
 
 class _RealtimeWS(_StreamASRBase):
@@ -340,6 +346,7 @@ class _RealtimeWS(_StreamASRBase):
             return super().finish(timeout)
         finally:
             self.ws.close()
+            self._join_reader()
 
 
 class SpeechCppRealtimeASR(_RealtimeWS):
@@ -378,10 +385,10 @@ def create_stream_asr(runtime: str, key: str, device: str = "cuda", threads: int
         server, url = start_crispasr(spec["backend"], spec.get("model", "auto"), device, threads,
                                      [*(spec.get("args") or []), "--ws-port", str(ws_port)],
                                      url=spec.get("url"), quant=spec.get("quant", "q8_0"), language=lang)
-        # 0.8.54 では vLLM Realtime は HTTP と同じ番号の /v1/realtime で、0.0.0.0 に開く（--ws-port の方は Whisper
-        # 専用の生 PCM）。HTTP は 127.0.0.1 に開くので、127.0.0.1 へつなぐと HTTP 側に届いて 404 になる。
+        # 0.8.54 では vLLM Realtime は --ws-port の次の番号の /v1/realtime で、0.0.0.0 に開く（--ws-port の方は Whisper
+        # 専用の生 PCM）。その番号が HTTP（127.0.0.1）と重なることがあり、127.0.0.1 へつなぐと HTTP 側に届いて 404 になる。
         # 同じループバックの 127.0.0.2 へつなぐと 0.0.0.0 の方に届く
-        s = CrispRealtimeASR(url.replace("http://127.0.0.1", "ws://127.0.0.2") + "/v1/realtime")
+        s = CrispRealtimeASR(f"ws://127.0.0.2:{ws_port + 1}/v1/realtime")
     else:
         raise ValueError(runtime)
     s.server = server

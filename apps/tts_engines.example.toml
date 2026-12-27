@@ -133,6 +133,86 @@ threads = 8
 
 
 
+
+["irodori-cpu-win-fast"]   # MF・Fast Decoder・24 kHz
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-mf"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "fast-24k" }
+
+["irodori-cpu-win-pdd2"]   # PDD 2-step・元のデコーダー
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd2"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+
+["irodori-cpu-win-pdd2-w768"]   # PDD 2-step・デコーダー w768
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd2"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "w768-48k" }
+
+["irodori-cpu-win-pdd2-w384"]   # PDD 2-step・デコーダー w384
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd2"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "w384-48k" }
+
+["irodori-cpu-win-pdd2-fast"]   # PDD 2-step・Fast Decoder・24 kHz
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd2"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "fast-24k" }
+
+["irodori-cpu-win-pdd4"]   # PDD 4-step・元のデコーダー
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd4"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+
+["irodori-cpu-win-pdd4-w768"]   # PDD 4-step・デコーダー w768
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd4"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "w768-48k" }
+
+["irodori-cpu-win-pdd4-w384"]   # PDD 4-step・デコーダー w384
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd4"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "w384-48k" }
+
+["irodori-cpu-win-pdd4-fast"]   # PDD 4-step・Fast Decoder・24 kHz
+server_exe = "models/src/irodori-cpu-win/build-win/irodori-cpu.exe"
+model = "irodori-tts-v5-pdd4"
+voice = "ref"
+ref_wav = "ref"
+precision = "int8"
+threads = 8
+extra = { codec_decoder = "fast-24k" }
+
 [mio]
 url = "http://127.0.0.1:18089"
 server_exe = "mio-tts-cpp/build/mio-tts-server.exe"
@@ -275,3 +355,14 @@ python = ".venv-sarashina/Scripts/python.exe"
 hf_cache = "models/hf"
 gguf = "sarashina2.2-tts-Q4_K_M.gguf"
 llama_server = "models/src/llamacpp-b13375/llama-server.exe"
+
+# Koyori-TTS 2.0（yossy79。独自ライセンスで商用可。声そのものの素材としての再配布は不可）。CPU で動く。別の環境 .venv-koyori（docs/runtimes.md）
+["koyori-large"]
+python = ".venv-koyori/Scripts/python.exe"
+hf_cache = "models/hf"
+size = "large"
+
+["koyori-lite"]
+python = ".venv-koyori/Scripts/python.exe"
+hf_cache = "models/hf"
+size = "lite"

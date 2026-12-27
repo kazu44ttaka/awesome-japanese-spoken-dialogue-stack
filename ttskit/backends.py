@@ -66,12 +66,23 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("irodori-cpu-win", "Irodori-TTS v5 Small MF（irodori-cpu・int8・CPU だけ）",
                 "irodori-cpu を Windows 用にビルドしておく（docs/runtimes.md）。サーバーは自動で立ち上げる"),
     BackendInfo("irodori-cpu-win-f32", "Irodori-TTS v5 Small MF（irodori-cpu・f32・CPU だけ）", "同じもの。公式に最も近い精度で、int8 より遅い"),
+    BackendInfo("irodori-cpu-win-fast", "Irodori-TTS v5 Small MF（irodori-cpu・Fast Decoder・24 kHz・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd2", "Irodori-TTS v5 Small PDD 2-step（irodori-cpu・元のデコーダー・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd2-w768", "Irodori-TTS v5 Small PDD 2-step（irodori-cpu・デコーダー w768・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd2-w384", "Irodori-TTS v5 Small PDD 2-step（irodori-cpu・デコーダー w384・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd2-fast", "Irodori-TTS v5 Small PDD 2-step（irodori-cpu・Fast Decoder・24 kHz・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd4", "Irodori-TTS v5 Small PDD 4-step（irodori-cpu・元のデコーダー・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd4-w768", "Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd4-w384", "Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w384・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
+    BackendInfo("irodori-cpu-win-pdd4-fast", "Irodori-TTS v5 Small PDD 4-step（irodori-cpu・Fast Decoder・24 kHz・int8・CPU だけ）", "irodori-cpu 0.2.1 以降。fast-24k は先に irodori-cpu pull fast-24k"),
     BackendInfo("sarashina2.2-tts-gguf", "Sarashina2.2-TTS（llama.cpp + PyTorch・クローン・非商用・別の環境）",
                 "言語モデルだけを llama.cpp で動かす。.venv-sarashina と llama-server（apps/README.md）が要る"),
     BackendInfo("sarashina2.2-tts", "Sarashina2.2-TTS（PyTorch・クローン・非商用・別の環境）",
                 "公式のコードを別の環境 .venv-sarashina に入れる。重みは初回に取る（3.8 GB）。使うとライセンスに同意したことになる"),
     BackendInfo("phonon-40m-ja", "Phonon 40M ja（q8・CPU・ストリーミング・非商用・別の環境）",
                 "ptts を別の環境 .venv-phonon に入れる。Hugging Face で利用条件に同意してログインしておく（75 MB）"),
+    BackendInfo("koyori-large", "Koyori-TTS Large（公式の koyori-tts・CPU・別の環境）", "koyori-tts を別の環境 .venv-koyori に入れる（docs/runtimes.md）。重みは初回に取る"),
+    BackendInfo("koyori-lite", "Koyori-TTS Lite（公式の koyori-tts・CPU・別の環境）", "koyori-tts を別の環境 .venv-koyori に入れる（docs/runtimes.md）。重みは初回に取る"),
     BackendInfo("chibi-tts", "chibi-tts（PyTorch・CPU）", "chibi-tts と chibi-yomi を入れる（apps/README.md）。重みは初回に取る（60 MB）"),
     BackendInfo("chibi-tts-wasm", "chibi-tts（chibi-runtime・int4・CPU・Node.js）", "Node.js と chibi-runtime を入れる（docs/runtimes.md）。重みは初回に取る（10 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
@@ -601,7 +612,7 @@ class OpenAISpeech:
             raise RuntimeError(f"{exe} がありません。docs/runtimes.md の「irodori-cpu」の手順でビルドしてください")
         env = {"SPEECH_MODEL_DIR": str(_path(cfg.get("model_dir", "models/speechcpp")))}
         wav = _ref_wav(cfg.get("ref_wav", "ref"))
-        voice = REPO / "models" / "irodori-cpu" / f"{wav.stem}.voice.gguf"
+        voice = exe.parent / "voices" / f"{wav.stem}.voice.gguf"  # 版で中身が変わる（0.1.8 と 0.2.1 は別）ので、ビルドごとに作る
         if not voice.is_file() or voice.stat().st_mtime < wav.stat().st_mtime:
             voice.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([str(exe), "voice", "--model", str(self.model), str(wav), str(voice)], check=True, env={**os.environ, **env},
@@ -1303,6 +1314,42 @@ class ChibiTTS:
             self.node.close()
 
 
+class KoyoriTTS:
+    """Koyori-TTS 2.0（公式の koyori-tts。onnxruntime の CPU 1 スレッドと、付属の音の合成）。声は付属の koyori だけ。
+
+    設定: size（large / lite）。話す速さは変えられない。
+    """
+
+    REVISIONS = {"large": "9f80654b5a17678cd4b09d59ffe369ed1485f114", "lite": "80d8b0e2af64cad0f9cd3a3dea080ea53798285d"}
+
+    def __init__(self, cfg: dict) -> None:
+        from huggingface_hub import snapshot_download
+        from koyori_tts import Koyori
+
+        size = str(cfg.get("size", "large"))
+        # パッケージは全部のファイルを SHA-256 で照合するので、規約などの文書も要る
+        root = snapshot_download(f"yossy79/Koyori-TTS-{size.capitalize()}", revision=self.REVISIONS[size],
+                                 allow_patterns=["cfg.json", "model.xz", "interp.bin", "*.js", "*.wasm", "*.md", "*.txt",
+                                                 "LICENSE", "NOTICE", "speakers/koyori/*"])
+        self.model = Koyori(model=size, speaker="koyori", root=root)
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("koyori", "koyori")]
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.model.sample_rate)
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        return np.asarray(self.model.synthesize(text), dtype=np.float32), self.sample_rate
+
+    def close(self) -> None:
+        self.model.close()
+
+
 class SarashinaTTS:
     """SB Intuitions の Sarashina2.2-TTS（公式の PyTorch・transformers。非商用の独自ライセンス）。
 
@@ -1515,11 +1562,11 @@ def _program_files(*parts: str) -> list[Path]:
     return [Path(local, "Programs", *parts)] if local else []
 
 
-_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "irodori-v5-pdd2": "IrodoriV5", "irodori-v5-pdd4": "IrodoriV5", "irodori-v5-pdd2-dec768": "IrodoriV5", "irodori-v5-pdd2-dec384": "IrodoriV5", "irodori-cpu": "OpenAISpeech", "irodori-cpu-f32": "OpenAISpeech", "irodori-cpu-win": "OpenAISpeech", "irodori-cpu-win-f32": "OpenAISpeech", "supertonic": "Supertonic", "mio": "Mio",
+_LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "irodori-v5-pdd2": "IrodoriV5", "irodori-v5-pdd4": "IrodoriV5", "irodori-v5-pdd2-dec768": "IrodoriV5", "irodori-v5-pdd2-dec384": "IrodoriV5", "irodori-cpu": "OpenAISpeech", "irodori-cpu-f32": "OpenAISpeech", "irodori-cpu-win": "OpenAISpeech", "irodori-cpu-win-f32": "OpenAISpeech", "irodori-cpu-win-fast": "OpenAISpeech", "irodori-cpu-win-pdd2": "OpenAISpeech", "irodori-cpu-win-pdd2-w768": "OpenAISpeech", "irodori-cpu-win-pdd2-w384": "OpenAISpeech", "irodori-cpu-win-pdd2-fast": "OpenAISpeech", "irodori-cpu-win-pdd4": "OpenAISpeech", "irodori-cpu-win-pdd4-w768": "OpenAISpeech", "irodori-cpu-win-pdd4-w384": "OpenAISpeech", "irodori-cpu-win-pdd4-fast": "OpenAISpeech", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
           "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "chibi-tts": "ChibiTTS", "chibi-tts-wasm": "ChibiTTS", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "koyori-large": "KoyoriTTS", "koyori-lite": "KoyoriTTS", "chibi-tts": "ChibiTTS", "chibi-tts-wasm": "ChibiTTS", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",

@@ -40,7 +40,8 @@ SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
                   "v0.16.0": REPO / "models/src/speechcpp-bin-0160/speech.exe",
                   "v0.18.1": REPO / "models/src/speechcpp-bin-0181/speech.exe",
-                  "v0.19.0": REPO / "models/src/speechcpp-bin-0190/speech.exe"}
+                  "v0.19.0": REPO / "models/src/speechcpp-bin-0190/speech.exe",
+                  "v0.20.0": REPO / "models/src/speechcpp-bin-0200/speech.exe"}
 AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
 CRISPASR_CACHE = REPO / "models/crispasr"
 SPEECHCPP_MODELS = REPO / "models/speechcpp"

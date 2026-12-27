@@ -2,6 +2,33 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-27
+
+- **GPU の速さを、クロックを固定して測り直した**（コア 1995 MHz・メモリ 11001 MHz。[条件](benchmarks/README.md#gpu-のクロックの固定)）。前は固定していなかったので、測った時期や負荷のかけ方で値が変わっていた。TTS は 20 文 → 100 文に増やした（重いモデルは 20 文のまま）
+  - 重いモデルは前より 1〜4 割遅い値になった。モデルや実行系が遅くなったのではなく、GPU が一時的にクロックを上げなくなったため。固定せずに測ると前の値に戻ることを、speech.cpp の Irodori-TTS v4 Small と Large で確かめた（v4 Small：固定前 571 ms、固定 791 ms、固定なし 575 ms）
+  - 例：Irodori v5 Small PDD 4-step + w768 は 119 → 146 ms、v5 MF 169 → 224 ms、v5 Small 632 → 833 ms、Supertonic 3 は 91 → 103 ms、Qwen3-ASR 1.7B（speech.cpp）165 → 195 ms、faster-whisper 180 → 232 ms
+  - ほとんど変わらないもの：Haas-ja v1.5 は 45 → 46 ms、Cohere Transcribe 2（CrispASR）176 → 177 ms、VOICEVOX 53 → 51 ms
+  - 速くなったもの：GPT-SoVITS 1327 → 983 ms、Ming-3.0-tts 4227 → 3079 ms、Qwen3-TTS 0.6B Base（PyTorch）8007 → 4856 ms、Qwen3-ASR 1.7B（PyTorch）932 → 763 ms
+  - 音素→文字も、全構成を測り直した。Parakeet TDT-CTC 0.6B ja（speech.cpp）62 → 69 ms、DeNA の対話版（speech.cpp）62 → 42 ms など
+  - 前の値のまま残したもの：メモリと読み込み時間、4 つの評価データでの ASR の精度、WSL2 の irodori-cpu
+- **CPU の速さも全部測り直した**。TTS は 20 文 → 100 文（1 文に約 3 秒以上かかるものは 20 文）。前より速い値になったものが多い（中央値で約 7%）：Kanaria v1.0 85 → 72 ms、ReazonSpeech k2-v2 94 → 80 ms、SenseVoiceSmall 89 → 85 ms、Cohere Transcribe 2 767 → 721 ms、Pocket TTS ja の最初の声 47 → 40 ms、Style-Bert-VITS2 の最初の声 1204 → 682 ms
+  - 遅い値になったもの：CrispASR の Parakeet CTC 1.1B ja 539 → 723 ms と anime-whisper 4628 → 5998 ms、audio.cpp の SenseVoiceSmall 178 → 203 ms。もう一度測っても同じだった。休まず続けて処理すると遅くなる分が大きい（[注意](benchmarks/README.md#比べるときの注意)）
+- **TTS の読みの CER と UTMOS を、速さと同じ 100 文で採点し直した**
+  - 文が難しくなったので、CER は多くのモデルで 0.005〜0.01 ほど上がった（VOICEVOX 0.000 → 0.008、Irodori v5 MF 0.000 → 0.007）。「うん、」のような短い出だしを採点用の ASR が落とす分も入っている
+  - 100 文のうち数文で音声が崩れたり止まらなくなったりする構成が見つかった：mio-tts-cpp（3 文。CER 0.017 → 0.045）、CosyVoice3（CrispASR。1 文。0.013 → 0.047）、Qwen3-TTS VoiceDesign（audio.cpp。1 文。0.004 → 0.068）。MOSS-TTS-Nano（PyTorch）は漢字の読み間違いで 0.136 → 0.226
+  - 声を真似るモデルは、速さも採点と同じ測定用の声で測った。MOSS-TTS-Local（audio.cpp）も測り直せたので、前の録音での値は OuteTTS だけになった
+  - 実行系の比較のページの「最も速い」は、20 文だけの構成があるモデルでは、同じ 20 文どうしでも CER を比べて選ぶようにした
+- Irodori-TTS v5 Small MF・PDD を、irodori-cpu 0.2.1（Windows 用に自前でビルド）で測った。MF は 1 文 208 ms。PDD は 4-step + w768 が 140 ms・UTMOS 3.85、2-step + Fast Decoder が 82 ms・3.71
+- **値の訂正**
+  - mio-tts-cpp の CPU の時間（736 ms）は、止めたはずの GPU を一部使っていた可能性がある。GPU を使えないようにして測ると 580 ms
+  - Nemotron（audio.cpp）の CPU の時間は 975 → 470 ms。前の測定では、書き起こしにエラーの文が混ざっていた
+- ストリーミングの測定で、終わりの処理が重なって結果を取りこぼすことがある不具合を直した
+- ASR に Haas-ja v1.5 の公式の ONNX 版（int8）を追加。CPU で 1 発話 115 ms（PyTorch は 348 ms）、精度は同じ。真のストリーミングの会話の CER は 0.090
+- ASR に TinyASR ja（CPU だけ・GPL-3.0）を追加。1 発話 131 ms、会話の CER 0.170、真のストリーミングで音素から文字まで 87 ms
+- TTS に Koyori-TTS 2.0 を追加。CPU 1 スレッドで 1 文 23 ms（Lite は 20 ms）、読みの CER 0.007、UTMOS 2.18
+- 対話の周辺に Euphon VAD-R を追加（20 ms ごとの処理に CPU 1 スレッドで 約 3 ms。精度は公開値だけを載せた）
+- ASR の速さを測るスクリプト（[time_asr.py](benchmarks/asr/scripts/time_asr.py)）を追加
+
 ## 2026-12-19
 
 - TTS に chibi-tts（Simulacra、2026-12-19 公開、Apache-2.0）を追加。450 万パラメータで、CPU だけで 1 文 25 ms と、測った中で最も速い。読みの CER 0.004、UTMOS 2.75（声 yamato。mio は 1.91）。公式のブラウザ用の実行系 chibi-runtime（Node.js・1 スレッド）では 122 ms、RAM 0.15 GB

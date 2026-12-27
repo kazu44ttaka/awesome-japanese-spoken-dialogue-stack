@@ -4,7 +4,7 @@
     python benchmarks/tts/scripts/quality_tts.py audiocpp-omnivoice cosyvoice3
 
 - utmos: UTMOS22 strong（SpeechMOS の torch.hub 版、1〜5）。英語の読み上げ（BVCC）で学習した推定器なので、
-  日本語では値そのものより同じ文どうしの比べ合いに使う。20 文の平均
+  日本語では値そのものより同じ文どうしの比べ合いに使う。全部の文の平均
 - spk_sim: 参照音声（runtimes/voices.py）との話者ベクトルのコサイン類似度（microsoft/wavlm-base-plus-sv）。
   参照音声で声をクローンする構成だけ意味がある
 結果は data/results/tts_quality/<名前>.json。モデルは models/hf と models/torch に置く。
@@ -74,9 +74,10 @@ def main() -> None:
     ap.add_argument("names", nargs="*")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--res-dir", type=Path, default=REPO / "data" / "results" / "tts", help="bench_tts.py の --out-dir")
+    ap.add_argument("--out-dir", type=Path, default=REPO / "data" / "results" / "tts_quality")
     args = ap.parse_args()
-    res_dir = REPO / "data" / "results" / "tts"
-    out_dir = REPO / "data" / "results" / "tts_quality"
+    res_dir, out_dir = args.res_dir, args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     names = args.names or sorted(p.stem for p in res_dir.glob("*.json"))
     sc = Scorer(args.device)

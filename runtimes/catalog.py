@@ -76,6 +76,11 @@ ASR: dict[str, dict[str, dict]] = {
         # KLab-ASR（0.17.0 から）と Kanaria（0.18.0 から、公式のアプリと同じく前後に 0.32 秒の無音を足す）
         "klab-asr": {"model": "klab-asr-v1.0", "exe": "v0.18.1"},
         "kanaria": {"model": "kanaria-v1.0", "exe": "v0.18.1"},
+        # Haas-ja v1.5（0.20.0 から。ストリーミングは chunk_size_ms で Haas-ASR と同じ区切り）
+        "haas-ja-v1.5": {"model": "haas-ja-v1.5", "exe": "v0.20.0"},
+        # 本来のストリーミング（サーバーの既定に chunk_size_ms を置く。付けないとライブ認識は話の頭から読み直す）
+        "haas-ja-v1.5-chunk80": {"model": "haas-ja-v1.5", "exe": "v0.20.0", "args": ["--chunk-size-ms", "80"]},
+        "haas-ja-v1.5-chunk160": {"model": "haas-ja-v1.5", "exe": "v0.20.0", "args": ["--chunk-size-ms", "160"]},
     },
     "audiocpp": {
         # ライブ認識（ストリーミング）は language を付けると「知らないオプション」で断られる

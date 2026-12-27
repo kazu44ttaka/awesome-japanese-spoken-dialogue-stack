@@ -138,7 +138,14 @@ BACKENDS = list(_INFO) + ["granite-nc"]
 
 
 def make_backend(name: str, args: argparse.Namespace):
+    from runtimes.catalog import APP_STREAMING_ASR
+
     info = _INFO.get(name)
+    if name in APP_STREAMING_ASR:  # アプリではストリーミングで使う構成も、ここでは発話全体を一度に渡して測る
+        from runtimes.servers import create_asr
+
+        runtime, _, key = name.partition("-")
+        return create_asr(runtime, key, device=args.device, threads=args.threads)
     if info is not None and info.streaming:
         config = None
         if name == "nemotron-nemo":  # NeMo のサーバーにも同じ装置を指定する

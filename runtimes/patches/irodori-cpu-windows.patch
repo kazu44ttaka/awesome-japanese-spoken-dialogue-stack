@@ -1,10 +1,8 @@
-# irodori-cpu（https://github.com/nyosegawa/irodori-cpu、Apache-2.0）の fe0b20c を Windows 用にビルドするための直し。非公式。
-# 使い方は docs/runtimes.md の「irodori-cpu」
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 3418a8f..a1c3ad0 100644
+index a287738..22ac805 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -187,6 +187,12 @@ target_link_libraries(irodori-cpu PRIVATE irodori irodori-release)
+@@ -199,6 +199,12 @@ target_link_libraries(irodori-cpu PRIVATE irodori irodori-release)
  if(IRODORI_STATIC_RUNTIME)
      target_link_options(irodori-cpu PRIVATE -static-libstdc++ -static-libgcc)
  endif()
@@ -57,7 +55,7 @@ index c6a6904..b17a54a 100644
      const unsigned n_any = std::thread::hardware_concurrency();
      why = std::to_string(std::max(1u, n_any)) + " CPUs, their cores unknown";
 diff --git a/src/gguf.cpp b/src/gguf.cpp
-index e390db2..92ccfd5 100644
+index f987083..3d4ace2 100644
 --- a/src/gguf.cpp
 +++ b/src/gguf.cpp
 @@ -3,17 +3,30 @@
@@ -91,7 +89,7 @@ index e390db2..92ccfd5 100644
      return page;
  }
  
-@@ -140,6 +153,24 @@ const Q8Block * Tensor::q8_0() const {
+@@ -155,6 +168,24 @@ const Q8Block * Tensor::q8_0() const {
  }
  
  Gguf::Gguf(const std::string & path) : path_(path) {
@@ -116,15 +114,23 @@ index e390db2..92ccfd5 100644
      const int fd = open(path.c_str(), O_RDONLY);
      if (fd < 0) throw std::runtime_error("cannot open " + path);
      struct stat st;
-@@ -154,6 +185,7 @@ Gguf::Gguf(const std::string & path) : path_(path) {
+@@ -169,10 +200,15 @@ Gguf::Gguf(const std::string & path) : path_(path) {
          map_ = nullptr;
          throw std::runtime_error("cannot map " + path);
      }
 +#endif
-     const auto * base = static_cast<const uint8_t *>(map_);
-     Reader r(base, size_, path_);
-     if (r.get<uint32_t>() != 0x46554747) throw std::runtime_error(path + " is not a GGUF file");
-@@ -195,7 +227,11 @@ Gguf::Gguf(const std::string & path) : path_(path) {
+     try {
+         parse();
+     } catch (...) {
++#ifdef _WIN32
++        UnmapViewOfFile(map_);
++#else
+         munmap(map_, size_);
++#endif
+         map_ = nullptr;
+         throw;
+     }
+@@ -237,7 +273,11 @@ void Gguf::parse() {
  }
  
  Gguf::~Gguf() {
@@ -136,7 +142,7 @@ index e390db2..92ccfd5 100644
  }
  
  void Gguf::release(const Tensor & t) const {
-@@ -206,7 +242,13 @@ void Gguf::release(const Tensor & t) const {
+@@ -248,7 +288,13 @@ void Gguf::release(const Tensor & t) const {
      const uintptr_t page = page_size();
      const uintptr_t begin = ((uintptr_t) t.data + page - 1) & ~(page - 1);
      const uintptr_t end = ((uintptr_t) t.data + t.bytes) & ~(page - 1);
@@ -150,7 +156,7 @@ index e390db2..92ccfd5 100644
          throw std::runtime_error("cannot release the pages of " + t.name);
      }
  }
-@@ -215,7 +257,11 @@ void Gguf::prefetch(const void * data, size_t bytes) const {
+@@ -257,7 +303,11 @@ void Gguf::prefetch(const void * data, size_t bytes) const {
      const uintptr_t page = page_size();
      const uintptr_t begin = (uintptr_t) data & ~(page - 1);
      const uintptr_t end = ((uintptr_t) data + bytes + page - 1) & ~(page - 1);
@@ -162,7 +168,7 @@ index e390db2..92ccfd5 100644
  }
  
  void Gguf::read_rows_only(const Tensor & t) const {
-@@ -225,7 +271,11 @@ void Gguf::read_rows_only(const Tensor & t) const {
+@@ -267,7 +317,11 @@ void Gguf::read_rows_only(const Tensor & t) const {
      const uintptr_t page = page_size();
      const uintptr_t begin = (uintptr_t) t.data & ~(page - 1);
      const uintptr_t end = ((uintptr_t) t.data + t.bytes + page - 1) & ~(page - 1);
@@ -333,7 +339,7 @@ index 5c6a0c5..848948a 100644
  }
  
 diff --git a/tools/models.cpp b/tools/models.cpp
-index 96b9686..d4c2b77 100644
+index 4be82dc..4026b94 100644
 --- a/tools/models.cpp
 +++ b/tools/models.cpp
 @@ -6,14 +6,27 @@
@@ -362,9 +368,9 @@ index 96b9686..d4c2b77 100644
  #include <unistd.h>
 +#endif
  
- #include "process.h"
- #include "sha256.h"
-@@ -75,12 +88,22 @@ fs::path path_of(const Choice & c) {
+ #include "fast-decoder.h"
+ #include "gguf-writer.h"
+@@ -93,12 +106,22 @@ fs::path path_of(const Choice & c) {
  class FileLock {
  public:
      explicit FileLock(const fs::path & file) : path_(file.string() + ".lock") {
@@ -388,7 +394,7 @@ index 96b9686..d4c2b77 100644
                  told = true;
                  if (flock(fd, LOCK_EX) != 0) {
                      ::close(fd);
-@@ -94,10 +117,16 @@ public:
+@@ -112,10 +135,16 @@ public:
              }
              ::close(fd);
          }
@@ -405,7 +411,7 @@ index 96b9686..d4c2b77 100644
      }
      FileLock(const FileLock &) = delete;
      FileLock & operator=(const FileLock &) = delete;
-@@ -105,6 +134,9 @@ public:
+@@ -123,6 +152,9 @@ public:
  private:
      std::string path_;
      int fd_ = -1;
@@ -415,7 +421,7 @@ index 96b9686..d4c2b77 100644
  };
  
  uint64_t size_or_zero(const fs::path & p) {
-@@ -133,6 +165,11 @@ fs::path model_dir() {
+@@ -151,6 +183,11 @@ fs::path model_dir() {
          if (!chosen.is_absolute()) throw std::runtime_error("SPEECH_MODEL_DIR is " + chosen.string() + ", not an absolute path");
          return chosen;
      }
@@ -427,7 +433,7 @@ index 96b9686..d4c2b77 100644
      const fs::path home = environment("HOME");
      if (home.empty()) throw std::runtime_error("HOME is not set, so there is no cache folder; set SPEECH_MODEL_DIR to a folder for the models");
  #if defined(__APPLE__)
-@@ -161,7 +198,7 @@ fs::path pull(const std::string & name) {
+@@ -225,7 +262,7 @@ fs::path pull(const std::string & name) {
      if (size_or_zero(part) > file.size) fs::remove(part, e);
      const uint64_t offset = size_or_zero(part);
      std::fprintf(stderr, "fetching %s, %s (%.2f GB), from %s into %s\n", name.c_str(), file.file.c_str(), file.size / 1e9, url.c_str(),

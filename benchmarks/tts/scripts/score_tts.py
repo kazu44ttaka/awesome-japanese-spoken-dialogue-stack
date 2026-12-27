@@ -97,11 +97,12 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--offline", action="store_true",
                     help="ASR を動かさず、前に残した書き起こし（rows の asr_all）で採点し直す（採点の決まりを変えたとき）")
+    ap.add_argument("--res-dir", type=Path, default=REPO / "data" / "results" / "tts", help="bench_tts.py の --out-dir")
     args = ap.parse_args()
 
     from asrkit.backends import create
 
-    res_dir = REPO / "data" / "results" / "tts"
+    res_dir = args.res_dir
     paths = [res_dir / f"{n}.json" for n in args.names] if args.names else sorted(res_dir.glob("*.json"))
     names = [a.strip() for a in args.asr.split(",") if a.strip()]
     recognizers = [] if args.offline else [create(n, device=args.device) for n in names]
@@ -110,6 +111,7 @@ def main() -> None:
         data = json.loads(path.read_text(encoding="utf-8"))
         scored = []
         edits = lens = 0
+        first20 = None  # 先頭の 20 文だけの CER（時間がかかるので 20 文だけで測った構成と、同じ文どうしで比べるため）
         for row in data["rows"]:
             if args.offline:
                 hyps = [row["asr_all"][n] for n in names]
@@ -122,10 +124,13 @@ def main() -> None:
             cer, e, n, picked = robust_cer(row["text"], hyps)
             row["cer_kana"], row["asr"] = round(cer, 4), picked
             edits, lens = edits + e, lens + n
+            if len(scored) == 20:
+                first20 = round(edits / max(1, lens), 4)
         s = summarize(scored)
         data["asr_backend"] = args.asr
         data["corpus_cer_kana_single"] = round(s["corpus_cer_kana"], 4)
         data["corpus_cer_kana"] = round(edits / max(1, lens), 4)
+        data["corpus_cer_kana_first20"] = first20
         data["worst"] = sorted(({"i": r["i"], "cer_kana": r["cer_kana"], "asr": r["asr"]} for r in data["rows"]),
                                key=lambda r: -r["cer_kana"])[:3]
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

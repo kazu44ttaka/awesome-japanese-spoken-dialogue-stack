@@ -26,19 +26,27 @@
 
 | やりたいこと | モデル（実行系）と目安 |
 |---|---|
-| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 40 ms、会話にも強い<br>Haas-ja v1.5（haas-asr）：1 発話 45 ms、会話にも強い<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：42 ms |
-| CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 85 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：94 ms |
+| GPU で速く正確に認識 | KLab-ASR v1.0（speech.cpp・非商用）：1 発話 43 ms、会話にも強い<br>Haas-ja v1.5（haas-asr）：46 ms、会話にも強い<br>Parakeet TDT-CTC 0.6B ja（speech.cpp）：47 ms |
+| CPU だけで認識 | Kanaria v1.0（sherpa-onnx）：1 発話 72 ms<br>ReazonSpeech k2-v2（sherpa-onnx）：80 ms<br>Haas-ja v1.5（公式の ONNX）：115 ms |
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
-| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 62 ms<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：94 ms |
-| 真のストリーミングで認識 | Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：会話の CER 0.097<br>Nemotron 0.6B ja 対話版・DeNA（speech.cpp）：0.126 |
-| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 53 ms<br>Supertonic 3（audio.cpp）：91 ms<br>Style-Bert-VITS2：114 ms |
-| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.18、1 文 91 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.04、最初の声まで 161 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.90、1 文 119 ms |
-| CPU だけで読み上げ | chibi-tts（PyTorch）：1 文 25 ms、自然さの推定値は低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 24 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 47 ms<br>Irodori-TTS v5 Small MF（irodori-cpu）：1 文 248 ms、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 500 ms |
-| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 66 ms、1 文 119 ms<br>Qwen3-TTS 1.7B（audio.cpp）：161 ms |
-| 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 25 ms<br>Irodori-TTS v5 Small（speech.cpp）：531 ms |
+| 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 69 ms（DeNA の対話版は 42 ms）<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：102 ms<br>TinyASR ja（tinyasr・CPU だけ・GPL-3.0）：真のストリーミングで 87 ms、会話は苦手 |
+| 真のストリーミングで正確に認識 | Haas-ja v1.5（公式の ONNX・CPU）：会話の CER 0.090、音素から文字まで 約 1 秒<br>Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：0.097、約 0.6 秒 |
+| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 51 ms<br>Supertonic 3（audio.cpp）：103 ms<br>Style-Bert-VITS2：112 ms |
+| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 103 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.03、最初の声まで 119 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
+| CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 119 ms |
+| 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 28 ms（まれに音声が止まらなくなる）<br>Irodori-TTS v5 Small（speech.cpp）：684 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-27**
+- 全部の速さ（GPU・CPU・ストリーミング）を同じ条件で測り直し。GPU はクロックを固定したので、重いモデルは前より 1〜4 割遅い値になった
+- TTS は 20 文 → 100 文に増やし、読みの CER と自然さも採点し直し
+- TTS：Irodori-TTS v5 Small PDD を CPU だけで動く irodori-cpu でも測定（1 文 82〜201 ms）
+- ASR：TinyASR ja と、Haas-ja v1.5 の公式の ONNX 版（CPU で 1 発話 115 ms）を追加
+- TTS：Koyori-TTS 2.0 を追加（CPU 1 スレッドで 1 文 23 ms）
+- 対話：Euphon VAD-R を追加
 
 **2026-12-19**
 - ASR：chibi-asr（Simulacra）を追加
@@ -113,7 +121,7 @@
 <!-- table:asr -->
 
 - **CER**：読みに直した文字誤り率。小さいほどよい。「会話」は 2 人の自由会話、「読み上げ」は FLEURS
-- **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値
+- **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値。GPU はクロックを固定して測ったので、固定しない普段の使い方ではこれより速いことがある（[詳しく](benchmarks/README.md#gpu-のクロックの固定)）
 - **音素→文字**：話している途中で、音素を話し終えてから文字が出るまでの中央値。右の列の方式で測定（疑似は 0.25 秒ごとに認識）。— は測っていないもの（[測り方](benchmarks/2026-11-runtimes.md#ストリーミング)）
 - **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの
 - **太字** は全モデルで最もよい値。差が小さいときは順位とみなさないでください（[比べるときの注意](benchmarks/README.md#比べるときの注意)）
@@ -124,7 +132,7 @@
 
 <!-- table:tts -->
 
-- **1 文**：20 文の平均。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
+- **1 文**：作り終えるまでの平均（100 文。1 文に約 3 秒以上かかるものは 20 文）。GPU は ASR と同じくクロックを固定して測定。**最初の声**：声が出始めるまでの中央値。＊ はストリーミングせず、1 文を作り終えたときに届く時間
 - **読みの CER**：合成した音声を ASR で書き起こした誤り。**UTMOS**：自然さの推定値（1〜5。英語で学習した推定器なので参考程度。[注意](benchmarks/README.md#比べるときの注意)）
 
 ## LLM

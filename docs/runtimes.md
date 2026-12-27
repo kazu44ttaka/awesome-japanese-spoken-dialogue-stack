@@ -72,15 +72,16 @@ export SPEECH_MODEL_DIR="$PWD/../../speechcpp"   # モデルの置き場所（�
 
 ### irodori-cpu
 
-[irodori-cpu](https://github.com/nyosegawa/irodori-cpu) は、Irodori-TTS v5 Small と v5 Small MF を CPU だけで動かす実行系（C++・Apache-2.0）。公式の対応は Linux と macOS で、Windows には対応しない方針（[ROADMAP](https://github.com/nyosegawa/irodori-cpu/blob/main/ROADMAP.md)。WSL2 で Linux 版を使うよう勧めている）。このリポジトリでは、Windows 用の非公式の直し（[runtimes/patches/irodori-cpu-windows.patch](../runtimes/patches/irodori-cpu-windows.patch)）を当ててビルドした。
+[irodori-cpu](https://github.com/nyosegawa/irodori-cpu) は、Irodori-TTS v5 Small・v5 Small MF・PDD（2-step・4-step）を CPU だけで動かす実行系（C++・Apache-2.0）。公式の対応は Linux と macOS で、Windows には対応しない方針（[ROADMAP](https://github.com/nyosegawa/irodori-cpu/blob/main/ROADMAP.md)。WSL2 で Linux 版を使うよう勧めている）。このリポジトリでは、Windows 用の非公式の直し（[runtimes/patches/irodori-cpu-windows.patch](../runtimes/patches/irodori-cpu-windows.patch)）を当ててビルドした。
 
-- AVX2 の CPU 向けの速い処理は、配布されている 0.1.7 には入っていない（AVX-512 が無いと、とても遅い）。2026-12-16 の `main`（fe0b20c、0.1.8）をソースからビルドした
+- 0.2.1（2026-12-20）をソースからビルドした。0.2.0 から PDD と軽いデコーダー（`--codec-decoder w768-48k`・`w384-48k`、PDD だけ）、0.2.1 から Aratako の Fast Decoder（`fast-24k`、4 モデルとも。先に `irodori-cpu pull fast-24k`）が使える
+- 声のファイル（`voice`）は 0.1.8 と 0.2.1 で中身が違うので、版ごとに作り直す（`ttskit` はビルドのフォルダーの `voices/` に作る）
 - コンパイラーは [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)（20261215・ucrt-x86_64）、ほかに CMake と Ninja。できる `irodori-cpu.exe` は 1 つで動く（3.2 MB、DLL 不要）
 - 確かめたのは Core Ultra 9 275HX（AVX2・AVX-VNNI）の `serve`・`say`・`voice` だけ。`update` は Windows では使えない
 
 ```bash
 git clone https://github.com/nyosegawa/irodori-cpu models/src/irodori-cpu-win && cd models/src/irodori-cpu-win
-git checkout fe0b20c && git apply ../../../runtimes/patches/irodori-cpu-windows.patch
+git checkout v0.2.1 && git apply ../../../runtimes/patches/irodori-cpu-windows.patch
 # PATH に llvm-mingw の bin と ninja を入れておく
 cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_RC_COMPILER=llvm-windres
 ninja -C build-win irodori-cpu
@@ -102,6 +103,19 @@ npm install --prefix models/src/chibi-runtime --ignore-scripts chibi-runtime@0.1
 - 重みは `models/chibi/` に、測った版に固定して取る（`runtimes/chibi.py`）。読み込むときに、パッケージが大きさと SHA-256 を照合する
 - アプリと測定は、Node.js の子プロセス（`runtimes/chibi_worker.mjs`）と標準入出力でやり取りする
 
+### TinyASR
+
+GPL-3.0 の小型の ASR。C の API を持つ共有ライブラリを自分でビルドし、`asrkit` の `tinyasr-ja`・`tinyasr-ja-stream` から呼ぶ（`runtimes/tinyasr.py`）。このリポジトリには、公式のコードもモデルも入れていない。Rust が要る。
+
+```bash
+git clone https://github.com/dkaraush/tinyasr models/src/tinyasr
+git -C models/src/tinyasr checkout 39021c5372df3d311c9968583c60331e03ab097b
+cd models/src/tinyasr && cargo rustc --release --features c-api --crate-type cdylib
+```
+
+- 日本語のモデル（`models/ja.tzf.gz`）は clone に入っている。初めて使うときに展開する
+- ビームサーチの幅は公式の既定の 4。ストリーミングの途中の文字は、幅によらず貪欲に選ばれる
+
 ## このリポジトリから使う
 
 モデルの名前と立ち上げ方は `runtimes/catalog.py` にあります。構成の名前は `<実行系>-<名前>`（例 `speechcpp-haas-ja`・`audiocpp-supertonic-3`）で、ASR は `asrkit`、TTS は `ttskit` からそのまま使えます。サーバーは空いているポートで自動で立ち上げ、終わると止めます。
@@ -110,7 +124,7 @@ npm install --prefix models/src/chibi-runtime --ignore-scripts chibi-runtime@0.1
 # ASR（timing100 の 100 発話。speech.cpp はシェーダーを作るので全発話でウォームアップ）
 .venv/Scripts/python benchmarks/asr/scripts/eval_asr.py --manifest data/eval/timing100/manifest.json \
     --backend speechcpp-haas-ja --device cuda --warmup 100 --out data/results/timing_gpu/speechcpp-haas-ja.json
-# TTS（20 文）と読みの採点
+# TTS（100 文）と読みの採点
 .venv-tts/Scripts/python benchmarks/tts/scripts/bench_tts.py --engine audiocpp-supertonic-3
 .venv/Scripts/python benchmarks/tts/scripts/score_tts.py audiocpp-supertonic-3
 # ストリーミング（実時間で送る）
@@ -168,8 +182,11 @@ uv pip install --python .venv-gptsovits/Scripts/python.exe torch==2.7.1 torchaud
 uv venv .venv-moonshine --python 3.11 && uv pip install --python .venv-moonshine/Scripts/python.exe moonshine-voice soundfile
 # Phonon 40M ja（公式の実行系 ptts。CPU。Hugging Face で利用条件に同意し、hf auth login しておく）
 uv venv .venv-phonon --python 3.11 && uv pip install --python .venv-phonon/Scripts/python.exe ptts numpy soundfile psutil huggingface_hub
+# Koyori-TTS 2.0（公式の koyori-tts。CPU。Large と Lite でパッケージは同じ。重みは初回に取る）
+uv venv .venv-koyori --python 3.12
+uv pip install --python .venv-koyori/Scripts/python.exe soundfile psutil "koyori-tts @ https://huggingface.co/yossy79/Koyori-TTS-Large/resolve/9f80654b5a17678cd4b09d59ffe369ed1485f114/python/koyori_tts-2.0.1-py3-none-win_amd64.whl"
 # Pocket TTS ja（pocket-tts 3.3 以降。CPU で動くので PyTorch は PyPI の CPU 版のまま）
-uv venv .venv-pocket --python 3.11 && uv pip install --python .venv-pocket/Scripts/python.exe "pocket-tts>=3.3" soundfile
+uv venv .venv-pocket --python 3.11 && uv pip install --python .venv-pocket/Scripts/python.exe "pocket-tts>=3.3" soundfile psutil
 # Ming-3.0-tts 0.5B（requirements.txt の torch 2.6 は RTX 50 系で動かないので 2.8 の CUDA 12.8 版にする。pynini は入れない）
 git clone https://github.com/inclusionAI/Ming-3.0-tts models/src/Ming-3.0-tts
 uv venv .venv-ming --python 3.11
