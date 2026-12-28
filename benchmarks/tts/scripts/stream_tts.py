@@ -98,7 +98,7 @@ def run_python(engine: str, sentences: list[str], warmup: list[str], threshold: 
         sentences = [KANA["sentences"][s] for s in sentences]
         warmup = [KANA["sentences"][s] for s in warmup]
     t0 = time.perf_counter()
-    eng = getattr(tb, tb._LOCAL[engine])(cfg)
+    eng = tb.create_local(engine, cfg)  # 名前で決まる設定（拡散の回数など）も、アプリと同じように効かせる
     for s in warmup:
         list(eng.synthesize_stream(s))
     load_s = time.perf_counter() - t0

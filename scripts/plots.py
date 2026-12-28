@@ -35,7 +35,7 @@ PLOTS = {
         "ja": ("TTS：待ち時間と自然さ（GPU）", "縦：自然さの推定値 UTMOS（上ほど自然）", "最初の声が出るまで ms（左ほど速い）", "左上ほど、速くて自然"),
         "en": ("TTS: latency vs naturalness (GPU)", "Vertical: estimated naturalness, UTMOS (higher is better)", "ms to first audio (left is faster)", "Top left: fast and natural")},
     "tts-cpu": {
-        "kind": "tts", "x": "cpu_first_voice_ms", "xr": (13, 20000), "yr": (1.4, 4.4), "yt": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "yf": "{:.1f}",
+        "kind": "tts", "x": "cpu_first_voice_ms", "xr": (5, 20000), "yr": (1.2, 4.4), "yt": [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], "yf": "{:.1f}",
         "ja": ("TTS：待ち時間と自然さ（CPU・8 スレッド）", "縦：自然さの推定値 UTMOS（上ほど自然）", "最初の声が出るまで ms（左ほど速い）", "左上ほど、速くて自然"),
         "en": ("TTS: latency vs naturalness (CPU, 8 threads)", "Vertical: estimated naturalness, UTMOS (higher is better)",
                "ms to first audio (left is faster)", "Top left: fast and natural")},

@@ -32,14 +32,20 @@ Models nearer the top left are both faster and better.
 | Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 69 ms from phoneme to text (42 ms for DeNA's dialogue version)<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 102 ms<br>TinyASR ja (tinyasr, CPU only, GPL-3.0): 87 ms with true streaming, weak on conversation |
 | Accurate true-streaming ASR | Haas-ja v1.5 (official ONNX, CPU): conversation CER 0.090, ~1 s from phoneme to text<br>Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): 0.097, ~0.6 s |
-| Fast TTS on GPU | VOICEVOX (voicevox_core): 51 ms per sentence<br>Supertonic 3 (audio.cpp): 103 ms<br>Style-Bert-VITS2: 112 ms |
-| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.15, 103 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.03, 119 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.86, 146 ms per sentence |
-| TTS on CPU only | Koyori-TTS 2.0 (koyori-tts, 1 thread): 23 ms per sentence, low estimated naturalness<br>chibi-tts (PyTorch): 23 ms per sentence, fairly low estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 21 ms to first audio<br>Pocket TTS ja (pocket-tts): 40 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (irodori-cpu, w768 decoder): 140 ms per sentence, natural, with voice cloning<br>VOICEVOX (voicevox_core): ~460 ms per sentence |
-| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 80 ms to first audio, 146 ms per sentence; 140 ms on CPU alone with irodori-cpu<br>Qwen3-TTS 1.7B (audio.cpp): 119 ms to first audio |
+| Fast TTS on GPU | VOICEVOX (voicevox_core): 51 ms per sentence<br>Kitten TTS 2 Mini (kittenml): 71 ms<br>Supertonic 3 (audio.cpp): 79 ms<br>Style-Bert-VITS2: 112 ms |
+| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.15, 79 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 3.99, 120 ms to first audio<br>Kitten TTS 2 Mini (kittenml): 3.90, 71 ms per sentence<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.86, 146 ms per sentence |
+| TTS on CPU only | Koyori-TTS 2.0 (koyori-tts, 1 thread): 23 ms per sentence, low estimated naturalness<br>chibi-tts (PyTorch): 23 ms per sentence, fairly low estimated naturalness<br>mame-tts (Node.js, 1 thread): 7 ms to first audio, fairly low estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 21 ms to first audio<br>Pokka Mini (pokka-tts): 31 ms to first audio, can clone voices<br>Pocket TTS ja (pocket-tts): 40 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (irodori-cpu, w768 decoder): 140 ms per sentence, natural, with voice cloning<br>VOICEVOX (voicevox_core): ~460 ms per sentence |
+| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 80 ms to first audio, 146 ms per sentence; 140 ms on CPU alone with irodori-cpu<br>Qwen3-TTS 1.7B (audio.cpp): 120 ms to first audio<br>Pokka Mini (pokka-tts, WebGPU): 122 ms per sentence |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 28 ms to first audio (occasionally runs on)<br>Irodori-TTS v5 Small (speech.cpp): 684 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-28**
+- TTS: added Kitten TTS 2 Mini, Pokka 1.0 / Mini, Hojo-TTS-Light-V2-ja, mame-tts, kome-tts and KotoLite
+- ASR: added parakeet-ctc-0.6b-ja-far-field (SONATSUKI, for distant microphones)
+- Runtimes: re-measured with audio.cpp 0.9.9 and CrispASR 0.8.61. With audio.cpp, Supertonic 3 went from 103 to 79 ms and Fish Audio S2 Pro from 2.1 to 1.7 s. With CrispASR, Whisper large-v3-turbo on CPU went from 10.5 to 6.9 s
+- Result tables now show the runtime version each value was measured with
 
 **2026-12-27**
 - Re-measured every speed (GPU, CPU, streaming) under the same conditions. GPU clocks are now locked, so heavy models read 10-40% slower than before
@@ -121,17 +127,17 @@ Main models, sorted by conversation CER. **[All models and all four test sets �
 
 | Model | Conversation CER | Read speech CER | GPU ms | CPU ms | Phoneme→text ms | Streaming | Commercial | In short |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 177 | 721 | 163 | pseudo | yes | Among the best on both conversation and read speech |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 186 | 734 | 163 | pseudo | yes | Among the best on both conversation and read speech |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 195 | 1774 | 180 | pseudo | yes | Strong on conversation; degrades on broadcast speech |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 54 | 72 | 121 | pseudo | yes | Fast even on CPU; strong on conversation |
 | [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 46 | 115 | 151 | pseudo | yes | As fast as v1.0, much better on conversation |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 41 | 262 | 151 | pseudo | no | Fast and strong on conversation; no punctuation |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 662 | 1748 | 512 | pseudo | yes | High accuracy on every set; slow even on GPU |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1423 | 772 | 566 | yes | yes | True streaming; strong on conversation |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 108 | 207 | 135 | pseudo | yes | Small version of Cohere Transcribe 2 |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 113 | 210 | 135 | pseudo | yes | Small version of Cohere Transcribe 2 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 47 | 164 | 69 | pseudo | yes | Early text while the user is speaking |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 44 | 310 | 102 | pseudo | yes | Fast; strong on read speech |
-| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 234 | 5644 | 251 | pseudo | yes | Baseline |
+| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 223 | 5644 | 251 | pseudo | yes | Baseline |
 | [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 64 | 80 | 150 | pseudo | yes | Fast on CPU; strong on broadcast speech |
 
 - **CER**: character error rate on katakana readings; lower is better. "Conversation" is free two-person talk, "read speech" is FLEURS
@@ -146,16 +152,19 @@ Main models, sorted by time per sentence. **[All models →](docs/models.en.md#t
 
 | Model | ms/sentence | First audio ms | Reading CER | Naturalness (UTMOS) | Commercial | In short |
 |---|---:|---:|---:|---:|---|---|
-| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **23** | **21 ＊** | 0.006 | 2.75 | yes | 23 ms per sentence on CPU alone; less natural |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **23** | 21 ＊ | 0.006 | 2.75 | yes | 23 ms per sentence on CPU alone; less natural |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 51 | 46 ＊ | 0.008 | 2.76 | per voice/model | Fastest on GPU, with accurate readings |
-| [Supertonic3](https://github.com/supertone-inc/supertonic) | 103 | 79 | 0.032 | **4.15** | yes | Highest estimated naturalness |
+| [Kitten TTS 2 Mini](https://huggingface.co/KittenML/kitten-tts-2-mini) | 71 | 66 ＊ | 0.027 | 3.90 | yes | Fast and natural on GPU; five built-in voices |
+| [mame-tts](https://github.com/shunmoridev/mame-tts) | 74 | **7** | 0.006 | 2.45 | yes | 7 ms to first audio on one CPU thread |
+| [Supertonic3](https://github.com/supertone-inc/supertonic) | 79 | 63 | 0.032 | **4.15** | yes | Highest estimated naturalness |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 112 | 106 ＊ | 0.015 | 2.56 | per voice/model | Fast and accurate; voices per trained model |
+| [Pokka 1.0 / Pokka Mini](https://huggingface.co/bgub/pokka-mini) | 141 | 23 | 0.011 | 3.12 | yes | Fast first audio even on CPU; can clone voices |
 | [Irodori-TTS v5 Small PDD (4-step / 2-step)](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 146 | 80 | 0.009 | 3.86 | yes | Fast and natural; voice from audio or a caption |
-| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 260 | **21** | 0.016 | 3.53 | no | First audio in 21 ms, on CPU alone |
+| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 260 | 21 | 0.016 | 3.53 | no | First audio in 21 ms, on CPU alone |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 364 | 359 ＊ | 0.008 | 3.93 | per voice/model | Easy to install; natural voices |
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 555 | 485 | 0.047 | 3.87 | yes | Cloning; needs katakana input |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 606 | 40 | 0.009 | 3.37 | yes | Runs on CPU only (times are on CPU) |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 643 | 119 | 0.017 | 4.03 | yes | Cloning, or a voice described in words |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 656 | 120 | 0.008 | 3.99 | yes | Cloning, or a voice described in words |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 833 | 684 | 0.009 | 3.16 | yes | Voice and style set by captions and tags |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 983 | 219 | 0.027 | 3.62 | yes | Cloning from ~5 s of audio |
 

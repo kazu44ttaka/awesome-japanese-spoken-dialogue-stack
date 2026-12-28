@@ -11,32 +11,32 @@ ASR[実行系][名前] = その実行系での指定。名前は asrkit の構�
 ASR: dict[str, dict[str, dict]] = {
     "crispasr": {
         # NeMo 系（haas・reazonspeech・parakeet）は、v0.8.54 では発話の前後に小さく入った別の人の声まで書き起こしていた。
-        # v0.8.60 で haas は元の実装と同じ精度になり、reazonspeech・parakeet も半分ほどまで減った
-        "haas-ja": {"backend": "haas", "exe": "v0.8.60"},
-        "reazonspeech-nemo-v2": {"backend": "reazonspeech", "exe": "v0.8.60"},
+        # v0.8.60 からは haas は元の実装と同じ精度で、reazonspeech・parakeet も半分ほどまで減った
+        "haas-ja": {"backend": "haas"},
+        "reazonspeech-nemo-v2": {"backend": "reazonspeech"},
         # parakeet-ja などは登録表のモデルの別名で、--backend には使えない（backend は parakeet / fastconformer-ctc）
-        "parakeet-tdt-ctc-0.6b-ja": {"backend": "parakeet", "exe": "v0.8.60",
+        "parakeet-tdt-ctc-0.6b-ja": {"backend": "parakeet",
                                      "url": "https://huggingface.co/cstr/parakeet-tdt-0.6b-ja-GGUF/resolve/main/parakeet-tdt-0.6b-ja-q8_0.gguf"},
         # この GGUF は元のリポジトリのギャル語版（parakeet-ja-gal.nemo）から変換されたとみられる。出力が
         # ギャル語版の PyTorch とよく似ていて、読みの CER も近い（0.183 と 0.174。通常版は 0.056）
         "parakeet-ctc-1.1b-ja": {"backend": "fastconformer-ctc",
                                  "url": "https://huggingface.co/cstr/parakeet-ctc-1.1b-ja-GGUF/resolve/main/parakeet-ctc-1.1b-ja-q8_0.gguf"},
-        "qwen3-asr-0.6b": {"backend": "qwen3", "exe": "v0.8.60"},
+        "qwen3-asr-0.6b": {"backend": "qwen3"},
         "qwen3-asr-1.7b": {"backend": "qwen3-1.7b"},
-        "qwen3-asr-1.7b-ja-anime": {"backend": "qwen3-1.7b", "exe": "v0.8.60",
+        "qwen3-asr-1.7b-ja-anime": {"backend": "qwen3-1.7b",
                                     "url": "https://huggingface.co/cstr/qwen3-asr-1.7b-ja-anime-GGUF/resolve/main/qwen3-asr-1.7b-ja-anime-q8_0.gguf"},
         # FunASR のモデルライセンス（funasr-v1.1）への同意が要る（ユーザーが 2026-11-17 に同意）
-        "fun-asr-nano": {"backend": "funasr", "exe": "v0.8.60", "args": ["--accept-license", "funasr-v1.1"]},
+        "fun-asr-nano": {"backend": "funasr", "args": ["--accept-license", "funasr-v1.1"]},
         "fun-asr-mlt-nano": {"backend": "fun-asr-mlt-nano", "args": ["--accept-license", "funasr-v1.1"]},
         "sensevoice": {"backend": "sensevoice", "args": ["--accept-license", "funasr-v1.1"]},
-        "cohere-transcribe": {"backend": "cohere", "exe": "v0.8.60",
+        "cohere-transcribe": {"backend": "cohere",
                               "url": "https://huggingface.co/cstr/cohere-transcribe-03-2026-GGUF/resolve/main/cohere-transcribe-q4_k.gguf"},
-        "cohere-asr-ja-v0.1": {"backend": "cohere", "exe": "v0.8.60",
+        "cohere-asr-ja-v0.1": {"backend": "cohere",
                                "url": "https://huggingface.co/TransWithAI/cohere-transcribe-ja-v0.1-GGUF/resolve/main/cohere-asr-ja-v0.1-q8_0.gguf"},
-        # Cohere Transcribe 2 / Nano（2026-12-07）は CrispASR v0.8.57 から。v0.8.60 で同じ句を繰り返す暴走が減った
-        "cohere-transcribe-2": {"backend": "cohere_v2", "exe": "v0.8.60",
+        # Cohere Transcribe 2 / Nano（2026-12-07）は CrispASR v0.8.57 から。v0.8.60 から同じ句を繰り返す暴走が減った
+        "cohere-transcribe-2": {"backend": "cohere_v2",
                                 "url": "https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/resolve/main/cohere-transcribe-2-q8_0.gguf"},
-        "cohere-transcribe-2-nano": {"backend": "cohere_v2", "exe": "v0.8.60",
+        "cohere-transcribe-2-nano": {"backend": "cohere_v2",
                                      "url": "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf"},
         "granite-4.0-1b": {"backend": "granite",
                            "url": "https://huggingface.co/cstr/granite-speech-4.0-1b-GGUF/resolve/main/granite-speech-4.0-1b-q4_k.gguf"},
@@ -223,8 +223,8 @@ MODEL_LABELS = {
 }
 # 実行系のストリーミングをアプリの真のストリーミングとして使う構成（ほかはアプリの疑似ストリーミングで動かす）
 APP_STREAMING_ASR = {"audiocpp-nemotron-streaming", "audiocpp-voxtral-realtime", "crispasr-nemotron-streaming"}
-# アプリでは CPU だけで動かす構成（CrispASR 0.8.54 の Fun-ASR は、GPU では 2 回目の認識で落ちる。docs/runtimes.md）
-APP_CPU_ONLY = {"crispasr-fun-asr-nano", "crispasr-fun-asr-mlt-nano"}
+# アプリでは CPU だけで動かす構成（CrispASR の Fun-ASR-MLT-Nano は、GPU では文の途中が化けることがある。docs/runtimes.md）
+APP_CPU_ONLY = {"crispasr-fun-asr-mlt-nano"}
 
 
 def label(runtime: str, key: str, spec: dict | None = None, note: str = "") -> str:

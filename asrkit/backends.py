@@ -52,6 +52,8 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("nemotron-nemo", "Nemotron 3.5 streaming 0.6B（NeMo・真のストリーミング・専用の環境）", "nemo", True, True),
     BackendInfo("sherpa-sensevoice", "SenseVoiceSmall（sherpa-onnx）", "sherpa-onnx", True),
     BackendInfo("sherpa-parakeet-ctc", "Parakeet TDT-CTC 0.6B ja（sherpa-onnx・CTC）", "sherpa-onnx", True),
+    # SONATSUKI が、響く部屋・雑音・こもった音を足した声で Parakeet TDT-CTC 0.6B ja を追加学習したもの（2026-12-22・CC-BY-4.0）
+    BackendInfo("sherpa-parakeet-ctc-far-field", "parakeet-ctc-0.6b-ja-far-field・SONATSUKI（sherpa-onnx・CTC）", "sherpa-onnx", True),
     BackendInfo("sherpa-reazonspeech-k2", "ReazonSpeech k2-v2（sherpa-onnx）", "sherpa-onnx", True),
     BackendInfo("sherpa-cohere", "Cohere Transcribe（sherpa-onnx）", "sherpa-onnx", True),
     BackendInfo("sherpa-funasr-nano", "Fun-ASR-Nano-2512（sherpa-onnx）", "sherpa-onnx", True),
@@ -780,6 +782,9 @@ def sherpa_has_cuda() -> bool:
         return False
 
 
+FAR_FIELD_REV = "21901ae3ed34118d6458a568d085a972e224482f"
+
+
 class Sherpa:
     """sherpa-onnx のオフライン認識（k2-fsa の配布物）。CUDA 版の sherpa-onnx なら GPU でも動く。
 
@@ -799,6 +804,10 @@ class Sherpa:
         q = "" if fp32 else ".int8"
         if kind == "kanaria":
             d = kanaria_dir()
+        elif kind == "parakeet-ctc-far-field":
+            from huggingface_hub import snapshot_download
+
+            d = Path(snapshot_download("SONATSUKI/parakeet-ctc-0.6b-ja-far-field", revision=FAR_FIELD_REV))
         elif model_dir:
             d = Path(model_dir)
         elif fp32 and kind != "reazonspeech-k2":
@@ -809,7 +818,7 @@ class Sherpa:
         if kind == "sensevoice":
             self.rec = R.from_sense_voice(model=str(d / f"model{q}.onnx"), tokens=str(d / "tokens.txt"),
                                           num_threads=threads, provider=provider, language="ja", use_itn=True)
-        elif kind == "parakeet-ctc":
+        elif kind in ("parakeet-ctc", "parakeet-ctc-far-field"):
             self.rec = R.from_nemo_ctc(model=str(d / "model.int8.onnx"), tokens=str(d / "tokens.txt"),
                                        num_threads=threads, provider=provider)
         elif kind == "reazonspeech-k2":

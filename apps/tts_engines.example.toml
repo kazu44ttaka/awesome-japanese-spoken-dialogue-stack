@@ -366,3 +366,55 @@ size = "large"
 python = ".venv-koyori/Scripts/python.exe"
 hf_cache = "models/hf"
 size = "lite"
+
+# Kitten TTS 2 Mini（KittenML。Apache-2.0）。kitten と同じ環境
+["kitten-mini"]
+python = ".venv-kitten/Scripts/python.exe"
+hf_cache = "models/hf"
+
+["kitten-mini-gpu"]
+python = ".venv-kitten/Scripts/python.exe"
+hf_cache = "models/hf"
+runtime = "torch"
+
+# Pokka 1.0（bgub。Apache-2.0）。別の環境 .venv-pokka（docs/runtimes.md）。backend の wgpu は GPU
+["pokka-mini"]
+python = ".venv-pokka/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "mini"
+
+["pokka-mini-gpu"]
+python = ".venv-pokka/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "mini"
+backend = "wgpu"
+
+["pokka"]
+python = ".venv-pokka/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "pokka"
+
+["pokka-gpu"]
+python = ".venv-pokka/Scripts/python.exe"
+hf_cache = "models/hf"
+variant = "pokka"
+backend = "wgpu"
+
+# Hojo-TTS-Light-V2-ja（ayousanz。HojoAI のモデルの有志の日本語版。Apache-2.0）。別の環境 .venv-hojo（docs/runtimes.md）
+["hojo-ja"]
+python = ".venv-hojo/Scripts/python.exe"
+hf_cache = "models/hf"
+
+["hojo-ja-4step"]
+python = ".venv-hojo/Scripts/python.exe"
+hf_cache = "models/hf"
+
+["hojo-ja-cpu"]
+python = ".venv-hojo/Scripts/python.exe"
+hf_cache = "models/hf"
+device = "cpu"
+
+# KotoLite（Untitled-Story。コードは AGPL-3.0、声の F1 は CC BY-SA 4.0）。別の環境 .venv-kotolite（docs/runtimes.md）
+["kotolite-f1"]
+python = ".venv-kotolite/Scripts/python.exe"
+hf_cache = "models/hf"

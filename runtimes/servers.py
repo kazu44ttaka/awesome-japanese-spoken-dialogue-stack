@@ -30,11 +30,13 @@ import numpy as np
 from runtimes import voices
 
 REPO = Path(__file__).resolve().parents[1]
-CRISPASR_EXE = REPO / "models/src/crispasr-bin/crispasr-windows-x86_64-cuda/crispasr.exe"
-# 新しい版でしか動かないモデルだけに使う版（catalog の "exe"）。ほかの構成の値を変えないよう、既定の版はそのまま
-CRISPASR_EXES = {"v0.8.54": CRISPASR_EXE,
-                 "v0.8.57": REPO / "models/src/crispasr-bin-0857/crispasr-windows-x86_64-cuda/crispasr.exe",
-                 "v0.8.60": REPO / "models/src/crispasr-bin-0860/crispasr-windows-x86_64-cuda/crispasr.exe"}
+_CRISPASR = "crispasr-windows-x86_64-cuda/crispasr.exe"
+# 既定は v0.8.61。前の版は、環境変数 CRISPASR_VERSION で選んで比べるときだけ使う
+CRISPASR_EXES = {"v0.8.54": REPO / "models/src/crispasr-bin" / _CRISPASR,
+                 "v0.8.57": REPO / "models/src/crispasr-bin-0857" / _CRISPASR,
+                 "v0.8.60": REPO / "models/src/crispasr-bin-0860" / _CRISPASR,
+                 "v0.8.61": REPO / "models/src/crispasr-bin-0861" / _CRISPASR}
+CRISPASR_EXE = CRISPASR_EXES["v0.8.61"]
 SPEECHCPP_EXE = REPO / "models/src/speechcpp-bin/speech.exe"
 # 新しい版でしか動かないモデル（DeNA の対話向けの 3 種など）だけに使う版（catalog の "exe"）
 SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
@@ -42,7 +44,10 @@ SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
                   "v0.18.1": REPO / "models/src/speechcpp-bin-0181/speech.exe",
                   "v0.19.0": REPO / "models/src/speechcpp-bin-0190/speech.exe",
                   "v0.20.0": REPO / "models/src/speechcpp-bin-0200/speech.exe"}
-AUDIOCPP_EXE = REPO / "models/src/audio.cpp/build/windows-cuda-release/bin/audiocpp_server.exe"
+# 既定は v0.9.9。前の版は、環境変数 AUDIOCPP_VERSION で選んで比べるときだけ使う
+_AUDIOCPP = "build/windows-cuda-release/bin/audiocpp_server.exe"
+AUDIOCPP_EXES = {"cfc30b04": REPO / "models/src/audio.cpp" / _AUDIOCPP, "v0.9.9": REPO / "models/src/audiocpp-099" / _AUDIOCPP}
+AUDIOCPP_EXE = AUDIOCPP_EXES[os.environ.get("AUDIOCPP_VERSION") or "v0.9.9"]
 CRISPASR_CACHE = REPO / "models/crispasr"
 SPEECHCPP_MODELS = REPO / "models/speechcpp"
 AUDIOCPP_MODELS = REPO / "models/audiocpp"

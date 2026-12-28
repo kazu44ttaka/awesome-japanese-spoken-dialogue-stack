@@ -32,14 +32,20 @@
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 69 ms（DeNA の対話版は 42 ms）<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：102 ms<br>TinyASR ja（tinyasr・CPU だけ・GPL-3.0）：真のストリーミングで 87 ms、会話は苦手 |
 | 真のストリーミングで正確に認識 | Haas-ja v1.5（公式の ONNX・CPU）：会話の CER 0.090、音素から文字まで 約 1 秒<br>Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：0.097、約 0.6 秒 |
-| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 51 ms<br>Supertonic 3（audio.cpp）：103 ms<br>Style-Bert-VITS2：112 ms |
-| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 103 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.03、最初の声まで 119 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
-| CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
-| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 119 ms |
+| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 51 ms<br>Kitten TTS 2 Mini（kittenml）：71 ms<br>Supertonic 3（audio.cpp）：79 ms<br>Style-Bert-VITS2：112 ms |
+| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 79 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：3.99、最初の声まで 120 ms<br>Kitten TTS 2 Mini（kittenml）：3.90、1 文 71 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
+| CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>mame-tts（Node.js・1 スレッド）：最初の声まで 7 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pokka Mini（pokka-tts）：最初の声まで 31 ms、声も真似られる<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 120 ms<br>Pokka Mini（pokka-tts・WebGPU）：1 文 122 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 28 ms（まれに音声が止まらなくなる）<br>Irodori-TTS v5 Small（speech.cpp）：684 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-28**
+- TTS：Kitten TTS 2 Mini・Pokka 1.0 / Mini・Hojo-TTS-Light-V2-ja・mame-tts・kome-tts・KotoLite を追加
+- ASR：parakeet-ctc-0.6b-ja-far-field（SONATSUKI・離れたマイク向け）を追加
+- 実行系：audio.cpp 0.9.9 と CrispASR 0.8.61 に上げて測り直し。audio.cpp は Supertonic 3 が 103 → 79 ms、Fish Audio S2 Pro が 2.1 → 1.7 秒。CrispASR は CPU の Whisper large-v3-turbo が 10.5 → 6.9 秒
+- 結果の表に、測ったときの実行系の版を付けた
 
 **2026-12-27**
 - 全部の速さ（GPU・CPU・ストリーミング）を同じ条件で測り直し。GPU はクロックを固定したので、重いモデルは前より 1〜4 割遅い値になった
@@ -121,17 +127,17 @@
 
 | モデル | 会話 CER | 読み上げ CER | GPU ms | CPU ms | 音素→文字 ms | ストリーミング | 商用 | ひとこと |
 |---|---:|---:|---:|---:|---:|---|---|---|
-| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 177 | 721 | 163 | △ | 可 | 会話・読み上げとも最上位級 |
+| [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | **0.086** | **0.011** | 186 | 734 | 163 | △ | 可 | 会話・読み上げとも最上位級 |
 | [Qwen3-ASR (1.7B / 0.6B)](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 0.087 | 0.027 | 195 | 1774 | 180 | △ | 可 | 会話に強い。放送の音声では崩れる |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 0.087 | 0.024 | 54 | 72 | 121 | △ | 可 | CPU でも速く、会話に強い |
 | [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 46 | 115 | 151 | △ | 可 | v1.0 と同じ速さで、会話に強くなった |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 41 | 262 | 151 | △ | 不可 | 速くて会話に強い。句読点なし |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 662 | 1748 | 512 | △ | 可 | どの評価データでも上位。GPU でも遅め |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1423 | 772 | 566 | ○ | 可 | 真のストリーミングで会話に強い |
-| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 108 | 207 | 135 | △ | 可 | Cohere Transcribe 2 の小型版 |
+| [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 113 | 210 | 135 | △ | 可 | Cohere Transcribe 2 の小型版 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 47 | 164 | 69 | △ | 可 | 話している途中の文字が早く出る |
 | [Haas-ja v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 0.123 | 0.019 | 44 | 310 | 102 | △ | 可 | 速く、読み上げに強い |
-| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 234 | 5644 | 251 | △ | 可 | 比較の基準 |
+| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | 0.141 | 0.021 | 223 | 5644 | 251 | △ | 可 | 比較の基準 |
 | [ReazonSpeech k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 0.142 | 0.033 | 64 | 80 | 150 | △ | 可 | CPU で速く、放送の音声に強い |
 
 - **CER**：読みに直した文字誤り率。小さいほどよい。「会話」は 2 人の自由会話、「読み上げ」は FLEURS
@@ -146,16 +152,19 @@
 
 | モデル | 1 文 ms | 最初の声 ms | 読みの CER | 自然さ（UTMOS） | 商用 | ひとこと |
 |---|---:|---:|---:|---:|---|---|
-| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **23** | **21 ＊** | 0.006 | 2.75 | 可 | CPU だけで 1 文 23 ms。自然さは低め |
+| [chibi-tts](https://huggingface.co/simulacra-inc/chibi-tts) | **23** | 21 ＊ | 0.006 | 2.75 | 可 | CPU だけで 1 文 23 ms。自然さは低め |
 | [VOICEVOX](https://github.com/VOICEVOX/voicevox_engine) | 51 | 46 ＊ | 0.008 | 2.76 | 声・モデルごと | GPU で最も速く、読みも正確 |
-| [Supertonic3](https://github.com/supertone-inc/supertonic) | 103 | 79 | 0.032 | **4.15** | 可 | 自然さの推定値が最も高い |
+| [Kitten TTS 2 Mini](https://huggingface.co/KittenML/kitten-tts-2-mini) | 71 | 66 ＊ | 0.027 | 3.90 | 可 | GPU で速く自然。声は付属の 5 つ |
+| [mame-tts](https://github.com/shunmoridev/mame-tts) | 74 | **7** | 0.006 | 2.45 | 可 | CPU 1 スレッドで最初の声まで 7 ms |
+| [Supertonic3](https://github.com/supertone-inc/supertonic) | 79 | 63 | 0.032 | **4.15** | 可 | 自然さの推定値が最も高い |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | 112 | 106 ＊ | 0.015 | 2.56 | 声・モデルごと | 速く正確。声は学習したモデルごと |
+| [Pokka 1.0 / Pokka Mini](https://huggingface.co/bgub/pokka-mini) | 141 | 23 | 0.011 | 3.12 | 可 | CPU だけでも最初の声が速い。クローンもできる |
 | [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | 146 | 80 | 0.009 | 3.86 | 可 | 速くて自然。声は録音でも文章でも指定 |
-| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 260 | **21** | 0.016 | 3.53 | 不可 | CPU だけで 21 ms で声が出る |
+| [Phonon 40M ja](https://huggingface.co/gradium/phonon-40m-ja) | 260 | 21 | 0.016 | 3.53 | 不可 | CPU だけで 21 ms で声が出る |
 | [AivisSpeech](https://github.com/Aivis-Project/AivisSpeech-Engine) | 364 | 359 ＊ | 0.008 | 3.93 | 声・モデルごと | 導入が楽で、声が自然 |
 | [CosyVoice3 0.5B](https://github.com/FunAudioLLM/CosyVoice) | 555 | 485 | 0.047 | 3.87 | 可 | クローン。日本語はカタカナで渡す |
 | [Pocket TTS ja](https://huggingface.co/takuma104/pocket-tts-ja-cc) | 606 | 40 | 0.009 | 3.37 | 可 | CPU だけで動く（時間も CPU の値） |
-| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 643 | 119 | 0.017 | 4.03 | 可 | クローンも、文章での声の指定もできる |
+| [Qwen3-TTS (0.6B / 1.7B)](https://github.com/QwenLM/Qwen3-TTS) | 656 | 120 | 0.008 | 3.99 | 可 | クローンも、文章での声の指定もできる |
 | [Irodori-TTS v5 Small](https://huggingface.co/Aratako/Irodori-TTS-v5-Small) | 833 | 684 | 0.009 | 3.16 | 可 | 声と話し方を文章とタグで指定 |
 | [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) | 983 | 219 | 0.027 | 3.62 | 可 | 5 秒の参照音声でクローン |
 

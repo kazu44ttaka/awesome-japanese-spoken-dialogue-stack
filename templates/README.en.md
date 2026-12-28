@@ -31,14 +31,20 @@ Models nearer the top left are both faster and better.
 | Casual conversation | Cohere Transcribe 2 (CrispASR): conversation CER 0.086<br>Kanaria v1.0 (sherpa-onnx): 0.087<br>Qwen3-ASR 1.7B (speech.cpp): 0.087 |
 | Text while the user speaks | Parakeet TDT-CTC 0.6B ja (speech.cpp, pseudo-streaming): 69 ms from phoneme to text (42 ms for DeNA's dialogue version)<br>Haas-ja v1.0 (speech.cpp, pseudo-streaming): 102 ms<br>TinyASR ja (tinyasr, CPU only, GPL-3.0): 87 ms with true streaming, weak on conversation |
 | Accurate true-streaming ASR | Haas-ja v1.5 (official ONNX, CPU): conversation CER 0.090, ~1 s from phoneme to text<br>Nemotron 3.5 ASR Streaming Japanese, Parakeet (sherpa-onnx): 0.097, ~0.6 s |
-| Fast TTS on GPU | VOICEVOX (voicevox_core): 51 ms per sentence<br>Supertonic 3 (audio.cpp): 103 ms<br>Style-Bert-VITS2: 112 ms |
-| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.15, 103 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 4.03, 119 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.86, 146 ms per sentence |
-| TTS on CPU only | Koyori-TTS 2.0 (koyori-tts, 1 thread): 23 ms per sentence, low estimated naturalness<br>chibi-tts (PyTorch): 23 ms per sentence, fairly low estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 21 ms to first audio<br>Pocket TTS ja (pocket-tts): 40 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (irodori-cpu, w768 decoder): 140 ms per sentence, natural, with voice cloning<br>VOICEVOX (voicevox_core): ~460 ms per sentence |
-| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 80 ms to first audio, 146 ms per sentence; 140 ms on CPU alone with irodori-cpu<br>Qwen3-TTS 1.7B (audio.cpp): 119 ms to first audio |
+| Fast TTS on GPU | VOICEVOX (voicevox_core): 51 ms per sentence<br>Kitten TTS 2 Mini (kittenml): 71 ms<br>Supertonic 3 (audio.cpp): 79 ms<br>Style-Bert-VITS2: 112 ms |
+| Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.15, 79 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 3.99, 120 ms to first audio<br>Kitten TTS 2 Mini (kittenml): 3.90, 71 ms per sentence<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.86, 146 ms per sentence |
+| TTS on CPU only | Koyori-TTS 2.0 (koyori-tts, 1 thread): 23 ms per sentence, low estimated naturalness<br>chibi-tts (PyTorch): 23 ms per sentence, fairly low estimated naturalness<br>mame-tts (Node.js, 1 thread): 7 ms to first audio, fairly low estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 21 ms to first audio<br>Pokka Mini (pokka-tts): 31 ms to first audio, can clone voices<br>Pocket TTS ja (pocket-tts): 40 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (irodori-cpu, w768 decoder): 140 ms per sentence, natural, with voice cloning<br>VOICEVOX (voicevox_core): ~460 ms per sentence |
+| Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 80 ms to first audio, 146 ms per sentence; 140 ms on CPU alone with irodori-cpu<br>Qwen3-TTS 1.7B (audio.cpp): 120 ms to first audio<br>Pokka Mini (pokka-tts, WebGPU): 122 ms per sentence |
 | Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 28 ms to first audio (occasionally runs on)<br>Irodori-TTS v5 Small (speech.cpp): 684 ms |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2026-12-28**
+- TTS: added Kitten TTS 2 Mini, Pokka 1.0 / Mini, Hojo-TTS-Light-V2-ja, mame-tts, kome-tts and KotoLite
+- ASR: added parakeet-ctc-0.6b-ja-far-field (SONATSUKI, for distant microphones)
+- Runtimes: re-measured with audio.cpp 0.9.9 and CrispASR 0.8.61. With audio.cpp, Supertonic 3 went from 103 to 79 ms and Fish Audio S2 Pro from 2.1 to 1.7 s. With CrispASR, Whisper large-v3-turbo on CPU went from 10.5 to 6.9 s
+- Result tables now show the runtime version each value was measured with
 
 **2026-12-27**
 - Re-measured every speed (GPU, CPU, streaming) under the same conditions. GPU clocks are now locked, so heavy models read 10-40% slower than before

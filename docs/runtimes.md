@@ -4,8 +4,8 @@ Python を使わずに動く ggml 系の 3 つの実行系を、このリポジ�
 
 | 実行系 | 版 | 入れ方 | GPU | 置き場所 |
 |---|---|---|---|---|
-| [CrispASR](https://github.com/CrispStrobe/CrispASR) | v0.8.60（一部は v0.8.54） | 配布のビルド済み（CUDA 12） | CUDA | `models/src/crispasr-bin/` |
-| [audio.cpp](https://github.com/0xShug0/audio.cpp) | `cfc30b04`（2026-11-16） | ソースからビルド（CUDA 12.8） | CUDA | `models/src/audio.cpp/` |
+| [CrispASR](https://github.com/CrispStrobe/CrispASR) | v0.8.61 | 配布のビルド済み（CUDA 12） | CUDA | `models/src/crispasr-bin-0861/` |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) | v0.9.9 | ソースからビルド（CUDA 12.8） | CUDA | `models/src/audiocpp-099/` |
 | [speech.cpp](https://github.com/nyosegawa/speech.cpp) | v0.11.0 | 配布のビルド済み（Vulkan） | Vulkan（Windows に CUDA 版は無い） | `models/src/speechcpp-bin/` |
 
 確かめた環境は [benchmarks/README.md](../benchmarks/README.md) の PC（Windows 11・RTX 5070 Ti Laptop・CUDA 12.8・Visual Studio 2022）です。
@@ -15,9 +15,9 @@ Python を使わずに動く ggml 系の 3 つの実行系を、このリポジ�
 ### CrispASR
 
 ```bash
-mkdir -p models/src/crispasr-bin && cd models/src/crispasr-bin
-curl -L -o crispasr-cuda.zip https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.54/crispasr-windows-x86_64-cuda.zip
-sha256sum crispasr-cuda.zip   # 9506a83dabedd9e702922f01aefc18c63c4c6ac4aa8002a73e89d23939446ef4
+mkdir -p models/src/crispasr-bin-0861 && cd models/src/crispasr-bin-0861
+curl -L -o crispasr-cuda.zip https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.61/crispasr-windows-x86_64-cuda.zip
+sha256sum crispasr-cuda.zip   # 4c12cfab5e9cd416c0a122fcee177cd4d955c30ab48f86af5b49923a8ae2d363
 unzip crispasr-cuda.zip       # → crispasr-windows-x86_64-cuda/crispasr.exe
 crispasr-windows-x86_64-cuda/crispasr.exe --diagnostics   # cuda archs に 120-real（RTX 50 系）があること
 ```
@@ -26,7 +26,7 @@ crispasr-windows-x86_64-cuda/crispasr.exe --diagnostics   # cuda archs に 120-r
 - `parakeet-ja`・`parakeet-ctc-1.1b-ja`・`qwen3-ja-anime` は登録表の別名で、`--backend` には使えない。`--backend parakeet` / `fastconformer-ctc` / `qwen3-1.7b` にして `-m` でファイルを渡す
 - ライセンスへの同意が要るモデルがある：Fun-ASR・SenseVoice は `--accept-license funasr-v1.1`、OmniVoice は `omnivoice-terms`、Supertonic 3 は `openrail-m`（測定では同意して使っている）
 - CPU で動かすときは `-ng`。`fastconformer-ctc` は `-ng` を無視して GPU で動くので、環境変数 `CUDA_VISIBLE_DEVICES=-1` も付ける
-- v0.8.60 は `models/src/crispasr-bin-0860/` に別に入れ、0.8.55 以降の変更で値が変わる ASR（Cohere 系 4 種・Qwen3-ASR 0.6B と 1.7B ja-anime・Fun-ASR-Nano・Haas-ja・ReazonSpeech NeMo v2・Parakeet TDT-CTC）に使っている（`runtimes/catalog.py` の `"exe"`。`crispasr-windows-x86_64-cuda.zip` の sha256 e5f728c0238c8b89b798954d4ed14461f3f56d1ce13228c45c421477a6a1bd30）。ほかの ASR と TTS は v0.8.54 のまま。環境変数 `CRISPASR_VERSION=v0.8.54` で版を切り替えて比べられる
+- どのモデルも v0.8.61 で動かす。GPU で動かす TTS の一部には、v0.8.54 で測った値が残っている（[版ごとの値](../benchmarks/README.md#実行系の版)）。前の版を `models/src/crispasr-bin/`（v0.8.54）・`crispasr-bin-0857/`・`crispasr-bin-0860/` に置き、環境変数 `CRISPASR_VERSION=v0.8.60` のように指定すると、同じ条件で比べられる
 - LLM 系の TTS の温度（`-tp`）の既定は 0。MioTTS 0.6B はこのままだと止まらない文が出るので、0.8 を渡す
 
 ### audio.cpp
@@ -34,8 +34,8 @@ crispasr-windows-x86_64-cuda/crispasr.exe --diagnostics   # cuda archs に 120-r
 ソースから CUDA 版のサーバーをビルドします。Visual Studio 2022（C++）と CUDA 12 以降が要ります。
 
 ```powershell
-git clone https://github.com/0xShug0/audio.cpp models/src/audio.cpp
-cd models/src/audio.cpp
+git clone --branch v0.9.9 https://github.com/0xShug0/audio.cpp models/src/audiocpp-099
+cd models/src/audiocpp-099
 # CUDA 11.8 も入っている PC では既定でそちらを拾って止まるので、12.8 を指す
 $env:CUDA_PATH = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8"
 $env:PATH = "$env:CUDA_PATH\bin;$env:PATH"
@@ -48,6 +48,8 @@ $env:PATH = "$env:CUDA_PATH\bin;$env:PATH"
 - サーバーの設定の `models` に、モデルごとに `id`・`family`・`path`・`task`・`mode` を書く。MioTTS 1.7B は `session_options` の `miotts.codec_model_path` にコーデック（`miocodec_q8_0`）の場所が要る
 - 声のクローンは、リクエストに `voice_ref`（WAV のパス）と、要るモデルでは `reference_text` を付ける
 - Nemotron Streaming の言語は `ja` ではなく `ja-JP`
+- 前に使っていた `cfc30b04`（2026-11-16）を `models/src/audio.cpp/` に置き、環境変数 `AUDIOCPP_VERSION=cfc30b04` を付けると、同じ条件で比べられる
+- Kitten TTS 2 Mini は 0.9.9 で動くが、日本語は読み（音素）を外で作って渡す必要があるので、測っていない
 
 ### speech.cpp
 
@@ -102,6 +104,18 @@ npm install --prefix models/src/chibi-runtime --ignore-scripts chibi-runtime@0.1
 
 - 重みは `models/chibi/` に、測った版に固定して取る（`runtimes/chibi.py`）。読み込むときに、パッケージが大きさと SHA-256 を照合する
 - アプリと測定は、Node.js の子プロセス（`runtimes/chibi_worker.mjs`）と標準入出力でやり取りする
+
+### mame-tts と kome-tts
+
+chibi-tts をもとにした、さらに小さい TTS（どちらも非公式の派生・Apache-2.0）。JavaScript と WebAssembly だけで動き、重みもリポジトリに入っている。Node.js 20.12 以降があれば、clone するだけで使える（`runtimes/js_tts.py`）。
+
+```bash
+git clone https://github.com/shunmoridev/mame-tts models/src/mame-tts    # f44c29d2 で確かめた
+git clone https://github.com/satoru-net/kome-tts models/src/kome-tts     # 244108d8 で確かめた
+```
+
+- kome-tts は、Windows の辞書で読むネイティブ版もあるが、ビルドに macOS が要るので使っていない。測ったのは `standalone/`（辞書内蔵版。読みは mame-tts と同じ部品）
+- kome-tts の辞書内蔵版に付いている声は最小版（16 KB）。`kome-tts` の構成では、いちばん大きい声（`ios/App/Data/voice.lzma`・59 KB）に替えている
 
 ### TinyASR
 
@@ -185,6 +199,20 @@ uv venv .venv-phonon --python 3.11 && uv pip install --python .venv-phonon/Scrip
 # Koyori-TTS 2.0（公式の koyori-tts。CPU。Large と Lite でパッケージは同じ。重みは初回に取る）
 uv venv .venv-koyori --python 3.12
 uv pip install --python .venv-koyori/Scripts/python.exe soundfile psutil "koyori-tts @ https://huggingface.co/yossy79/Koyori-TTS-Large/resolve/9f80654b5a17678cd4b09d59ffe369ed1485f114/python/koyori_tts-2.0.1-py3-none-win_amd64.whl"
+# Kitten TTS 2 と 2 Mini（kittenml。日本語の読みに pyopenjtalk-plus などが要る）
+uv venv .venv-kitten --python 3.11 && uv pip install --python .venv-kitten/Scripts/python.exe $T
+uv pip install --python .venv-kitten/Scripts/python.exe kittenml soundfile psutil pyopenjtalk-plus fugashi unidic-lite jaconv mojimoji
+# Pokka 1.0・Pokka Mini（公式の pokka-tts。Rust。CPU と WebGPU。Python 3.12 以降）
+uv venv .venv-pokka --python 3.12 && uv pip install --python .venv-pokka/Scripts/python.exe "pokka-tts[cjk]==1.0.6" soundfile psutil
+# Hojo-TTS-Light-V2-ja（有志の日本語版。GPU は PyTorch、CPU は ONNX。torch 2.7.1 の CUDA 12.8 版で動いた）
+git clone -b dev/japanese-adaptation https://github.com/ayutaz/Hojo-TTS-Light-V2 models/src/hojo-tts-ja   # d0ebd0ab で確かめた
+uv venv .venv-hojo --python 3.12
+uv pip install --python .venv-hojo/Scripts/python.exe torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv-hojo/Scripts/python.exe "models/src/hojo-tts-ja[jp,eval]"
+# KotoLite（公式のコードは clone して読み込む。pyopenjtalk は、元の Style-Bert-VITS2 と同じ pyopenjtalk-dict。pyopenjtalk-plus では「！」で止まる）
+git clone https://github.com/Untitled-Story/KotoLite models/src/KotoLite   # bc5c9fca で確かめた
+uv venv .venv-kotolite --python 3.11
+uv pip install --python .venv-kotolite/Scripts/python.exe "numpy<2" onnxruntime pyopenjtalk-dict==0.3.4.dev2 "setuptools<81" num2words soundfile psutil huggingface_hub
 # Pocket TTS ja（pocket-tts 3.3 以降。CPU で動くので PyTorch は PyPI の CPU 版のまま）
 uv venv .venv-pocket --python 3.11 && uv pip install --python .venv-pocket/Scripts/python.exe "pocket-tts>=3.3" soundfile psutil
 # Ming-3.0-tts 0.5B（requirements.txt の torch 2.6 は RTX 50 系で動かないので 2.8 の CUDA 12.8 版にする。pynini は入れない）
@@ -210,5 +238,5 @@ uv pip install --python .venv-ming/Scripts/python.exe transformers==4.46.3 token
 - **CrispASR の CLI** に NeMo 系で 20 秒ほどより長い音声を渡すと、自動で VAD を入れ、そのモデルを `~/.cache/crispasr/` に取ってくる（サーバーでは起きない）
 - **CrispASR の Realtime の Qwen3-ASR** は、途中まで文字を送ったあと確定の文字（`completed`）を返さず、接続を開いたまま止まることがある（timing100 の 34 発話中 16 発話。同じ発話で再現する）。サーバーの処理（`examples/server/realtime_server.cpp`）が例外を `catch (...) {}` で記録せずに捨てるので、そこで止まっているとみられる（中身は確かめていない）
 - **CrispASR の Realtime の WebSocket** は、0.8.54 では HTTP と同じ番号で `0.0.0.0` に開く。HTTP は `127.0.0.1` に開くので、`127.0.0.1` へつなぐと 404 になる。`127.0.0.2` へつなぐと WebSocket に届く
-- **CrispASR の Fun-ASR-MLT-Nano** は、GPU では文字化けした文が混ざり、途中で落ちることがある（0.8.60 でも）。CPU では動く。Fun-ASR-Nano は 0.8.60 の GPU で timing100 の 100 発話を落ちずに認識した
+- **CrispASR の Fun-ASR-MLT-Nano** は、GPU では文字化けした文が混ざり、途中で落ちることがあった（0.8.54・0.8.60）。0.8.61 では落ちなくなったが、100 発話中 5 発話で、文の途中が「。。」に化けた。CPU では正しく動く。Fun-ASR-Nano は 0.8.60 の GPU で timing100 の 100 発話を落ちずに認識した
 - **speech.cpp の Vulkan** は、初回に GPU のシェーダーを作るので遅い（Haas-ja で 1 回目 13 秒、2 回目から 98 ms）。新しい長さの音声でも作り直すので、測る前に測る発話をすべて 1 回通しておく

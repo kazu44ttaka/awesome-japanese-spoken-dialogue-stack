@@ -58,6 +58,15 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("kokoro", "Kokoro 82M（比較用・日本語は崩れやすい）", "pip install kokoro \"misaki[ja]\""),
     BackendInfo("zonos3", "ZONOS3-Mini（C++ サーバー・GPU）", "zonos3-server をビルドし、GGUF を置く（apps/README.md）"),
     BackendInfo("kitten", "Kitten TTS 2（別の環境）", "pip install kittenml（別の環境 .venv-kitten）。商用は登録が要る"),
+    BackendInfo("kitten-mini", "Kitten TTS 2 Mini（kittenml・ONNX int8・CPU・別の環境）", "kittenml を別の環境 .venv-kitten に入れる（docs/runtimes.md）。重みは初回に取る（83 MB）"),
+    BackendInfo("kitten-mini-gpu", "Kitten TTS 2 Mini（kittenml・PyTorch・GPU・別の環境）", "同じ環境。重みは初回に取る（327 MB）"),
+    BackendInfo("pokka-mini", "Pokka Mini（公式の pokka-tts・q8・CPU・ストリーミング・別の環境）", "pokka-tts[cjk] を別の環境 .venv-pokka に入れる（docs/runtimes.md）。重みは初回に取る（162 MB）"),
+    BackendInfo("pokka-mini-gpu", "Pokka Mini（公式の pokka-tts・q8・GPU（WebGPU）・ストリーミング・別の環境）", "同じ環境"),
+    BackendInfo("pokka", "Pokka 1.0（公式の pokka-tts・q8・CPU・ストリーミング・別の環境）", "同じ環境。重みは初回に取る（497 MB）"),
+    BackendInfo("pokka-gpu", "Pokka 1.0（公式の pokka-tts・q8・GPU（WebGPU）・ストリーミング・別の環境）", "同じ環境"),
+    BackendInfo("hojo-ja", "Hojo-TTS-Light-V2-ja（PyTorch・GPU・クローン・ストリーミング・別の環境）", "有志の日本語版。コードを clone し、別の環境 .venv-hojo に入れる（docs/runtimes.md）"),
+    BackendInfo("hojo-ja-4step", "Hojo-TTS-Light-V2-ja（PyTorch・GPU・拡散 4 回・音質優先・別の環境）", "同じ環境"),
+    BackendInfo("hojo-ja-cpu", "Hojo-TTS-Light-V2-ja（ONNX・CPU・クローン・ストリーミング・別の環境）", "同じ環境"),
     BackendInfo("lfm_audio", "LFM2.5-Audio-1.5B-JP（別の環境・GPU）", "pip install liquid-audio（別の環境 .venv-lfm）"),
     BackendInfo("pocket-tts-ja", "Pocket TTS ja 6 層（CC BY 版・CPU・ストリーミング・別の環境）",
                 "pocket-tts を別の環境 .venv-pocket に入れる。重みは初回に Hugging Face から取る（219 MB）"),
@@ -85,6 +94,10 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("koyori-lite", "Koyori-TTS Lite（公式の koyori-tts・CPU・別の環境）", "koyori-tts を別の環境 .venv-koyori に入れる（docs/runtimes.md）。重みは初回に取る"),
     BackendInfo("chibi-tts", "chibi-tts（PyTorch・CPU）", "chibi-tts と chibi-yomi を入れる（apps/README.md）。重みは初回に取る（60 MB）"),
     BackendInfo("chibi-tts-wasm", "chibi-tts（chibi-runtime・int4・CPU・Node.js）", "Node.js と chibi-runtime を入れる（docs/runtimes.md）。重みは初回に取る（10 MB）"),
+    BackendInfo("mame-tts", "mame-tts（JavaScript・CPU・ストリーミング・Node.js）", "Node.js と、clone した mame-tts（docs/runtimes.md）。重みは同梱（560 KB）"),
+    BackendInfo("kome-tts", "kome-tts（辞書内蔵版・WebAssembly・CPU・Node.js）", "Node.js と、clone した kome-tts（docs/runtimes.md）。重みは同梱（270 KB）"),
+    BackendInfo("kome-tts-min", "kome-tts の最小版 kome-min（辞書内蔵版・WebAssembly・CPU・Node.js）", "同じもの。声のモデルが 16 KB"),
+    BackendInfo("kotolite-f1", "KotoLite（ONNX・CPU・JVNV の F1 の声・別の環境）", "KotoLite を clone し、別の環境 .venv-kotolite に入れる（docs/runtimes.md）。重みは初回に取る（77 MB）"),
     BackendInfo("ming-3.0-tts", "Ming-3.0-tts 0.5B（PyTorch・クローン・別の環境）",
                 "公式リポジトリを clone し、別の環境 .venv-ming に入れる（apps/README.md）。参照音声は data/voices/default.wav"),
     BackendInfo("moss_nano", "MOSS-TTS-Nano 0.1B（別の環境）", "MOSS-TTS-Nano を clone して入れる（別の環境 .venv-nano）"),
@@ -1112,6 +1125,132 @@ class Kitten:
         return np.asarray(audio, dtype=np.float32).reshape(-1), int(self.model.sample_rate)
 
 
+class KittenMini:
+    """KittenML Kitten TTS 2 Mini（8,200 万パラメータ。Apache-2.0）。日本語の声が 5 つある。
+
+    設定: runtime（onnx / torch。onnx は CPU の int8）、threads。
+    """
+
+    REVISION = "8e89ae2a718ee4bb893c67d67657e520e6112faf"
+
+    def __init__(self, cfg: dict) -> None:
+        from huggingface_hub import snapshot_download
+        from kittenml import KittenTTS
+
+        torch_ = str(cfg.get("runtime", "onnx")) == "torch"
+        root = snapshot_download("KittenML/kitten-tts-2-mini", revision=self.REVISION,
+                                 allow_patterns=["*.json", "voices_ja.npz", "g2p/**", "*.safetensors" if torch_ else "kitten_tts_2_mini.onnx"])
+        if torch_:
+            self.model = KittenTTS(root, backend="torch", device=str(cfg.get("device", "cuda")))
+            return
+        self.model = KittenTTS(root, backend="onnx")
+        self.model.threads = int(cfg.get("threads", 8))  # 最初の合成で読み込むときに使われる
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(v, v) for v in self.model.available_voices["ja"]]
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        audio = self.model.generate(text, voice=voice or None, language="ja", speed=speed)
+        return np.asarray(audio, dtype=np.float32).reshape(-1), int(self.model.sample_rate)
+
+
+class PokkaTTS:
+    """Pokka 1.0 と Pokka Mini（bgub。Apache-2.0）。公式の実行系 pokka-tts（Rust）。
+
+    声は付属の ja-f・ja（CC BY 4.0）か、参照音声（ref）。設定: variant（mini / pokka）、backend（cpu / wgpu）、threads。
+    """
+
+    REVISION = "b446ce463298e0b45565b8885c6ab5d74b5e141e"
+
+    def __init__(self, cfg: dict) -> None:
+        os.environ["RAYON_NUM_THREADS"] = str(cfg.get("threads", 8))  # 読み込む前に決める
+        from pokka import PokkaTTS as Model
+
+        backend = str(cfg.get("backend", "cpu"))
+        self.tts = Model.from_pretrained("bgub/pokka", variant=str(cfg.get("variant", "mini")), backend=backend, revision=self.REVISION)
+        if self.tts.backend != backend:
+            raise RuntimeError(f"{backend} で動かせない（{self.tts.backend} になった）")
+        self.ref = None
+        self.can_stream = True
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("ja-f", "付属の女性の声"), ("ja", "付属の男性の声"), ("ref", "参照音声をクローン")]
+
+    def _voice(self, voice: str):
+        if voice != "ref":
+            return voice or "ja-f"
+        if self.ref is None:
+            self.ref = self.tts.encode_voice(str(_ref_wav("ref", 24000)))
+        return self.ref
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.tts.SAMPLE_RATE)
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        wav, _info = self.tts.generate(text, lang="ja", voice=self._voice(voice))
+        return np.asarray(wav, dtype=np.float32).reshape(-1), self.sample_rate
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        for a in self.tts.stream(text, lang="ja", voice=self._voice(voice)):
+            yield np.asarray(a, dtype=np.float32).reshape(-1)
+
+
+class HojoTTS:
+    """Hojo-TTS-Light-V2 を有志が日本語で追加学習したもの（ayousanz/Hojo-TTS-Light-V2-ja。Apache-2.0）。声は参照音声で決める。
+
+    文は Mecari で読みとアクセントの表記に直して渡す（モデルカードの手順）。
+    設定: repo_dir（clone した場所）、device（cuda は PyTorch、cpu は ONNX）、threads、
+    steps（拡散の回数。1・2・4。公式の既定は 1 だが、4 のほうがはっきりした声になる。ONNX は 1 だけ）。
+    """
+
+    REVISION = "92a90bf8e6ae95677e42eb6dd702908f63977f74"
+
+    def __init__(self, cfg: dict) -> None:
+        from huggingface_hub import snapshot_download
+
+        sys.path.insert(0, str(_path(cfg.get("repo_dir", "models/src/hojo-tts-ja"))))
+        from hojo_jp.text import to_synth_text
+
+        root = snapshot_download("ayousanz/Hojo-TTS-Light-V2-ja", revision=self.REVISION)
+        kw = {"model_dir": root, "reference_audio": str(_ref_wav("ref", 24000)), "stop_threshold": 0.3}  # 推奨の設定
+        if str(cfg.get("device", "cuda")) == "cuda":
+            from hojo_jp.eval.adapters import hojo_torch
+
+            self.synth = hojo_torch.create(device="cuda", diffusion_steps=int(cfg.get("steps", 1)), **kw)
+        else:
+            from hojo_jp.eval.adapters import hojo_onnx
+
+            self.synth = hojo_onnx.create(num_threads=int(cfg.get("threads", 8)), **kw)
+        self.to_text = to_synth_text
+        self.can_stream = True
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [("ref", "参照音声をクローン")]
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.synth.sample_rate)
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        out = self.synth(self.to_text(text))
+        for a in [out] if isinstance(out, np.ndarray) else out:
+            yield np.asarray(a, dtype=np.float32).reshape(-1)
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        parts = list(self.synthesize_stream(text))
+        return (np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)), self.sample_rate
+
+
 class LfmAudio:
     """Liquid AI LFM2.5-Audio-1.5B-JP の TTS（system に「Perform TTS in japanese.」）。声は選べない。"""
 
@@ -1312,6 +1451,86 @@ class ChibiTTS:
     def close(self) -> None:
         if self.node is not None:
             self.node.close()
+
+
+class JsTTS:
+    """JavaScript と WebAssembly の小さな TTS。mame-tts（声は yamato・mio・heart・michael）と、kome-tts の辞書内蔵版（mio だけ）。
+
+    どちらも Apache-2.0 で、chibi-tts から作った非公式の派生。設定: kind（mame / kome）、size（kome の声のモデル。full / min）。
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        from runtimes.js_tts import JsWorker
+
+        self.worker = JsWorker(str(cfg.get("kind", "mame")), str(cfg.get("size", "full")))
+        self.names, self.sample_rate = list(self.worker.info["voices"]), int(self.worker.info["rate"])
+        self.can_stream = cfg.get("kind", "mame") == "mame"
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(v, v) for v in self.names]
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        return self.worker.speak(text, voice or self.names[0], speed), self.sample_rate
+
+    def synthesize_stream(self, text: str, voice: str = "", speed: float = 1.0):
+        yield from self.worker.stream(text, voice or self.names[0], speed)
+
+    def close(self) -> None:
+        self.worker.close()
+
+
+class KotoLite:
+    """KotoLite（Style-Bert-VITS2 JP-Extra から BERT を外して小さくしたもの。コードは AGPL-3.0）。
+
+    声は、JVNV コーパスの F1 で作者が学習した ONNX（CC BY-SA 4.0）。前処理と設定は公式の webui/app.py と同じ。
+    設定: repo_dir（clone した場所）、threads。
+    """
+
+    REVISION = "7ece0852e6c4a99a37646174c9499d69ea490377"
+
+    def __init__(self, cfg: dict) -> None:
+        import importlib.util
+
+        import onnxruntime as ort
+        from huggingface_hub import snapshot_download
+
+        repo = _path(cfg.get("repo_dir", "models/src/KotoLite"))
+        sys.path.insert(0, str(repo / "kotolite" / "vendor" / "sbv2"))
+        spec = importlib.util.spec_from_file_location("kotolite_vocab", repo / "kotolite" / "vocab.py")  # kotolite 本体は torch が要る
+        self.vocab = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.vocab)
+        root = Path(snapshot_download("Untitled-Story/KotoLite-JVNV-F1-ONNX", revision=self.REVISION))
+        self.chars = self.vocab.load_char_vocab(root / "char_vocab.json")
+        self.styles = np.load(root / "F1_anchors.npy").astype(np.float32).reshape(-1, 256)
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads, opts.inter_op_num_threads = int(cfg.get("threads", 8)), 1
+        self.session = ort.InferenceSession(str(root / "F1_tiered.onnx"), sess_options=opts, providers=["CPUExecutionProvider"])
+
+    def available(self) -> bool:
+        return True
+
+    def voices(self) -> list[tuple[str, str]]:
+        return [(str(i), f"F1（スタイル {i}）") for i in range(len(self.styles))]
+
+    def synthesize(self, text: str, voice: str = "", speed: float = 1.0) -> tuple[np.ndarray, int]:
+        from style_bert_vits2.constants import Languages
+        from style_bert_vits2.nlp import clean_text, cleaned_text_to_sequence
+
+        norm, phones, tones, word2ph = clean_text(text, Languages.JP, use_jp_extra=True)
+        phones, tones, _ = cleaned_text_to_sequence(phones, tones, Languages.JP)
+        chars = self.vocab.expand_char_ids(norm, list(word2ph), self.chars, add_blank=True)
+        phones, tones = self.vocab.intersperse(phones, 0), self.vocab.intersperse(tones, 0)
+        i = int(voice or 0)
+        out = self.session.run(["audio"], {
+            "x": np.asarray([phones], dtype=np.int64), "x_lengths": np.asarray([len(phones)], dtype=np.int64),
+            "tone": np.asarray([tones], dtype=np.int64), "char_ids": np.asarray([chars], dtype=np.int64),
+            "sid": np.asarray([0], dtype=np.int64), "style_vec": self.styles[i:i + 1],
+            **{k: np.asarray([v], dtype=np.float32) for k, v in
+               {"sdp_ratio": 0.2, "noise_scale": 0.5, "noise_scale_w": 0.8, "length_scale": 1.0 / speed}.items()}})[0]
+        return np.clip(out.reshape(-1).astype(np.float32), -0.999, 0.999), 44100
 
 
 class KoyoriTTS:
@@ -1565,8 +1784,9 @@ def _program_files(*parts: str) -> list[Path]:
 _LOCAL = {"voicevox_core": "VoicevoxCore", "voicevox_core_v2": "VoicevoxCore", "irodori": "Irodori", "irodori-v5": "IrodoriV5", "irodori-v5-mf": "IrodoriV5", "irodori-v5-mf-fp32": "IrodoriV5", "irodori-v5-pdd2": "IrodoriV5", "irodori-v5-pdd4": "IrodoriV5", "irodori-v5-pdd2-dec768": "IrodoriV5", "irodori-v5-pdd2-dec384": "IrodoriV5", "irodori-cpu": "OpenAISpeech", "irodori-cpu-f32": "OpenAISpeech", "irodori-cpu-win": "OpenAISpeech", "irodori-cpu-win-f32": "OpenAISpeech", "irodori-cpu-win-fast": "OpenAISpeech", "irodori-cpu-win-pdd2": "OpenAISpeech", "irodori-cpu-win-pdd2-w768": "OpenAISpeech", "irodori-cpu-win-pdd2-w384": "OpenAISpeech", "irodori-cpu-win-pdd2-fast": "OpenAISpeech", "irodori-cpu-win-pdd4": "OpenAISpeech", "irodori-cpu-win-pdd4-w768": "OpenAISpeech", "irodori-cpu-win-pdd4-w384": "OpenAISpeech", "irodori-cpu-win-pdd4-fast": "OpenAISpeech", "supertonic": "Supertonic", "mio": "Mio",
           "supertonic_cpp": "SupertonicCpp",
           "qwen3_tts_cpp": "Qwen3TTSCpp", "qwen3-tts": "Qwen3TTS", "tsukasa": "Tsukasa", "kokoro": "Kokoro",
-          "zonos3": "Zonos3", "kitten": "Kitten", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
-          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "koyori-large": "KoyoriTTS", "koyori-lite": "KoyoriTTS", "chibi-tts": "ChibiTTS", "chibi-tts-wasm": "ChibiTTS", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
+          "zonos3": "Zonos3", "kitten": "Kitten", "kitten-mini": "KittenMini", "kitten-mini-gpu": "KittenMini", "pokka": "PokkaTTS", "pokka-gpu": "PokkaTTS", "pokka-mini": "PokkaTTS",
+          "pokka-mini-gpu": "PokkaTTS", "hojo-ja": "HojoTTS", "hojo-ja-4step": "HojoTTS", "hojo-ja-cpu": "HojoTTS", "lfm_audio": "LfmAudio", "moss_nano": "MossNano",
+          "pocket-tts-ja": "PocketTTS", "pocket-tts-ja-24l": "PocketTTS", "phonon-40m-ja": "Phonon", "koyori-large": "KoyoriTTS", "koyori-lite": "KoyoriTTS", "chibi-tts": "ChibiTTS", "chibi-tts-wasm": "ChibiTTS", "mame-tts": "JsTTS", "kome-tts": "JsTTS", "kome-tts-min": "JsTTS", "kotolite-f1": "KotoLite", "sarashina2.2-tts": "SarashinaTTS", "sarashina2.2-tts-gguf": "SarashinaTTS", "sarashina2.2-tts-gguf-q4": "SarashinaTTS", "ming-3.0-tts": "MingTTS3",
           # ggml の実行系と比べるための元の実装（PyTorch）。モデルは設定の model で選ぶ
           "qwen3-tts-0.6b-base": "Qwen3TTS", "qwen3-tts-0.6b-customvoice": "Qwen3TTS",
           "qwen3-tts-1.7b-base": "Qwen3TTS", "qwen3-tts-1.7b-customvoice": "Qwen3TTS", "omnivoice": "OmniVoiceTTS",
@@ -1587,6 +1807,10 @@ def create_local(name: str, cfg: dict):
         raise ValueError(f"unknown backend: {name}")
     if name == "chibi-tts-wasm":
         cfg = {**cfg, "runtime": "wasm"}
+    if name == "hojo-ja-4step":
+        cfg = {**cfg, "steps": 4}
+    if name.startswith("kome-tts"):
+        cfg = {**cfg, "kind": "kome", "size": "min" if name.endswith("-min") else "full"}
     return globals()[_LOCAL[name]](cfg)
 
 

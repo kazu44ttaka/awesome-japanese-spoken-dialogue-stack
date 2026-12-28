@@ -2,6 +2,28 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2026-12-28
+
+- TTS に 6 つのモデルを追加
+  - Kitten TTS 2 Mini：GPU で 1 文 71 ms、CPU で 436 ms、読みの CER 0.027、UTMOS 3.90
+  - Pokka 1.0 / Mini：Mini は CPU で最初の声まで 31 ms・1 文 160 ms、CER 0.011、UTMOS 3.12（声を真似ると 3.46）
+  - Hojo-TTS-Light-V2-ja：拡散を 4 回にすると GPU で最初の声まで 61 ms・1 文 376 ms、CER 0.011、UTMOS 3.52。公式の既定（1 回）は 1 文 240 ms だが、声がぼやけて UTMOS 1.32
+  - mame-tts：CPU 1 スレッドで最初の声まで 7 ms・1 文 74 ms、CER 0.006、UTMOS 2.45
+  - kome-tts：CPU 1 スレッドで 1 文 41 ms、CER 0.012、UTMOS 1.87
+  - KotoLite：CPU で 1 文 430 ms、CER 0.010、UTMOS 2.88
+- ASR に parakeet-ctc-0.6b-ja-far-field（SONATSUKI）を追加。CPU で 1 発話 169 ms、会話の CER 0.118（元の Parakeet と同じ）。離れたマイクの音での精度は測っていない
+- **audio.cpp を 0.9.9、CrispASR を 0.8.61 に上げて測り直した**（[版ごとの値](benchmarks/README.md#実行系の版)）
+  - audio.cpp で速くなったもの：Supertonic 3 が 103 → 79 ms、Fish Audio S2 Pro 2136 → 1685 ms、VoxCPM2 703 → 588 ms。遅い値になったもの：Qwen3-TTS 0.6B Base 591 → 625 ms、MioTTS 1.7B 916 → 974 ms
+  - audio.cpp の Haas-ja は 46 → 58 ms、Nemotron は 61 → 65 ms。前の版でも測るたびに同じくらいばらついたので、版による差ではない
+  - CrispASR で速くなったもの：CPU の Whisper large-v3-turbo 10.5 → 6.9 秒、anime-whisper 6.0 → 3.5 秒、Nemotron 1.5 → 1.2 秒。GPU の Moonshine tiny-ja 74 → 64 ms、anime-whisper 174 → 147 ms
+  - CrispASR で少し遅い値になったもの（5% ほど）：GPU の Cohere Transcribe 2 177 → 186 ms、Fun-ASR-Nano 131 → 137 ms
+  - CrispASR の Fun-ASR-MLT-Nano（GPU）は途中で落ちなくなったが、100 発話中 5 発話で文の途中が「。。」に化ける
+  - CrispASR の Fun-ASR-Nano は GPU で続けて使っても落ちなくなったので、アプリでも GPU で動かせるようにした
+  - 文字起こしが変わった 8 構成は、4 つの評価データの精度も測り直した。ほとんどは差が 0.005 以内。CrispASR の anime-whisper は会話の CER が 0.322 → 0.278 と良くなり、LFM2.5-Audio は 0.644 → 0.698 と悪くなった（どちらも元の実装より悪く、おすすめしていない）
+- TTS の読みの CER と UTMOS は、新しい版の音声で採点し直した。audio.cpp の Qwen3-TTS は、CustomVoice で 1 文、VoiceDesign で 2 文（100 文中）の音声が止まらず 20〜40 秒続いた
+- 結果の表に、測ったときの実行系の版を付けた。MOSS-TTS-Nano の一覧の値を、PyTorch から audio.cpp に替えた（1 文 2154 → 204 ms。読みの CER はどちらも 0.23〜0.24）
+- sherpa-onnx 2.0.4 は、数モデルで 2.0.1 と速さも文字起こしも同じだったので、2.0.1 の値のまま
+
 ## 2026-12-27
 
 - **GPU の速さを、クロックを固定して測り直した**（コア 1995 MHz・メモリ 11001 MHz。[条件](benchmarks/README.md#gpu-のクロックの固定)）。前は固定していなかったので、測った時期や負荷のかけ方で値が変わっていた。TTS は 20 文 → 100 文に増やした（重いモデルは 20 文のまま）

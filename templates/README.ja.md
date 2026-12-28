@@ -31,14 +31,20 @@
 | くだけた会話を認識 | Cohere Transcribe 2（CrispASR）：会話の CER 0.086<br>Kanaria v1.0（sherpa-onnx）：0.087<br>Qwen3-ASR 1.7B（speech.cpp）：0.087 |
 | 話している途中から文字を出す | Parakeet TDT-CTC 0.6B ja（speech.cpp・疑似ストリーミング）：音素から文字まで 69 ms（DeNA の対話版は 42 ms）<br>Haas-ja v1.0（speech.cpp・疑似ストリーミング）：102 ms<br>TinyASR ja（tinyasr・CPU だけ・GPL-3.0）：真のストリーミングで 87 ms、会話は苦手 |
 | 真のストリーミングで正確に認識 | Haas-ja v1.5（公式の ONNX・CPU）：会話の CER 0.090、音素から文字まで 約 1 秒<br>Nemotron 3.5 ASR Streaming Japanese・Parakeet（sherpa-onnx）：0.097、約 0.6 秒 |
-| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 51 ms<br>Supertonic 3（audio.cpp）：103 ms<br>Style-Bert-VITS2：112 ms |
-| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 103 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：4.03、最初の声まで 119 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
-| CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
-| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 119 ms |
+| GPU で速く読み上げ | VOICEVOX（voicevox_core）：1 文 51 ms<br>Kitten TTS 2 Mini（kittenml）：71 ms<br>Supertonic 3（audio.cpp）：79 ms<br>Style-Bert-VITS2：112 ms |
+| GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 79 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：3.99、最初の声まで 120 ms<br>Kitten TTS 2 Mini（kittenml）：3.90、1 文 71 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
+| CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>mame-tts（Node.js・1 スレッド）：最初の声まで 7 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pokka Mini（pokka-tts）：最初の声まで 31 ms、声も真似られる<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
+| 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 120 ms<br>Pokka Mini（pokka-tts・WebGPU）：1 文 122 ms |
 | 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 28 ms（まれに音声が止まらなくなる）<br>Irodori-TTS v5 Small（speech.cpp）：684 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2026-12-28**
+- TTS：Kitten TTS 2 Mini・Pokka 1.0 / Mini・Hojo-TTS-Light-V2-ja・mame-tts・kome-tts・KotoLite を追加
+- ASR：parakeet-ctc-0.6b-ja-far-field（SONATSUKI・離れたマイク向け）を追加
+- 実行系：audio.cpp 0.9.9 と CrispASR 0.8.61 に上げて測り直し。audio.cpp は Supertonic 3 が 103 → 79 ms、Fish Audio S2 Pro が 2.1 → 1.7 秒。CrispASR は CPU の Whisper large-v3-turbo が 10.5 → 6.9 秒
+- 結果の表に、測ったときの実行系の版を付けた
 
 **2026-12-27**
 - 全部の速さ（GPU・CPU・ストリーミング）を同じ条件で測り直し。GPU はクロックを固定したので、重いモデルは前より 1〜4 割遅い値になった
