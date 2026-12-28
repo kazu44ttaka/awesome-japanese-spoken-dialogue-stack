@@ -198,7 +198,7 @@ ASR は会話の CER、TTS は 1 文の時間の短い順です。**†** はそ
 | [Supertonic3](https://github.com/supertone-inc/supertonic) | Supertone | 多言語 | ONNX（C++ / C# / Go / Rust / Node など）, audio.cpp, CrispASR | 99M | コード MIT・モデル OpenRAIL-M | 可 |
 | [Style-Bert-VITS2](https://github.com/litagin02/Style-Bert-VITS2) | litagin02 | 専用 | PyTorch, ONNX（AivisSpeech） | モデルごと（JP-Extra 約 250 MB + BERT） | コード AGPL-3.0 / 声はモデルごと（例の JVNV の声は CC-BY-SA-4.0） | 声・モデルごと |
 | [Pokka 1.0 / Pokka Mini](https://huggingface.co/bgub/pokka-mini) | bgub | 多言語 | pokka-tts（公式・Rust・CPU・WebGPU・ブラウザ） | 421M（q8 497 MB）/ 120M（q8 162 MB） | Apache-2.0（付属の声は CC-BY-4.0） | 可 |
-| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | DeNA | 専用 | speech.cpp 0.19.0 以降（GGUF）, PyTorch（v5 のコード） | 1.19B（speech.cpp の Q8_0 1.76 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
+| [Irodori-TTS v5 Small PDD（4-step / 2-step）](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step) | DeNA | 専用 | speech.cpp 0.19.0 以降（GGUF）, PyTorch（v5 のコード）, irodori-cpu（CPU） | 1.19B（speech.cpp の Q8_0 1.76 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
 | [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) | OpenMOSS | 多言語 | PyTorch, ONNX, audio.cpp | 0.1B | Apache-2.0 | 可 |
 | [Irodori-TTS v5 Small MF](https://huggingface.co/Aratako/Irodori-TTS-v5-Small-MF) | Aratako | 専用 | PyTorch（v5 のコード）, speech.cpp 0.16.0（GGUF）, irodori-cpu（CPU） | 1.19B（speech.cpp の Q8_0 1.65 GB） | MIT（なりすましなどの禁止事項つき） | 可 |
 | [ZONOS3-Mini](https://github.com/Zyphra/ZONOS3-Mini) | Zyphra | 多言語 | ggml（C++ サーバー）, audio.cpp, PyTorch | GGUF 一式 約 1.2 GB | コード MIT・重み Apache-2.0 | 可 |
