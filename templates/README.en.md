@@ -45,6 +45,7 @@ Models nearer the top left are both faster and better.
 - ASR: added parakeet-ctc-0.6b-ja-far-field (SONATSUKI, for distant microphones)
 - Runtimes: re-measured with audio.cpp 0.9.9 and CrispASR 0.8.61. With audio.cpp, Supertonic 3 went from 103 to 79 ms and Fish Audio S2 Pro from 2.1 to 1.7 s. With CrispASR, Whisper large-v3-turbo on CPU went from 10.5 to 6.9 s
 - Result tables now show the runtime version each value was measured with
+- Filled gaps in the lists: LFM2.5-Audio as ASR, missing runtimes for Kanaria and Irodori PDD, and memory and load times for ReazonSpeech k2-v2 and others
 
 **2026-12-27**
 - Re-measured every speed (GPU, CPU, streaming) under the same conditions. GPU clocks are now locked, so heavy models read 10-40% slower than before
@@ -129,7 +130,7 @@ Main models, sorted by conversation CER. **[All models and all four test sets �
 - **CER**: character error rate on katakana readings; lower is better. "Conversation" is free two-person talk, "read speech" is FLEURS
 - **ms**: time to recognise one utterance (8.5 s on average), on the fastest runtime without an accuracy loss. GPU values are measured with locked clocks, so everyday use without the lock can be faster ([details](benchmarks/README.md#gpu-のクロックの固定), in Japanese)
 - **Phoneme→text**: median time from the end of a phoneme until its text appears while the user is still speaking, with the method in the next column (pseudo: re-recognised every 0.25 s); — means not measured ([method](benchmarks/2026-11-runtimes.md#ストリーミング), in Japanese)
-- **Streaming**: "pseudo" re-recognises short segments; — means not measured
+- **Streaming**: "pseudo" re-recognises short segments; — means not measured. Haas-ja v1.5 also supports true streaming (the table value is pseudo)
 - **Bold** is the best of all models. Do not read small gaps as a ranking ([caveats](benchmarks/README.md#比べるときの注意), in Japanese)
 
 ## TTS
@@ -160,6 +161,7 @@ For knowledge and reasoning see the [Nejumi](https://wandb.ai/llm-leaderboard/ne
 | [CrispASR](https://github.com/CrispStrobe/CrispASR) | Supports many models (C++, ggml) | ASR, TTS |
 | [audio.cpp](https://github.com/0xShug0/audio.cpp) | CUDA and streaming (C++, ggml) | ASR, TTS |
 | [speech.cpp](https://github.com/nyosegawa/speech.cpp) | Vulkan GPU on Windows (C++, ggml) | ASR, TTS |
+| [irodori-cpu](https://github.com/nyosegawa/irodori-cpu) | Fast Irodori-TTS v5 on CPU alone (C++; build it yourself on Windows) | TTS |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp), [LM Studio](https://lmstudio.ai) | GGUF LLMs | LLM |
 
 Setup: [docs/runtimes.md](docs/runtimes.md) (in Japanese).

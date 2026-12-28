@@ -57,6 +57,7 @@
 <circle cx="289.6" cy="266.7" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Moonshine Streaming ja（small / tiny）</title></circle>
 <circle cx="403.3" cy="256.1" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet CTC 1.1B ja</title></circle>
 <circle cx="688.7" cy="219.1" r="3.5" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>anime-whisper</title></circle>
+<circle cx="548.9" cy="289.6" r="3.5" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>LFM2.5-Audio JP</title></circle>
 <circle cx="117.1" cy="190.8" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>SenseVoiceSmall</title></circle>
 <circle cx="221.1" cy="173.2" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Parakeet TDT-CTC ja</title></circle>
 <circle cx="458.1" cy="120.2" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>Cohere Transcribe 2</title></circle>

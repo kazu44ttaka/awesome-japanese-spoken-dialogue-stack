@@ -8,7 +8,7 @@
 - `*_demo.py` はデスクトップのアプリ（PySide6。[MaAI-SDS](https://github.com/MaAI-Kyoto/MaAI-SDS) と同じ `pyside6-essentials==6.12.0`）。マイクと再生はこの PC の sounddevice
 - `*_web.py` はブラウザで使う版（FastAPI + uvicorn）。マイクと再生はブラウザで、認識・合成はこの PC で行う。起動するとブラウザが開く（ASR は http://127.0.0.1:8765 、TTS は http://127.0.0.1:8766 ）
 - 中身は共通（[asr_core.py](asr_core.py)・[tts_core.py](tts_core.py)）なので、どちらでも同じモデル・同じ設定で動く
-- ベンチマークで測った構成は全部選べる（ASR 102・TTS 97）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に [data/voices](../data/voices/README.md) の `default` を使う
+- ベンチマークで測った構成は全部選べる（ASR 103・TTS 110）。ggml 系の実行系（CrispASR・audio.cpp・speech.cpp）の構成は名前に実行系が付き（例「Haas-ja v1.0（speech.cpp）」。speech.cpp の cuda は Vulkan で GPU を使う）、実行系を [docs/runtimes.md](../docs/runtimes.md) の手順で入れておけば、「起動」でサーバーを立ち上げ「停止」で止める。audio.cpp と CrispASR の Nemotron・Voxtral は真のストリーミング、ほかはアプリの疑似ストリーミングで動く。声を真似る TTS は参照音声に [data/voices](../data/voices/README.md) の `default` を使う
 - ブラウザのマイクは安全な接続でしか使えない。この PC で開く（127.0.0.1 / localhost）なら使えるが、`--host 0.0.0.0` でほかの PC から開くときは HTTPS が要る（TTS の再生はそのまま使える）
 - Web 版を同時に使えるのは 1 つのページだけ（あとから開いたページが引き継ぐ）
 - 使い方：モデル（エンジン）とデバイスを選んで「起動」し、状態が「稼働」になったら使う。「停止」で閉じる。AivisSpeech / VOICEVOX は、動いていなければ「起動」で立ち上げる
@@ -51,7 +51,7 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | KLab-ASR v1.0（NeMo・非商用） | Haas-ja と同じ `.venv-haas` の子プロセスで動く。speech.cpp 版（`speechcpp-klab-asr`）は v0.18.1 の実行ファイルが要る |
 | parakeet-ja-fazon（NeMo） | Haas-ja と同じ `.venv-haas` の子プロセスで動く |
 | Moonshine Streaming ja（moonshine-voice・真のストリーミング） | 別の環境 `.venv-moonshine` に `moonshine-voice soundfile`。`.venv` の asr_demo から選ぶと、その子プロセスで動く。モデルは初回に `models/moonshine` に取る（`MOONSHINE_VOICE_CACHE`） |
-| Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.60 が要る（[docs/runtimes.md](../docs/runtimes.md)） |
+| Cohere Transcribe 2・Nano（PyTorch） | transformers の開発版が要るので、別の環境 `.venv-cohere2` に入れる（下）。`.venv` の asr_demo から選ぶと、その子プロセスで動く。CrispASR 版は v0.8.60 以降が要る（[docs/runtimes.md](../docs/runtimes.md)） |
 
 Cohere Transcribe 2（transformers の開発版。2026-12 の時点で、対応はまだリリースに入っていない）:
 
@@ -122,6 +122,8 @@ uv pip install --python .venv-tts sounddevice soundfile numpy "pyside6-essential
 | chibi-tts（PyTorch・chibi-runtime） | `uv pip install --python .venv-tts --no-deps "git+https://github.com/simulacra-inc/chibi-tts@ea733af9bec50e175dfd12def2d010ed5541e599" "git+https://github.com/simulacra-inc/chibi-yomi@d288b12e09e1121acf4976894041ff1a7b8344a5"` と `safetensors` | なし（初回に取得、60 MB）。CPU で動く。声は付属の yamato と mio。chibi-runtime 版は Node.js が要る（[docs/runtimes.md](../docs/runtimes.md#chibi-runtime)） |
 | Pocket TTS ja（6 層・24 層） | 別の環境 `.venv-pocket` に `pocket-tts`（3.3 以降）と `soundfile` | なし（初回に取得）。CPU で動く。声は付属の 10 種類。CC BY 版（商用可・表示が要る）を使う。文の途中から再生するストリーミング |
 | Ming-3.0-tts 0.5B | 別の環境 `.venv-ming`（Python 3.11）に、[公式リポジトリ](https://github.com/inclusionAI/Ming-3.0-tts) の requirements.txt（torch は CUDA 12.8 版の 2.11 にする） | 公式リポジトリを `models/src/Ming-3.0-tts` に clone。重みは初回に取得（3 GB）。参照音声で声をクローン |
+| Irodori-TTS v5 MF・PDD（irodori-cpu） | なし | [irodori-cpu](../docs/runtimes.md#irodori-cpu) を自分でビルドする。CPU だけで動く。参照音声で声をクローン |
+| OmniVoice・CosyVoice3・Style-Bert-VITS2・GPT-SoVITS・Qwen3-TTS Base（PyTorch） | モデルごとの別の環境（[docs/runtimes.md](../docs/runtimes.md) の「比べるための元の実装」と同じ所に入れ方がある） | OmniVoice は非商用。CosyVoice3 と GPT-SoVITS は公式リポジトリの clone が要る |
 | Irodori-TTS v5 | 別の環境 `.venv-irodori5`（Python 3.12）に v5 のコード（下） | なし（初回に取得）。v5 のコードは v4.1 を読めないので、v4.1 とは別の環境にする |
 
 Irodori-TTS v5（v5 のコードは `main`。2cb61fb で確かめた。torch の版の上限は追加の指定にだけあるので、2.11 で動かしている。量子化版は torchao 0.16 が要る）:

@@ -23,6 +23,12 @@
 - TTS の読みの CER と UTMOS は、新しい版の音声で採点し直した。audio.cpp の Qwen3-TTS は、CustomVoice で 1 文、VoiceDesign で 2 文（100 文中）の音声が止まらず 20〜40 秒続いた
 - 結果の表に、測ったときの実行系の版を付けた。MOSS-TTS-Nano の一覧の値を、PyTorch から audio.cpp に替えた（1 文 2154 → 204 ms。読みの CER はどちらも 0.23〜0.24）
 - sherpa-onnx 2.0.4 は、数モデルで 2.0.1 と速さも文字起こしも同じだったので、2.0.1 の値のまま
+- 一覧と文書の書き漏れ・古い値を直した（新しい測定はしていない）
+  - ASR の一覧に LFM2.5-Audio-1.5B-JP を追加。Kanaria v1.0 の実行系に speech.cpp、Irodori-TTS v5 Small PDD に irodori-cpu を追加
+  - 実行系の比較に、測ってあった ReazonSpeech k2-v2・Granite Speech 5.0 TurboCTC・Kotoba-Whisper の表を追加
+  - LLM の説明文の値を、表と同じ測定の値に直した。ASR の精度のページの説明文に残っていた、英字の採点を直す前の値を直した
+  - Kokoro の「日本語が実用にならない」は、別の環境では正しく読めたので、測り直しが要ると書き直した
+  - speech.cpp v0.20.0（Haas-ja v1.5 用）の入れ方と、アプリの表に無かったエンジンの入れ方の場所を書いた
 
 ## 2026-12-27
 

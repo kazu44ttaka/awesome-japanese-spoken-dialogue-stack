@@ -303,8 +303,8 @@ measured_en = "speech.cpp, 1.7B"
 main = true
 short_ja = "会話に強い。放送の音声では崩れる"
 short_en = "Strong on conversation; degrades on broadcast speech"
-note_ja = "会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 195 ms（PyTorch の約 4 倍速い）。0.6B は会話 0.098。sherpa-onnx では言語の指定が必要"
-note_en = "Best on conversation but degrades on broadcast speech. 1.7B runs at ~195 ms with speech.cpp on GPU (about 4x faster than PyTorch). 0.6B scores 0.098 on conversation. Set the language with sherpa-onnx"
+note_ja = "会話で最もよいが、放送の話し言葉で崩れる。speech.cpp（GPU）で 1.7B が 約 195 ms（PyTorch の約 4 倍速い）。0.6B は会話 0.098。アニメ調の声向けの ja-anime 版（CrispASR）は会話 0.108 で、元の 1.7B より悪い。sherpa-onnx では言語の指定が必要"
+note_en = "Best on conversation but degrades on broadcast speech. 1.7B runs at ~195 ms with speech.cpp on GPU (about 4x faster than PyTorch). 0.6B scores 0.098 on conversation. The ja-anime variant (CrispASR) scores 0.108, worse than the original 1.7B. Set the language with sherpa-onnx"
 
 [[asr]]
 name = "ReazonSpeech NeMo v2"
@@ -363,8 +363,8 @@ url = "https://huggingface.co/Parakeet-Inc/kanaria"
 org = "Parakeet"
 ja = "native"
 streaming = "pseudo"
-runtime = "ONNX（公式の onnxruntime）, sherpa-onnx"
-runtime_en = "ONNX (official onnxruntime), sherpa-onnx"
+runtime = "ONNX（公式の onnxruntime）, sherpa-onnx, speech.cpp 0.18.0 以降（GGUF）"
+runtime_en = "ONNX (official onnxruntime), sherpa-onnx, speech.cpp 0.18.0+ (GGUF)"
 size = "262M"
 license = "Apache-2.0"
 commercial = "yes"
@@ -985,6 +985,29 @@ measured_en = "Transformers"
 note_ja = "アニメ・ゲームの台詞で追加学習した Kotoba-Whisper。会話では元と同じくらい、放送の話し言葉では悪い。CrispASR の変換版は大きく悪い"
 note_en = "Kotoba-Whisper fine-tuned on anime and game dialogue. Similar to the base on conversation, worse on broadcast speech. The CrispASR conversion is much worse"
 
+[[asr]]
+name = "LFM2.5-Audio-1.5B-JP"
+plot = "LFM2.5-Audio JP"
+url = "https://huggingface.co/LiquidAI/LFM2.5-Audio-1.5B-JP"
+org = "Liquid AI"
+ja = "native"
+streaming = "no"
+runtime = "audio.cpp, CrispASR"
+size = "1.5B（重み 約 3.5 GB）"
+size_en = "1.5B (~3.5 GB weights)"
+license = "LFM Open License v1.0（年商 1000 万ドル未満は商用可）"
+license_en = "LFM Open License v1.0 (commercial use allowed under USD 10M revenue)"
+commercial = "cond"
+bench = "benchmarks/2026-11-runtimes.md"
+cer = [0.033, 0.246, 0.034, 0.182]
+gpu_ms = 155
+cpu_ms = 1303
+speed_runtime = "GPU audio.cpp・CPU audio.cpp"
+measured = "audio.cpp"
+measured_en = "audio.cpp"
+note_ja = "音声対話モデルの書き起こし機能（TTS の一覧にも載せている）。audio.cpp なら GPU で 約 155 ms だが、放送の話し言葉と会話に弱い。CrispASR では同じ句をくり返して使えない（会話 0.698）"
+note_en = "Transcription mode of a speech-to-speech model (also in the TTS list). ~155 ms on GPU with audio.cpp, but weak on broadcast speech and conversation. Unusable with CrispASR, which loops on phrases (conversation 0.698)"
+
 [[asr_todo]]
 name = "Parakeet 1.1B RNNT Multilingual"
 url = "https://build.nvidia.com/nvidia/parakeet-1_1b-rnnt-multilingual-asr"
@@ -1152,8 +1175,8 @@ cpu_utmos = 3.5
 cpu_measured = "audio.cpp"
 measured = "PyTorch・40 ステップ"
 measured_en = "PyTorch, 40 steps"
-note_ja = "声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.5 秒、v4.1 Small MF が 約 0.2 秒"
-note_en = "Voice design from a caption, plus cloning. ~0.8 s with the official fast setting (6 steps, sway). With audio.cpp, v4 Small takes ~0.5 s and v4.1 Small MF ~0.2 s"
+note_ja = "声を文章で指定（キャプション）でき、クローンもできる。公式の高速化の設定（6 ステップ・sway）で 約 0.8 秒。audio.cpp なら v4 Small が 約 0.5 秒、v4.1 Small MF が 約 0.2 秒。ほかの版（v4.1 Anime・Large・500M v3・600M v3 VoiceDesign）の値は[実行系の比較](../benchmarks/2026-11-runtimes.md#tts)に"
+note_en = "Voice design from a caption, plus cloning. ~0.8 s with the official fast setting (6 steps, sway). With audio.cpp, v4 Small takes ~0.5 s and v4.1 Small MF ~0.2 s. Other versions (v4.1 Anime, Large, 500M v3, 600M v3 VoiceDesign) are in the [runtime comparison](../benchmarks/2026-11-runtimes.md#tts)"
 
 [[tts]]
 name = "Tsukasa Speech"
@@ -1286,8 +1309,8 @@ size = "82M"
 license = "Apache-2.0"
 commercial = "yes"
 bench = "benchmarks/tts/2026-08-19.md"
-note_ja = "日本語の音素化が崩れて実用にならなかった"
-note_en = "Japanese phonemisation broke down; not usable"
+note_ja = "2026-08 の測定では、日本語の音素化が崩れて実用にならなかった。2026-11 に別の環境（RealtimeTTS）で試すと正しく読めたので、環境の問題だった可能性がある。測り直してはいない"
+note_en = "Japanese phonemisation broke down in our 2026-08 test. It read correctly in a different setup (RealtimeTTS) in 2026-11, so our environment may have been at fault. Not re-measured yet"
 
 [[tts]]
 name = "Fish Audio S2 Pro"
@@ -1961,8 +1984,8 @@ ttft_ms = 38
 tok_s = 318
 short_ja = "小さく、文字の出る速さが最も速い"
 short_en = "Small; highest token speed"
-note_ja = "測った中で最も速い（TTFT 39 ms・215 tok/s、Q8_0）"
-note_en = "Fastest we measured (TTFT 39 ms, 215 tok/s at Q8_0)"
+note_ja = "測った中で最も速い（TTFT 38 ms・318 tok/s、Q8_0）"
+note_en = "Fastest we measured (TTFT 38 ms, 318 tok/s at Q8_0)"
 
 [[llm]]
 name = "ELYZA-Shortcut-1.0-Qwen-7B"
@@ -1979,8 +2002,8 @@ ttft_ms = 29
 tok_s = 101
 short_ja = "7B で返事の始まりが最も早い"
 short_en = "Earliest first token, at 7B"
-note_ja = "ELYZA の日本語モデル（Qwen ベース）。7B なのに TTFT 45 ms"
-note_en = "Japanese model from ELYZA (Qwen-based); TTFT 45 ms despite 7B"
+note_ja = "ELYZA の日本語モデル（Qwen ベース）。7B なのに TTFT 29 ms"
+note_en = "Japanese model from ELYZA (Qwen-based); TTFT 29 ms despite 7B"
 
 [[llm]]
 name = "Qwen3.5（0.8B / 4B / 9B）"
@@ -1997,8 +2020,8 @@ ttft_ms = 82
 tok_s = 80
 short_ja = "値は 9B。thinking を切って使う"
 short_en = "Values for 9B; turn thinking off"
-note_ja = "thinking を切る必要あり（reasoning_effort none）。9B で TTFT 107 ms・56 tok/s"
-note_en = "Turn thinking off (reasoning_effort none); 9B: TTFT 107 ms, 56 tok/s"
+note_ja = "thinking を切る必要あり（reasoning_effort none）。9B で TTFT 82 ms・80 tok/s"
+note_en = "Turn thinking off (reasoning_effort none); 9B: TTFT 82 ms, 80 tok/s"
 
 [[llm]]
 name = "Gemma 4（E2B / E4B / 12B / 26B-A4B）"
@@ -2016,8 +2039,8 @@ ttft_ms = 67
 tok_s = 133
 short_ja = "値は 26B-A4B（MoE）"
 short_en = "Values for 26B-A4B (MoE)"
-note_ja = "MoE の 26B-A4B は 12B より速い（TTFT 103 ms・94 tok/s）。12B QAT は thinking を切る必要あり"
-note_en = "The 26B-A4B MoE beats the dense 12B (TTFT 103 ms, 94 tok/s); turn thinking off for 12B QAT"
+note_ja = "MoE の 26B-A4B は 12B より速い（TTFT 67 ms・133 tok/s）。12B QAT は thinking を切る必要あり"
+note_en = "The 26B-A4B MoE beats the dense 12B (TTFT 67 ms, 133 tok/s); turn thinking off for 12B QAT"
 
 [[llm]]
 name = "LLM-jp-4 8B Instruct"
@@ -2034,8 +2057,8 @@ ttft_ms = 66
 tok_s = 93
 short_ja = "日本語中心の国産モデル"
 short_en = "Japanese-centric model from Japan"
-note_ja = "日本語中心の国産モデル。TTFT 101 ms・63 tok/s"
-note_en = "Japanese-centric model from Japan; TTFT 101 ms, 63 tok/s"
+note_ja = "日本語中心の国産モデル。TTFT 66 ms・93 tok/s"
+note_en = "Japanese-centric model from Japan; TTFT 66 ms, 93 tok/s"
 
 [[llm]]
 name = "LLM-jp-4.1 8B Thinking"
@@ -2054,8 +2077,8 @@ ttft_ms = 505
 tok_s = 76
 short_ja = "考える専用（考える強さ low の値）"
 short_en = "Thinking-only (values at low effort)"
-note_ja = "考える専用で切れない。考える強さ low で返事の最初の文字まで 約 0.5 秒（うち考える部分 約 0.4 秒）・75 tok/s。本家の llama.cpp（build 12567）でも動いた"
-note_en = "Thinking-only; cannot be turned off. With reasoning effort low, ~0.5 s to the first reply token (~0.4 s of it thinking), 75 tok/s. Also works on upstream llama.cpp (build 12567)"
+note_ja = "考える専用で切れない。考える強さ low で返事の最初の文字まで 約 0.5 秒（うち考える部分 約 0.4 秒）・76 tok/s。本家の llama.cpp（build 12567）でも動いた"
+note_en = "Thinking-only; cannot be turned off. With reasoning effort low, ~0.5 s to the first reply token (~0.4 s of it thinking), 76 tok/s. Also works on upstream llama.cpp (build 12567)"
 
 [[llm]]
 name = "Nemotron Nano 9B v2 Japanese"

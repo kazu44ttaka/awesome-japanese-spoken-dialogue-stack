@@ -45,6 +45,7 @@
 - ASR：parakeet-ctc-0.6b-ja-far-field（SONATSUKI・離れたマイク向け）を追加
 - 実行系：audio.cpp 0.9.9 と CrispASR 0.8.61 に上げて測り直し。audio.cpp は Supertonic 3 が 103 → 79 ms、Fish Audio S2 Pro が 2.1 → 1.7 秒。CrispASR は CPU の Whisper large-v3-turbo が 10.5 → 6.9 秒
 - 結果の表に、測ったときの実行系の版を付けた
+- 一覧の書き漏れを補った：LFM2.5-Audio の ASR、Kanaria と Irodori PDD の実行系、ReazonSpeech k2-v2 などのメモリと読み込み時間
 
 **2026-12-27**
 - 全部の速さ（GPU・CPU・ストリーミング）を同じ条件で測り直し。GPU はクロックを固定したので、重いモデルは前より 1〜4 割遅い値になった
@@ -129,7 +130,7 @@
 - **CER**：読みに直した文字誤り率。小さいほどよい。「会話」は 2 人の自由会話、「読み上げ」は FLEURS
 - **ms**：1 発話（平均 8.5 秒）を認識し終えるまで。精度が落ちない実行系の中で最も速い値。GPU はクロックを固定して測ったので、固定しない普段の使い方ではこれより速いことがある（[詳しく](benchmarks/README.md#gpu-のクロックの固定)）
 - **音素→文字**：話している途中で、音素を話し終えてから文字が出るまでの中央値。右の列の方式で測定（疑似は 0.25 秒ごとに認識）。— は測っていないもの（[測り方](benchmarks/2026-11-runtimes.md#ストリーミング)）
-- **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの
+- **ストリーミング**：○ は真のストリーミング、△ は短く区切って認識し直す疑似ストリーミング、— は測っていないもの。Haas-ja v1.5 は真のストリーミングもできる（表の値は疑似）
 - **太字** は全モデルで最もよい値。差が小さいときは順位とみなさないでください（[比べるときの注意](benchmarks/README.md#比べるときの注意)）
 
 ## TTS（音声合成）
@@ -160,6 +161,7 @@
 | [CrispASR](https://github.com/CrispStrobe/CrispASR) | 対応モデルが多い（C++・ggml） | ASR・TTS |
 | [audio.cpp](https://github.com/0xShug0/audio.cpp) | CUDA・ストリーミング対応（C++・ggml） | ASR・TTS |
 | [speech.cpp](https://github.com/nyosegawa/speech.cpp) | Windows では Vulkan で GPU（C++・ggml） | ASR・TTS |
+| [irodori-cpu](https://github.com/nyosegawa/irodori-cpu) | Irodori-TTS v5 を CPU だけで速く（C++。Windows は自分でビルド） | TTS |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp)・[LM Studio](https://lmstudio.ai) | GGUF の LLM | LLM |
 
 入れ方は [docs/runtimes.md](docs/runtimes.md)。

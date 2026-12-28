@@ -32,6 +32,7 @@
 | Haas-ja v1.5 | haas-asr（46 ms） | onnxruntime（115 ms） |
 | Haas-ja v1.0 対話版（DeNA） | haas-asr（44 ms） | speech.cpp（309 ms） |
 | ReazonSpeech NeMo v2 | speech.cpp（111 ms） | speech.cpp（496 ms） |
+| ReazonSpeech k2-v2 | sherpa-onnx（64 ms） | sherpa-onnx（80 ms） |
 | Parakeet TDT-CTC 0.6B ja | speech.cpp（47 ms） | sherpa-onnx（164 ms） |
 | parakeet-ctc-0.6b-ja-far-field（SONATSUKI） | — | sherpa-onnx（169 ms） |
 | Parakeet TDT-CTC 0.6B ja 対話版（DeNA） | speech.cpp（46 ms） | speech.cpp（302 ms） |
@@ -46,6 +47,7 @@
 | Cohere Transcribe 2 | CrispASR（186 ms） | CrispASR（734 ms） |
 | Cohere Transcribe 2 Nano | CrispASR（113 ms） | CrispASR（210 ms） |
 | Cohere ASR ja v0.1 | CrispASR（177 ms） | CrispASR（1.3 秒） |
+| Granite Speech 5.0 470M TurboCTC | transformers（16 ms） | transformers（234 ms） |
 | Granite 4.0 1B Speech | transformers（1.2 秒） | transformers（5.1 秒） |
 | Granite 4.1 2B Speech | CrispASR（494 ms） | CrispASR（2.5 秒） |
 | Voxtral Mini 4B Realtime | CrispASR（1.4 秒） | — |
@@ -56,6 +58,8 @@
 | KLab-ASR v1.0 | NeMo（41 ms） | speech.cpp（262 ms） |
 | parakeet-ja-fazon | NeMo（51 ms） | NeMo（325 ms） |
 | Whisper large-v3-turbo | CrispASR（223 ms） | transformers（5.6 秒） |
+| Kotoba-Whisper v2.0 | transformers（239 ms） | transformers（4.5 秒） |
+| Kotoba-Whisper v2.2 | faster-whisper（217 ms） | faster-whisper（3.3 秒） |
 | LFM2.5-Audio-1.5B-JP | audio.cpp（155 ms） | audio.cpp（1.3 秒） |
 | TinyASR ja | — | tinyasr（131 ms） |
 | chibi-asr（Simulacra） | chibi-asr（268 ms） | chibi-asr（396 ms） |
@@ -107,6 +111,15 @@
 | NeMo | 308 | 578 | 0.021 | 15.8 | 4.9 | 3.3 |  |
 | speech.cpp（Vulkan） | 111 | 496 | 0.021 | 0.5 | 0.8 | 0.2 |  |
 | CrispASR v0.8.61 | 133 | 816 | 0.055 | 1.0 | 1.0 | 0.9 | 前後の小さな別の声まで書き起こすことがある |
+
+### ReazonSpeech k2-v2
+
+**精度が落ちない中で最も速いのは、GPU・CPU とも sherpa-onnx（64 ms・80 ms）。**
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| sherpa-onnx（CPU は int8・GPU は fp32） | 64 | 80 | 0.018 | 2.7 | 1.2 | 1.1 |  |
+| sherpa-onnx（同・先頭に 0.5 秒の無音） | — | 84 | 0.015 | 1.0 | 0.0 | 1.0 | MaAI-SDS の設定 |
 
 ### Parakeet TDT-CTC 0.6B ja
 
@@ -194,7 +207,7 @@
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | funasr（PyTorch） | 662 | 1748 | 0.026 | 39.0 | 3.5 | 4.3 |  |
-| CrispASR v0.8.61 | 156 | 1191 | 0.069 | 2.5 | 1.9 | 1.4 | GPU では途中で落ちることがある |
+| CrispASR v0.8.61 | 156 | 1191 | 0.069 | 2.5 | 1.9 | 1.4 | GPU では文の途中が「。。」に化けることがある（100 発話中 5） |
 
 ### SenseVoiceSmall
 
@@ -241,6 +254,14 @@
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | CrispASR v0.8.61 | 177 | 1295 | 0.051 | 1.6 | 2.8 | 2.6 |  |
+
+### Granite Speech 5.0 470M TurboCTC
+
+**GPU・CPU とも transformers（16 ms・234 ms）。**
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| transformers | 16 | 234 | 0.036 | 6.7 | 1.1 | 1.8 |  |
 
 ### Granite 4.0 1B Speech
 
@@ -336,6 +357,22 @@
 | transformers | 364 | 5644 | 0.036 | 6.1 | 2.2 | 2.3 |  |
 | faster-whisper（CTranslate2） | 232 | 3278 | 0.055 | 1.8 | 2.3 | 1.0 |  |
 | CrispASR v0.8.61 | 223 | 6881 | 0.045 | 1.5 | 2.0 | 0.6 | whisper.cpp の ggml |
+
+### Kotoba-Whisper v2.0
+
+**GPU・CPU とも transformers（239 ms・4.5 秒）。**
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| transformers | 239 | 4471 | 0.051 | 6.1 | 2.0 | 3.3 |  |
+
+### Kotoba-Whisper v2.2
+
+**GPU・CPU とも faster-whisper（217 ms・3.3 秒）。**
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| faster-whisper（int8・beam 5・先頭に 0.5 秒の無音） | 217 | 3278 | 0.053 | 3.0 | 1.3 | 2.5 | MaAI-SDS の設定 |
 
 ### LFM2.5-Audio-1.5B-JP
 
