@@ -84,6 +84,7 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     BackendInfo("parakeet-tdt-ctc-0.6b-ja-dialogue", "Parakeet TDT-CTC 0.6B ja 対話版・DeNA（NeMo・専用の環境）", "nemo", True),
     BackendInfo("nemotron-nemo-dialogue", "Nemotron 3.5 streaming 0.6B ja 対話版・DeNA（NeMo・真のストリーミング・専用の環境）", "nemo", True, True),
     BackendInfo("cohere-transcribe-2-nano", "Cohere Transcribe 2 Nano（transformers・専用の環境）", "transformers", True),
+    BackendInfo("hkomi-nano-ja", "hKomi Transcribe Nano ja（transformers・専用の環境）", "transformers", True),
     # Moonshine Streaming の日本語版（2026-08-24・MIT）。transformers 版は発話ごとに一括、moonshine-voice は公式の
     # 実行系（量子化 ONNX・CPU）で、VAD で区切りながら約 0.56 秒ごとに途中の文字を出す真のストリーミング
     # Parakeet 社の Kanaria v1.0（2026-12-09・Apache-2.0。ReazonSpeech k2-v2 から追加学習した 262M の RNN-T）。
@@ -112,6 +113,10 @@ BACKENDS: dict[str, BackendInfo] = {b.name: b for b in [
     # Simulacra の chibi-asr（2026-12-19・Apache-2.0。2,770 万パラメータ）。PyTorch と、公式の実行系（WebAssembly・CPU 1 スレッド）
     BackendInfo("chibi-asr", "chibi-asr（PyTorch）", "pytorch", True),
     BackendInfo("chibi-asr-wasm", "chibi-asr（chibi-runtime・int8・CPU だけ・Node.js）", "chibi-runtime", False),
+    # chibi-asr-v2（2026-12-31・Apache-2.0。2,500 万パラメータ。同じ重みで、発話全体でも 320 ms ずつでも認識できる）
+    BackendInfo("chibi-asr-v2", "chibi-asr-v2（PyTorch）", "pytorch", True),
+    BackendInfo("chibi-asr-v2-stream", "chibi-asr-v2（PyTorch・320 ms・真のストリーミング）", "pytorch", True, True),
+    BackendInfo("chibi-asr-v2-stream-greedy", "chibi-asr-v2（PyTorch・320 ms・貪欲法・真のストリーミング）", "pytorch", True, True),
     BackendInfo("moonshine-streaming-small-ja", "Moonshine Streaming small-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-streaming-tiny-ja", "Moonshine Streaming tiny-ja（transformers）", "transformers", True),
     BackendInfo("moonshine-voice-small-ja", "Moonshine Streaming small-ja（moonshine-voice・CPU・真のストリーミング・専用の環境）",
@@ -201,6 +206,10 @@ class CohereTranscribe2:
         self.processor = AutoProcessor.from_pretrained(model_id)
         dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
         self.model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, dtype=dtype).to(device).eval()
+        # hKomi 版は generation_config に max_length が無く、transformers の既定（20 トークン）で文が切れる。元のモデルと同じ 512 にする
+        config = self.model.generation_config
+        if (config.max_length or 20) <= 20:
+            config.max_length = 512
         self.device, self.dtype = device, dtype
 
     def __call__(self, audio: np.ndarray) -> str:
@@ -331,6 +340,7 @@ _VENV_MODELS = {
     # transformers の開発版（Cohere Transcribe 2 は 2026-12 の時点で未リリース）
     "cohere-transcribe-2": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "cohere-transcribe-2-nano": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
+    "hkomi-nano-ja": ("transformers.models.cohere_asr_v2", REPO / ".venv-cohere2" / "Scripts" / "python.exe"),
     "parakeet-ja-fazon": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "klab-asr": ("nemo", REPO / ".venv-haas" / "Scripts" / "python.exe"),
     "moonshine-voice-small-ja": ("moonshine_voice", REPO / ".venv-moonshine" / "Scripts" / "python.exe"),
@@ -497,6 +507,47 @@ class ChibiASR:
 
     def __call__(self, audio: np.ndarray) -> str:
         return self.rec.recognize(np.asarray(audio, dtype=np.float32)).text.strip()
+
+
+class ChibiASRv2:
+    """Simulacra の chibi-asr-v2（公式の PyTorch）。設定は公式の既定（ビーム 8・言いよどみも書く）。
+
+    stream=True は、音声を 320 ms ずつ入れたときの最後の文字。beam=1 は貪欲法（公式がマイク入力に勧める設定）。
+    """
+
+    def __init__(self, device: str, threads: int = 8, stream: bool = False, beam: int | None = None) -> None:
+        import chibi_asr_v2
+        import torch
+
+        from runtimes.chibi import TORCH_FILES, fetch
+
+        if not device.startswith("cuda"):
+            torch.set_num_threads(threads)
+        self.torch, self.device, self.streaming, self.beam = torch, device, stream, beam
+        self.rec = chibi_asr_v2.load(str(fetch("chibi-asr-v2", *TORCH_FILES)), device=device)
+
+    def __call__(self, audio: np.ndarray) -> str:
+        samples = np.ascontiguousarray(audio, dtype=np.float32)
+        with self.torch.inference_mode():
+            if not self.streaming:
+                return self.rec.recognize(samples, beam=self.beam).text.strip()
+            s = self.rec.stream(beam=self.beam)
+            for i in range(0, len(samples), 5120):
+                s.accept(samples[i:i + 5120])
+            return s.finish().strip()
+
+    def start(self) -> None:
+        self.session, self.shown = self.rec.stream(beam=self.beam), ""
+
+    def feed(self, audio: np.ndarray) -> str:
+        with self.torch.inference_mode():
+            for self.shown in self.session.accept(np.ascontiguousarray(audio, dtype=np.float32)):
+                pass
+        return self.shown
+
+    def finish(self) -> str:
+        with self.torch.inference_mode():
+            return self.session.finish().strip()
 
 
 class ChibiASRWasm:
@@ -1116,7 +1167,7 @@ def create_streaming(name: str, threads: int = 4, model_dir: Path | None = None,
         if importlib.util.find_spec("moonshine_voice") is None:
             return VenvASR(name, _VENV_MODELS[name][1], "cpu", threads)
         return MoonshineVoice(name.split("-")[2])
-    if name in ("haas-ja-v1.5-stream", "haas-ja-v1.5-onnx-stream", "tinyasr-ja-stream"):
+    if name in ("haas-ja-v1.5-stream", "haas-ja-v1.5-onnx-stream", "tinyasr-ja-stream", "chibi-asr-v2-stream", "chibi-asr-v2-stream-greedy"):
         return create(name, device, threads)
     if name in ("nemotron-nemo", "nemotron-nemo-dialogue"):
         cfg = dict((config if config is not None else load_config()).get("nemotron_nemo", {}))
@@ -1167,6 +1218,9 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "tinyasr-ja-stream": lambda: _tinyasr("TinyASRStream", threads),
         "chibi-asr": lambda: ChibiASR(device, threads),
         "chibi-asr-wasm": lambda: ChibiASRWasm(),
+        "chibi-asr-v2": lambda: ChibiASRv2(device, threads),
+        "chibi-asr-v2-stream": lambda: ChibiASRv2(device, threads, stream=True),
+        "chibi-asr-v2-stream-greedy": lambda: ChibiASRv2(device, threads, stream=True, beam=1),
         "klab-asr": lambda: NemoASR("TUT-SLP-lab/KLab-ASR-v1.0", "KLab-ASR-v1.0.nemo", device),
         "moonshine-voice-tiny-ja": lambda: MoonshineVoice("tiny"),
         "granite-4.0-1b": lambda: Granite4Speech("ibm-granite/granite-4.0-1b-speech", device),
@@ -1196,6 +1250,8 @@ def create(name: str, device: str = "cpu", threads: int = 8, model_dir: Path | N
         "parakeet-tdt-ctc-0.6b-ja-dialogue": lambda: NemoASR("dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue",
                                                              "parakeet-tdt_ctc-0.6b-ja-dialogue.nemo", device),
         "cohere-transcribe-2-nano": lambda: CohereTranscribe2("CohereLabs/cohere-transcribe-2.0-nano", device),
+        # Cohere Transcribe 2 Nano を日本語で追加学習したもの（hKomi・Apache-2.0。書き起こしは同じく既定の verbatim）
+        "hkomi-nano-ja": lambda: CohereTranscribe2("hKomi/hkomi-transcribe-nano-ja", device),
     }
     runtime, _, key = name.partition("-")
     if runtime in ("crispasr", "speechcpp", "audiocpp"):

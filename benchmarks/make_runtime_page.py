@@ -62,6 +62,7 @@ ASR_GROUPS = [
                              ("crispasr-cohere-transcribe-2", "", "")]),
     ("Cohere Transcribe 2 Nano", [("cohere-transcribe-2-nano", "transformers（PyTorch）", ""),
                                   ("crispasr-cohere-transcribe-2-nano", "", "")]),
+    ("hKomi Transcribe Nano ja", [("hkomi-nano-ja", "transformers（PyTorch）", "")]),
     ("Cohere ASR ja v0.1", [("crispasr-cohere-asr-ja-v0.1", "", "")]),
     ("Granite Speech 5.0 470M TurboCTC", [("granite", "transformers", "")]),
     ("Granite 4.0 1B Speech", [("granite-4.0-1b", "transformers", ""), ("crispasr-granite-4.0-1b", "", "Q4_K")]),
@@ -89,6 +90,8 @@ ASR_GROUPS = [
     ("Kotoba-Whisper v2.2", [("faster-whisper-sds", "faster-whisper（int8・beam 5・先頭に 0.5 秒の無音）", "MaAI-SDS の設定")]),
     ("LFM2.5-Audio-1.5B-JP", [("crispasr-lfm2.5-audio-jp", "", "Q5_K。同じ句をくり返すことがある"), ("audiocpp-lfm2.5-audio-jp", "", "Q8_0。CrispASR のような繰り返しは出ない")]),
     ("TinyASR ja", [("tinyasr-ja", "tinyasr（公式・int4・CPU 8 スレッド）", "ビーム幅 4（公式の既定）")]),
+    ("chibi-asr-v2（Simulacra）", [("chibi-asr-v2", "PyTorch（公式）", "ビーム幅 8（公式の既定）"),
+                                  ("speechcpp-chibi-asr-v2", "speech.cpp v0.21.0（Vulkan）", "同・Q8_0")]),
     ("chibi-asr（Simulacra）", [("chibi-asr", "chibi-asr（PyTorch）", "ビームサーチ込み（公式の標準）"),
                                ("chibi-asr-wasm", "chibi-runtime（公式・int8・CPU 1 スレッド）", "ブラウザ用の WebAssembly を Node.js で動かした")]),
     ("Moonshine tiny-ja", [("moonshine-tiny-ja", "transformers", ""), ("crispasr-moonshine-tiny-ja", "", "F16・言語は auto で渡す")]),
@@ -129,6 +132,7 @@ TTS_GROUPS = [
                                               ("irodori-v5-pdd2-dec384", "PyTorch 2-step + w384（BF16）", ""),
                                               ("speechcpp-irodori-tts-v5-pdd4", "speech.cpp 4-step（v0.19.0・Vulkan）", "Q8_0"),
                                               ("speechcpp-irodori-tts-v5-pdd4-dec768", "speech.cpp 4-step + w768（v0.19.0・Vulkan）", "Q8_0"),
+                                              ("speechcpp-irodori-tts-v5-pdd4-dec768-caption", "speech.cpp 4-step + w768・声を文章で指定（v0.19.0・Vulkan）", "Q8_0・参照音声なし（声が違うので、UTMOS はほかの行と比べられない）"),
                                               ("speechcpp-irodori-tts-v5-pdd4-dec384", "speech.cpp 4-step + w384（v0.19.0・Vulkan）", "Q8_0"),
                                               ("speechcpp-irodori-tts-v5-pdd2", "speech.cpp 2-step（v0.19.0・Vulkan）", "Q8_0"),
                                               ("speechcpp-irodori-tts-v5-pdd2-dec384", "speech.cpp 2-step + w384（v0.19.0・Vulkan）", "Q8_0"),
@@ -271,6 +275,7 @@ ASR_NOTE = {
     "Fun-ASR-MLT-Nano-2512": "CrispASR は GPU で 4 倍速いが、100 発話中 5 発話で文の途中が「。。」に化ける（CPU では起きない）。会話の精度も落ちる。",
     "Cohere Transcribe 2": "CrispASR は約 2 倍速い。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。",
     "Cohere Transcribe 2 Nano": "CrispASR は約 2 倍速く、CPU でも使える速さ。精度は PyTorch と同じで、0.8.60 からは同じ句を繰り返す暴走も減った。",
+    "hKomi Transcribe Nano ja": "Cohere Transcribe 2 Nano を日本語で追加学習したもの。速さは元のモデルの PyTorch 版と同じ。1 発話の暴走を除くと会話は 0.101 → 0.092 と良く、放送の話し言葉は 0.055 → 0.076 と悪い。GGUF は transcribe.cpp 用だけで、ここで測った実行系では動かない。",
     "Granite 4.1 2B Speech": "Plus 版は 2B と同じくらい。NAR 版は日本語に対応していない。",
     "Voxtral Mini 4B Realtime": "PyTorch は遅すぎて対話に使えないが、ggml の実行系なら 1.3〜1.4 秒ほど。",
     "Nemotron 3.5 ASR streaming 0.6B": "audio.cpp が飛び抜けて速いが、精度は NeMo より落ちる。",
@@ -282,6 +287,7 @@ ASR_NOTE = {
     "Whisper large-v3-turbo": "faster-whisper は CPU で約 1.7 倍速い（3.3 秒）が、CER が少し悪い。GPU では CrispASR と同じくらい。",
     "LFM2.5-Audio-1.5B-JP": "CrispASR は同じ句をくり返すので、使うなら audio.cpp。",
     "TinyASR ja": "CPU だけで動く小さなモデル。真のストリーミングでも、音素を話し終えてから 約 90 ms で文字が出る。会話の精度は大きいモデルに届かない。",
+    "chibi-asr-v2（Simulacra）": "前の chibi-asr より会話がずっと正確（CER 0.207 → 0.097）。公式の PyTorch 版は、GPU より CPU のほうが速い。speech.cpp は逆で、精度は同じ。声の無い音には「あっ」などと書くことがあるので、VAD と組み合わせて使う（公式の README）。ブラウザ用の chibi-runtime 0.7.0 以降でも動くが、測っていない。",
     "chibi-asr（Simulacra）": "公式の標準の使い方では、時間の 9 割近くが仕上げのビームサーチ（GPU で 260 ms のうち 229 ms）。公式の PyTorch 版は 1 文字ごとにそれまでの文字を計算し直すので、作り次第で縮む余地がある。公式の chibi-runtime（ブラウザ用の WebAssembly・1 スレッド）は計算し直しを省いていて、精度は PyTorch と同じ。公式の値は Apple M5 の Chrome で実時間の 29.7 倍、この PC では同じ数え方で 15.8 倍（JSUT）。",
     "Moonshine tiny-ja": "CrispASR は GPU で約 3 倍速いが、放送の話し言葉の精度が落ちる。",
     "Moonshine base-ja": "CrispASR は GPU で 2 倍以上速いが、放送の話し言葉の精度が落ちる。",
@@ -430,7 +436,7 @@ def tts_table() -> str:
             q = load("tts_quality", f"{name}.json") or load("tts_quality", f"{TTS_CPU_NAME.get(name, name)}.json")
             st = load("tts_stream", f"{name}.json")
             rtf = "—" if not d or d.get("rtf") is None else f"{d['rtf']:.3f}"
-            sim = (f" {q['mean_spk_sim']:.2f} |" if q else " — |") if clone else ""
+            sim = (f" {q['mean_spk_sim']:.2f} |" if q and q.get("mean_spk_sim") is not None else " — |") if clone else ""
             out.append(f"| {label} | {ms(d, 'mean_synth_ms')} | {ms(c, 'mean_synth_ms')} | {_first_voice(st, c if name in TTS_CPU_ONLY else d)} | {cer(d or c)} | "
                        f"{'—' if not q else format(q['mean_utmos'], '.2f')} |{sim} {rtf} | {load_s(m)} | {mem(m, 'gpu_mem_mb')} | {mem(m, 'ram_mb')} | {_marks(note, d, c)} |")
         out.append("")
@@ -463,6 +469,8 @@ STREAM_ASR = [
                       ("speechcpp-haas-ja-v1.5-chunk80", "speech.cpp v0.20.0（Vulkan）", "", "真のストリーミング（80 ms ずつ）"),
                       ("speechcpp-haas-ja-v1.5-chunk160", "speech.cpp v0.20.0（Vulkan）", "", "真のストリーミング（160 ms ずつ）")]),
     ("TinyASR ja", [("tinyasr-ja-stream", "tinyasr（公式・int4・CPU）", "", "真のストリーミング")]),
+    ("chibi-asr-v2", [("chibi-asr-v2-stream", "PyTorch（公式・CPU）", "", "真のストリーミング（320 ms ずつ・ビーム幅 8）"),
+                      ("chibi-asr-v2-stream-greedy", "PyTorch（公式・CPU）", "", "真のストリーミング（320 ms ずつ・貪欲法）")]),
     ("ReazonSpeech NeMo v2", [("speechcpp-reazonspeech-nemo-v2", "", "speechcpp-reazonspeech-nemo-v2", "0.2 秒ごとに頭から")]),
     ("Parakeet TDT-CTC 0.6B ja", [("speechcpp-parakeet-tdt-ctc-0.6b-ja", "", "speechcpp-parakeet-tdt-ctc-0.6b-ja", "0.2 秒ごとに頭から")]),
     ("DeNA 対話版", [
@@ -502,6 +510,7 @@ def stream_asr_table() -> str:
 STREAM_HOW = {n: note for _, rows in STREAM_ASR for n, _, _, note in rows}
 # 疑似ストリーミングで、CPU と GPU の両方を測った構成
 APP_LABEL = {"haas-ja-v1.5-onnx": "onnxruntime（公式・int8・CPU）", "speechcpp-haas-ja-v1.5": "speech.cpp v0.20.0（Vulkan）", "tinyasr-ja": "tinyasr（公式・int4・CPU）",
+             "chibi-asr-v2": "PyTorch（公式・GPU）", "chibi-asr-v2-cpu": "PyTorch（公式・CPU）", "speechcpp-chibi-asr-v2": "speech.cpp v0.21.0（Vulkan）", "hkomi-nano-ja": "transformers（PyTorch）",
              "haas-ja-ternary": "三値圧縮版（PyTorch）", "haas-ja-v1.5": "haas-asr", "haas-ja-v1.5-q4": "4bit 圧縮版（PyTorch）",
              "haas-ja-v1.5-ternary": "三値圧縮版（PyTorch）", "fun-asr-mlt-nano": "funasr（PyTorch）", "klab-asr": "NeMo", "kanaria": "公式の onnxruntime（q8・CPU）", "kanaria-gpu": "公式の onnxruntime（fp32・GPU）",
              "sherpa-kanaria": "sherpa-onnx（q8・CPU）", "sherpa-kanaria-gpu": "sherpa-onnx（fp32・GPU）"}

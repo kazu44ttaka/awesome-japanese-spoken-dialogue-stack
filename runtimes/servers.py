@@ -43,7 +43,8 @@ SPEECHCPP_EXES = {"v0.14.0": REPO / "models/src/speechcpp-bin-0140/speech.exe",
                   "v0.16.0": REPO / "models/src/speechcpp-bin-0160/speech.exe",
                   "v0.18.1": REPO / "models/src/speechcpp-bin-0181/speech.exe",
                   "v0.19.0": REPO / "models/src/speechcpp-bin-0190/speech.exe",
-                  "v0.20.0": REPO / "models/src/speechcpp-bin-0200/speech.exe"}
+                  "v0.20.0": REPO / "models/src/speechcpp-bin-0200/speech.exe",
+                  "v0.21.0": REPO / "models/src/speechcpp-bin-0210/speech.exe"}
 # 既定は v0.9.9。前の版は、環境変数 AUDIOCPP_VERSION で選んで比べるときだけ使う
 _AUDIOCPP = "build/windows-cuda-release/bin/audiocpp_server.exe"
 AUDIOCPP_EXES = {"cfc30b04": REPO / "models/src/audio.cpp" / _AUDIOCPP, "v0.9.9": REPO / "models/src/audiocpp-099" / _AUDIOCPP}

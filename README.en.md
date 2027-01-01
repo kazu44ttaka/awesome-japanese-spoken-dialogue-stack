@@ -36,10 +36,15 @@ Models nearer the top left are both faster and better.
 | Natural-sounding TTS on GPU | Supertonic 3 (audio.cpp): estimated naturalness 4.15, 79 ms per sentence<br>Qwen3-TTS 1.7B (audio.cpp, streaming): 3.99, 120 ms to first audio<br>Kitten TTS 2 Mini (kittenml): 3.90, 71 ms per sentence<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 3.86, 146 ms per sentence |
 | TTS on CPU only | Koyori-TTS 2.0 (koyori-tts, 1 thread): 23 ms per sentence, low estimated naturalness<br>chibi-tts (PyTorch): 23 ms per sentence, fairly low estimated naturalness<br>mame-tts (Node.js, 1 thread): 7 ms to first audio, fairly low estimated naturalness<br>Phonon 40M ja (ptts, non-commercial): 21 ms to first audio<br>Pokka Mini (pokka-tts): 31 ms to first audio, can clone voices<br>Pocket TTS ja (pocket-tts): 40 ms to first audio<br>Irodori-TTS v5 Small PDD 4-step (irodori-cpu, w768 decoder): 140 ms per sentence, natural, with voice cloning<br>VOICEVOX (voicevox_core): ~460 ms per sentence |
 | Voice cloning | Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 80 ms to first audio, 146 ms per sentence; 140 ms on CPU alone with irodori-cpu<br>Qwen3-TTS 1.7B (audio.cpp): 120 ms to first audio<br>Pokka Mini (pokka-tts, WebGPU): 122 ms per sentence |
-| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 28 ms to first audio (occasionally runs on)<br>Irodori-TTS v5 Small (speech.cpp): 684 ms |
+| Voice from a description | Qwen3-TTS 1.7B VoiceDesign (audio.cpp): 28 ms to first audio (occasionally runs on)<br>Irodori-TTS v5 Small PDD 4-step (speech.cpp, w768 decoder): 81 ms to first audio, 149 ms per sentence |
 | Fast first LLM reply | ELYZA-Shortcut 7B (LM Studio): 29 ms to first token<br>LFM2.5 1.2B JP (LM Studio): 38 ms |
 
 ## Updates
+
+**2027-01-01**
+- ASR: added chibi-asr-v2 (Simulacra). 25M parameters, conversation CER 0.096 (0.207 for the previous version)
+- ASR: added hKomi Transcribe Nano ja (a Japanese fine-tune of Cohere Transcribe 2 Nano)
+- TTS: measured Irodori-TTS v5 Small PDD with the voice described in text (149 ms per sentence). It replaces Irodori-TTS v5 Small (833 ms) in the picks
 
 **2026-12-28**
 - TTS: added Kitten TTS 2 Mini, Pokka 1.0 / Mini, Hojo-TTS-Light-V2-ja, mame-tts, kome-tts and KotoLite
@@ -134,6 +139,7 @@ Main models, sorted by conversation CER. **[All models and all four test sets â†
 | [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 46 | 115 | 151 | pseudo | yes | As fast as v1.0, much better on conversation |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 41 | 262 | 151 | pseudo | no | Fast and strong on conversation; no punctuation |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 662 | 1748 | 512 | pseudo | yes | High accuracy on every set; slow even on GPU |
+| [chibi-asr-v2](https://huggingface.co/simulacra-inc/chibi-asr-v2) | 0.096 | 0.032 | 59 | 158 | 135 | yes | yes | Tiny, strong on conversation; also true streaming |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1423 | 772 | 566 | yes | yes | True streaming; strong on conversation |
 | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 113 | 210 | 135 | pseudo | yes | Small version of Cohere Transcribe 2 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 47 | 164 | 69 | pseudo | yes | Early text while the user is speaking |

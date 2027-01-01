@@ -36,10 +36,15 @@
 | GPU で自然な声で読み上げ | Supertonic 3（audio.cpp）：自然さの推定値 4.15、1 文 79 ms<br>Qwen3-TTS 1.7B（audio.cpp・ストリーミング）：3.99、最初の声まで 120 ms<br>Kitten TTS 2 Mini（kittenml）：3.90、1 文 71 ms<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：3.86、1 文 146 ms |
 | CPU だけで読み上げ | Koyori-TTS 2.0（koyori-tts・1 スレッド）：1 文 23 ms、自然さの推定値は低め<br>chibi-tts（PyTorch）：1 文 23 ms、自然さの推定値はやや低め<br>mame-tts（Node.js・1 スレッド）：最初の声まで 7 ms、自然さの推定値はやや低め<br>Phonon 40M ja（ptts・非商用）：最初の声まで 21 ms<br>Pokka Mini（pokka-tts）：最初の声まで 31 ms、声も真似られる<br>Pocket TTS ja（pocket-tts）：最初の声まで 40 ms<br>Irodori-TTS v5 Small PDD 4-step（irodori-cpu・デコーダー w768）：1 文 140 ms、自然で、声を真似られる<br>VOICEVOX（voicevox_core）：1 文 約 460 ms |
 | 声を真似て読み上げ | Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 80 ms、1 文 146 ms。CPU だけでも irodori-cpu で 140 ms<br>Qwen3-TTS 1.7B（audio.cpp）：最初の声まで 120 ms<br>Pokka Mini（pokka-tts・WebGPU）：1 文 122 ms |
-| 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 28 ms（まれに音声が止まらなくなる）<br>Irodori-TTS v5 Small（speech.cpp）：684 ms |
+| 声を文章で指定 | Qwen3-TTS 1.7B VoiceDesign（audio.cpp）：最初の声まで 28 ms（まれに音声が止まらなくなる）<br>Irodori-TTS v5 Small PDD 4-step（speech.cpp・デコーダー w768）：最初の声まで 81 ms、1 文 149 ms |
 | LLM の返事を速く始める | ELYZA-Shortcut 7B（LM Studio）：最初の文字まで 29 ms<br>LFM2.5 1.2B JP（LM Studio）：38 ms |
 
 ## 更新
+
+**2027-01-01**
+- ASR：chibi-asr-v2（Simulacra）を追加。2,500 万パラメータで、会話の CER は 0.096（前の版は 0.207）
+- ASR：hKomi Transcribe Nano ja を追加（Cohere Transcribe 2 Nano の日本語版）
+- TTS：Irodori-TTS v5 Small PDD を、声を文章で指定して測定（1 文 149 ms）。おすすめの Irodori-TTS v5 Small（833 ms）と入れ替え
 
 **2026-12-28**
 - TTS：Kitten TTS 2 Mini・Pokka 1.0 / Mini・Hojo-TTS-Light-V2-ja・mame-tts・kome-tts・KotoLite を追加
@@ -134,6 +139,7 @@
 | [Haas-ja v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 0.088 | 0.017 | 46 | 115 | 151 | △ | 可 | v1.0 と同じ速さで、会話に強くなった |
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.091 | 0.017 | 41 | 262 | 151 | △ | 不可 | 速くて会話に強い。句読点なし |
 | [Fun-ASR-MLT-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-MLT-Nano-2512) | 0.095 | 0.012 | 662 | 1748 | 512 | △ | 可 | どの評価データでも上位。GPU でも遅め |
+| [chibi-asr-v2](https://huggingface.co/simulacra-inc/chibi-asr-v2) | 0.096 | 0.032 | 59 | 158 | 135 | ○ | 可 | とても小さく会話に強い。真のストリーミングも |
 | [Nemotron 3.5 ASR Streaming Japanese v0.1 (Parakeet)](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 0.097 | 0.047 | 1423 | 772 | 566 | ○ | 可 | 真のストリーミングで会話に強い |
 | [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | 0.102 | 0.017 | 113 | 210 | 135 | △ | 可 | Cohere Transcribe 2 の小型版 |
 | [Parakeet TDT-CTC 0.6B ja](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 0.116 | 0.032 | 47 | 164 | 69 | △ | 可 | 話している途中の文字が早く出る |

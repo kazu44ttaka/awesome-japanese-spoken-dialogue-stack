@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 MODELS = REPO / "models" / "chibi"
 PACKAGE = REPO / "models" / "src" / "chibi-runtime" / "node_modules" / "chibi-runtime"
 REVISIONS = {"chibi-asr": "bee9f64dd4298ae1edae0ddcab22ff058512387f",
+             "chibi-asr-v2": "c05b8dc0157a695824faab52aace6818b1aa3812",
              "chibi-tts": "dbf18c4be44f3f77beb3187d861aacb60336462f",
              "chibi-yomi": "d76d99c3c193db5bdd3086cb1723e80fb70749fd"}
 TORCH_FILES = ("model.safetensors", "config.json")

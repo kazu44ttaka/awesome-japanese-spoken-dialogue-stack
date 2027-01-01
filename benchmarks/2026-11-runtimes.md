@@ -46,6 +46,7 @@
 | Cohere Transcribe | audio.cpp（123 ms） | sherpa-onnx（674 ms） |
 | Cohere Transcribe 2 | CrispASR（186 ms） | CrispASR（734 ms） |
 | Cohere Transcribe 2 Nano | CrispASR（113 ms） | CrispASR（210 ms） |
+| hKomi Transcribe Nano ja | transformers（224 ms） | transformers（402 ms） |
 | Cohere ASR ja v0.1 | CrispASR（177 ms） | CrispASR（1.3 秒） |
 | Granite Speech 5.0 470M TurboCTC | transformers（16 ms） | transformers（234 ms） |
 | Granite 4.0 1B Speech | transformers（1.2 秒） | transformers（5.1 秒） |
@@ -62,6 +63,7 @@
 | Kotoba-Whisper v2.2 | faster-whisper（217 ms） | faster-whisper（3.3 秒） |
 | LFM2.5-Audio-1.5B-JP | audio.cpp（155 ms） | audio.cpp（1.3 秒） |
 | TinyASR ja | — | tinyasr（131 ms） |
+| chibi-asr-v2（Simulacra） | speech.cpp（59 ms） | PyTorch（158 ms） |
 | chibi-asr（Simulacra） | chibi-asr（268 ms） | chibi-asr（396 ms） |
 | Moonshine tiny-ja | transformers（238 ms） | transformers（175 ms） |
 | Moonshine base-ja | transformers（323 ms） | transformers（303 ms） |
@@ -247,6 +249,14 @@
 | transformers（PyTorch） | 228 | 401 | 0.020 | 9.3 | 1.2 | 2.1 |  |
 | CrispASR v0.8.61 | 113 | 210 | 0.017 | 0.5 | 1.0 | 0.8 |  |
 
+### hKomi Transcribe Nano ja
+
+**GPU・CPU とも transformers（224 ms・402 ms）。** Cohere Transcribe 2 Nano を日本語で追加学習したもの。速さは元のモデルの PyTorch 版と同じ。1 発話の暴走を除くと会話は 0.101 → 0.092 と良く、放送の話し言葉は 0.055 → 0.076 と悪い。GGUF は transcribe.cpp 用だけで、ここで測った実行系では動かない。
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| transformers（PyTorch） | 224 | 402 | 0.038 | 7.7 | 1.2 | 2.0 |  |
+
 ### Cohere ASR ja v0.1
 
 **GPU・CPU とも CrispASR（177 ms・1.3 秒）。**
@@ -390,6 +400,15 @@
 | 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | tinyasr（公式・int4・CPU 8 スレッド） | — | 131 | 0.040 | 0.1 | 0.0 | 0.6 | ビーム幅 4（公式の既定） |
+
+### chibi-asr-v2（Simulacra）
+
+**精度が落ちない中で最も速いのは、GPU は speech.cpp（59 ms）、CPU は PyTorch（158 ms）。** 前の chibi-asr より会話がずっと正確（CER 0.207 → 0.097）。公式の PyTorch 版は、GPU より CPU のほうが速い。speech.cpp は逆で、精度は同じ。声の無い音には「あっ」などと書くことがあるので、VAD と組み合わせて使う（公式の README）。ブラウザ用の chibi-runtime 0.7.0 以降でも動くが、測っていない。
+
+| 実行系 | GPU ms | CPU ms | CER | 読み込み 秒 | GPU メモリ GB | RAM GB | 注 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| PyTorch（公式） | 385 | 158 | 0.064 | 2.2 | 0.6 | 1.6 | ビーム幅 8（公式の既定） |
+| speech.cpp v0.21.0（Vulkan） | 59 | 288 | 0.065 | 0.5 | 0.2 | 0.3 | 同・Q8_0 |
 
 ### chibi-asr（Simulacra）
 
@@ -579,6 +598,7 @@
 | PyTorch 2-step + w384（BF16） | 201 | 564 | 194 ＊ | 0.009 | 3.56 | 0.94 | 0.056 | 14.9 | 4.9 | 9.7 |  |
 | speech.cpp 4-step（v0.19.0・Vulkan） | 199 | 3579 | 87 | 0.007 | 3.89 | 0.96 | 0.056 | 2.6 | 2.0 | 0.2 | Q8_0。CPU は 20 文で測定 |
 | speech.cpp 4-step + w768（v0.19.0・Vulkan） | 146 | — | 80 | 0.009 | 3.86 | 0.95 | 0.041 | 2.6 | 2.0 | 0.5 | Q8_0 |
+| speech.cpp 4-step + w768・声を文章で指定（v0.19.0・Vulkan） | 149 | — | 81 | 0.009 | 3.06 | — | 0.038 | 1.7 | 2.0 | 0.2 | Q8_0・参照音声なし（声が違うので、UTMOS はほかの行と比べられない） |
 | speech.cpp 4-step + w384（v0.19.0・Vulkan） | 124 | 976 | 78 | 0.007 | 3.73 | 0.95 | 0.035 | 2.6 | 2.0 | 0.5 | Q8_0 |
 | speech.cpp 2-step（v0.19.0・Vulkan） | 171 | — | 59 | 0.008 | 3.81 | 0.95 | 0.048 | 2.6 | 2.0 | 0.4 | Q8_0 |
 | speech.cpp 2-step + w384（v0.19.0・Vulkan） | 93 | 770 | 47 | 0.008 | 3.61 | 0.95 | 0.026 | 2.6 | 2.0 | 0.2 | Q8_0 |
@@ -1040,6 +1060,7 @@ TTS は上と同じ文をストリーミングで要求した（[tts/scripts/str
 | parakeet-ja-fazon | parakeet-ja-fazon | アプリの疑似ストリーミング | 133 / 317 | 136 / 337 | 288 / 332 | 0.020 | 99% |
 | crispasr-haas-ja | CrispASR v0.8.60 | アプリの疑似ストリーミング | 134 / 297 | 135 / 302 | 340 / 388 | 0.011 | 100% |
 | crispasr-cohere-transcribe-2-nano | CrispASR v0.8.60 | アプリの疑似ストリーミング | 135 / 288 | 139 / 295 | 344 / 393 | 0.017 | 100% |
+| speechcpp-chibi-asr-v2 | speech.cpp v0.21.0（Vulkan） | アプリの疑似ストリーミング | 135 / 307 | 135 / 310 | 296 / 328 | 0.024 | 100% |
 | kanaria | 公式の onnxruntime（q8・CPU） | アプリの疑似ストリーミング | 139 / 295 | 141 / 298 | 317 / 356 | 0.015 | 100% |
 | kanaria-gpu | 公式の onnxruntime（fp32・GPU） | アプリの疑似ストリーミング | 145 / 299 | 147 / 301 | 311 / 351 | 0.018 | 100% |
 | audiocpp-cohere-transcribe | audio.cpp cfc30b04 | アプリの疑似ストリーミング | 147 / 339 | 156 / 434 | 324 / 380 | 0.032 | 100% |
@@ -1049,6 +1070,7 @@ TTS は上と同じ文をストリーミングで要求した（[tts/scripts/str
 | haas-ja-v1.5 | haas-asr | アプリの疑似ストリーミング | 151 / 376 | 154 / 381 | 298 / 341 | 0.011 | 100% |
 | klab-asr | NeMo | アプリの疑似ストリーミング | 151 / 359 | 152 / 361 | 287 / 328 | 0.025 | 100% |
 | crispasr-reazonspeech-nemo-v2 | CrispASR v0.8.60 | アプリの疑似ストリーミング | 152 / 368 | 168 / 517 | 314 / 354 | 0.045 | 100% |
+| chibi-asr-v2-cpu | PyTorch（公式・CPU） | アプリの疑似ストリーミング | 153 / 324 | 154 / 330 | 338 / 380 | 0.024 | 100% |
 | speechcpp-klab-asr | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 154 / 367 | 156 / 374 | 284 / 316 | 0.025 | 100% |
 | crispasr-cohere-transcribe-2 | CrispASR v0.8.60 | アプリの疑似ストリーミング | 163 / 319 | 168 / 327 | 418 / 496 | 0.011 | 100% |
 | speechcpp-qwen3-asr-0.6b | speech.cpp（Vulkan） | アプリの疑似ストリーミング | 166 / 342 | 169 / 349 | 339 / 393 | 0.047 | 99% |
@@ -1066,9 +1088,11 @@ TTS は上と同じ文をストリーミングで要求した（[tts/scripts/str
 | haas-ja-v1.5-ternary | 三値圧縮版（PyTorch） | アプリの疑似ストリーミング | 198 / 414 | 200 / 420 | 303 / 340 | 0.023 | 99% |
 | cohere-transcribe-2-nano | cohere-transcribe-2-nano | アプリの疑似ストリーミング | 199 / 373 | 202 / 389 | 489 / 599 | 0.019 | 100% |
 | crispasr-parakeet-ctc-1.1b-ja | CrispASR v0.8.54 | アプリの疑似ストリーミング | 204 / 378 | 211 / 427 | 300 / 356 | 0.063 | 99% |
+| hkomi-nano-ja | transformers（PyTorch） | アプリの疑似ストリーミング | 209 / 399 | 211 / 410 | 487 / 659 | 0.014 | 100% |
 | crispasr-qwen3-asr-0.6b | CrispASR v0.8.60 | アプリの疑似ストリーミング | 219 / 428 | 224 / 443 | 424 / 574 | 0.049 | 99% |
 | haas-ja-v1.5-q4 | 4bit 圧縮版（PyTorch） | アプリの疑似ストリーミング | 219 / 442 | 220 / 446 | 303 / 338 | 0.011 | 100% |
 | audiocpp-qwen3-asr-0.6b | audio.cpp cfc30b04 | アプリの疑似ストリーミング | 221 / 406 | 225 / 424 | 433 / 548 | 0.049 | 99% |
+| chibi-asr-v2 | PyTorch（公式・GPU） | アプリの疑似ストリーミング | 225 / 421 | 226 / 426 | 490 / 672 | 0.024 | 100% |
 | kotoba-whisper-v2.0 | kotoba-whisper-v2.0 | アプリの疑似ストリーミング | 228 / 414 | 232 / 431 | 497 / 633 | 0.026 | 99% |
 | anime-whisper | anime-whisper | アプリの疑似ストリーミング | 231 / 401 | 236 / 414 | 492 / 635 | 0.022 | 100% |
 | faster-whisper | faster-whisper | アプリの疑似ストリーミング | 240 / 478 | 269 / 524 | 510 / 618 | 0.028 | 100% |
@@ -1077,6 +1101,8 @@ TTS は上と同じ文をストリーミングで要求した（[tts/scripts/str
 | faster-whisper-sds | faster-whisper-sds | アプリの疑似ストリーミング | 264 / 420 | 264 / 424 | 503 / 607 | 0.031 | 100% |
 | crispasr-lfm2.5-audio-jp | CrispASR v0.8.54 | アプリの疑似ストリーミング | 272 / 1130 | 321 / 2752 | 426 / 531 | 0.864 | 96% |
 | moonshine-tiny-ja | moonshine-tiny-ja | アプリの疑似ストリーミング | 325 / 849 | 389 / 1132 | 493 / 755 | 0.064 | 97% |
+| chibi-asr-v2-stream-greedy | PyTorch（公式・CPU） | ストリーミング：真のストリーミング（320 ms ずつ・貪欲法） | 457 / 636 | 458 / 637 | 351 / 383 | 0.022 | 99% |
+| chibi-asr-v2-stream | PyTorch（公式・CPU） | ストリーミング：真のストリーミング（320 ms ずつ・ビーム幅 8） | 462 / 640 | 462 / 640 | 361 / 393 | 0.018 | 99% |
 | speechcpp-parakeet-tdt-ctc-0.6b-ja-dialogue | speech.cpp v0.14.0（Vulkan） | ストリーミング：0.2 秒ごとに頭から | 462 / 2164 | 463 / 2172 | 324 / 354 | 0.017 | 99% |
 | nemotron-80ms | sherpa-onnx（int8・80 ms・CPU） | ストリーミング：真のストリーミング | 477 / 619 | 477 / 617 | 476 / 497 | 0.067 | 96% |
 | speechcpp-haas-ja | speech.cpp（Vulkan） | ストリーミング：0.2 秒ごとに頭から認識し直す | 492 / 1874 | 492 / 1875 | 324 / 357 | 0.013 | 99% |
@@ -1123,6 +1149,7 @@ TTS は上と同じ文をストリーミングで要求した（[tts/scripts/str
 | Irodori-TTS v5 Small MF（クローン） | speech.cpp v0.16.0（Vulkan） | 90 | 90 / 89 | 180 | 224 | 逐次に届く・Q8_0 |
 | Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step（v0.19.0・Vulkan） | 87 | 87 / 88 | 180 | 199 | 逐次に届く・Q8_0 |
 | Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w768（v0.19.0・Vulkan） | 80 | 80 / 81 | 128 | 146 | ほぼまとめて届く・Q8_0 |
+| Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w768・声を文章で指定（v0.19.0・Vulkan） | 81 | 81 / 81 | 129 | 149 | ほぼまとめて届く・Q8_0・参照音声なし（声が違うので、UTMOS はほかの行と比べられない） |
 | Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 4-step + w384（v0.19.0・Vulkan） | 78 | 78 / 79 | 108 | 124 | ほぼまとめて届く・Q8_0 |
 | Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step（v0.19.0・Vulkan） | 59 | 59 / 61 | 154 | 171 | 逐次に届く・Q8_0 |
 | Irodori-TTS v5 Small PDD（DeNA・クローン） | speech.cpp 2-step + w384（v0.19.0・Vulkan） | 47 | 47 / 49 | 77 | 93 | ほぼまとめて届く・Q8_0 |

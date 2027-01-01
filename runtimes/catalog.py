@@ -81,6 +81,8 @@ ASR: dict[str, dict[str, dict]] = {
         # 本来のストリーミング（サーバーの既定に chunk_size_ms を置く。付けないとライブ認識は話の頭から読み直す）
         "haas-ja-v1.5-chunk80": {"model": "haas-ja-v1.5", "exe": "v0.20.0", "args": ["--chunk-size-ms", "80"]},
         "haas-ja-v1.5-chunk160": {"model": "haas-ja-v1.5", "exe": "v0.20.0", "args": ["--chunk-size-ms", "160"]},
+        # chibi-asr-v2（0.21.0 から。既定は Q8_0 とビーム 8）
+        "chibi-asr-v2": {"model": "chibi-asr-v2", "exe": "v0.21.0"},
     },
     "audiocpp": {
         # ライブ認識（ストリーミング）は language を付けると「知らないオプション」で断られる
@@ -146,6 +148,9 @@ TTS: dict[str, dict[str, dict]] = {
                                 "options": {"seed": 42}},
         "irodori-tts-v5-pdd4-dec768": {"model": "irodori-tts-v5-pdd4", "exe": "v0.19.0", "add_ref_voice": True, "voices": ["ref"],
                                 "options": {"seed": 42, "codec_decoder": "w768-48k"}},
+        # 参照音声を使わず、声を文章で指定する（説明は v5 Small の構成と同じ）
+        "irodori-tts-v5-pdd4-dec768-caption": {"model": "irodori-tts-v5-pdd4", "exe": "v0.19.0", "voices": ["none"],
+                                "options": {"voice_caption": "明るく自然な日本語の声", "seed": 42, "codec_decoder": "w768-48k"}},
         "irodori-tts-v5-pdd4-dec384": {"model": "irodori-tts-v5-pdd4", "exe": "v0.19.0", "add_ref_voice": True, "voices": ["ref"],
                                 "options": {"seed": 42, "codec_decoder": "w384-48k"}},
         "irodori-tts-v5-pdd2": {"model": "irodori-tts-v5-pdd2", "exe": "v0.19.0", "add_ref_voice": True, "voices": ["ref"],
@@ -213,6 +218,7 @@ MODEL_LABELS = {
     "irodori-tts-v4-small-mf": "Irodori-TTS v4.1 Small MF", "irodori-tts-v4-anime": "Irodori-TTS v4.1 Anime",
     "irodori-tts-large": "Irodori-TTS Large", "irodori-tts-v5": "Irodori-TTS v5 Small", "irodori-tts-v5-mf": "Irodori-TTS v5 Small MF",
     "irodori-tts-v5-pdd4": "Irodori-TTS v5 Small PDD 4-step", "irodori-tts-v5-pdd4-dec768": "Irodori-TTS v5 Small PDD 4-step（軽いデコーダー w768）",
+    "irodori-tts-v5-pdd4-dec768-caption": "Irodori-TTS v5 Small PDD 4-step（声を文章で指定・軽いデコーダー w768）",
     "irodori-tts-v5-pdd4-dec384": "Irodori-TTS v5 Small PDD 4-step（軽いデコーダー w384）",
     "irodori-tts-v5-pdd2": "Irodori-TTS v5 Small PDD 2-step", "irodori-tts-v5-pdd2-dec384": "Irodori-TTS v5 Small PDD 2-step（軽いデコーダー w384）", "fish-s2-pro": "Fish Audio S2 Pro", "higgs-audio-v3-4b": "Higgs Audio TTS 3 4B",
     "outetts-1.0-1b": "OuteTTS 1.0 1B",

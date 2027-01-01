@@ -45,6 +45,8 @@ sherpa-onnx のモデル（Nemotron を含む）は、選んで「読み込み�
 | TinyASR ja（CPU。真のストリーミングも） | 公式のコードを自分でビルドする（[docs/runtimes.md](../docs/runtimes.md#tinyasr)）。GPL-3.0 |
 | DeNA の対話版（Nemotron） | Nemotron と同じ NeMo の環境で動く |
 | chibi-asr（PyTorch・chibi-runtime） | `uv pip install --python .venv --no-deps "git+https://github.com/simulacra-inc/chibi-asr@9c6bbd68d7e10907b487d06d77848f8859dcd9af"`。chibi-runtime 版は Node.js が要る（[docs/runtimes.md](../docs/runtimes.md#chibi-runtime)） |
+| chibi-asr-v2（PyTorch。真のストリーミングも） | `uv pip install --python .venv --no-deps "git+https://github.com/simulacra-inc/chibi-asr-v2@9f45888ac889d950ee881558ddd7d61a1fbb905a"`。speech.cpp 版は v0.21.0 が要る（[docs/runtimes.md](../docs/runtimes.md#speechcpp)） |
+| hKomi Transcribe Nano ja（PyTorch） | Cohere Transcribe 2 と同じ `.venv-cohere2` の子プロセスで動く |
 | Moonshine Streaming ja（transformers） | なし（`.venv` の transformers 5.23 で動く） |
 | Kanaria v1.0（公式の onnxruntime） | `uv pip install --python .venv kaldi-native-fbank`。GPU で動かすには別の環境 `.venv-ort-gpu` に `"onnxruntime-gpu[cuda,cudnn]" kaldi-native-fbank numpy soundfile huggingface_hub`。重みは初回に取得。sherpa-onnx 版は追加なし |
 | Nemotron 3.5 streaming ja v0.1・Parakeet（sherpa-onnx） | `uv pip install --python .venv onnx` のあと `python benchmarks/asr/scripts/make_parakeet_nemotron_ja_sherpa.py` で、配布の ONNX を sherpa-onnx で読める形に写す（`models/parakeet-nemotron-ja-sherpa`） |

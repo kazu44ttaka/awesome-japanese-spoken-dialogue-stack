@@ -6,7 +6,7 @@ Python を使わずに動く ggml 系の 3 つの実行系を、このリポジ�
 |---|---|---|---|---|
 | [CrispASR](https://github.com/CrispStrobe/CrispASR) | v0.8.61 | 配布のビルド済み（CUDA 12） | CUDA | `models/src/crispasr-bin-0861/` |
 | [audio.cpp](https://github.com/0xShug0/audio.cpp) | v0.9.9 | ソースからビルド（CUDA 12.8） | CUDA | `models/src/audiocpp-099/` |
-| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | v0.11.0（モデルにより v0.14.0〜v0.20.0。[下](#speechcpp)） | 配布のビルド済み（Vulkan） | Vulkan（Windows に CUDA 版は無い） | `models/src/speechcpp-bin/` |
+| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | v0.11.0（モデルにより v0.14.0〜v0.21.0。[下](#speechcpp)） | 配布のビルド済み（Vulkan） | Vulkan（Windows に CUDA 版は無い） | `models/src/speechcpp-bin/` |
 
 確かめた環境は [benchmarks/README.md](../benchmarks/README.md) の PC（Windows 11・RTX 5070 Ti Laptop・CUDA 12.8・Visual Studio 2022）です。
 
@@ -70,7 +70,8 @@ export SPEECH_MODEL_DIR="$PWD/../../speechcpp"   # モデルの置き場所（�
 - DeNA の対話版 3 種（Haas-ja・Parakeet TDT-CTC・Nemotron streaming）は v0.14.0 から。ほかの構成の値を変えないよう、v0.14.0 は `models/src/speechcpp-bin-0140/` に別に入れ、この 3 つだけに使っている（`runtimes/servers.py` の `SPEECHCPP_EXES`。`speech-0.14.0-windows-x64-vulkan.zip` の sha256 fab2f6b64809ac5087a157d6f886f33cf25f0180c6b4db9ea7af0109d86f09d0）
 - KLab-ASR（`klab-asr-v1.0`。0.17.0 から）と Kanaria（`kanaria-v1.0`。0.18.0 から、公式のアプリと同じく前後に 0.32 秒の無音を足す）は v0.18.1 で動かし、`models/src/speechcpp-bin-0181/` に別に入れた（`speech-0.18.1-windows-x64-vulkan.zip` の sha256 aa4221da68a04693195ee534a5370d54c0a5564728d98b71d80e46a391bf3695）
 - Haas-ja v1.5（`haas-ja-v1.5`。0.20.0 から）は v0.20.0 で動かし、`models/src/speechcpp-bin-0200/` に別に入れた（`speech-0.20.0-windows-x64-vulkan.zip` の sha256 cf375bfb105aa46ec982c041cd03826d7ff8aff98e31d2cc5cb103bafa3f30c2）
-- Irodori-TTS v5 の PDD（`irodori-tts-v5-pdd4`・`irodori-tts-v5-pdd2`）は v0.19.0 で動かし、`models/src/speechcpp-bin-0190/` に別に入れた（`speech-0.19.0-windows-x64-vulkan.zip` の sha256 b9f5b6f25525c8cf1573e786a306d90568cae4e5e4518726a5474e55705f358b）。軽いデコーダーはリクエストの `codec_decoder`（`w768-48k`・`w384-48k`）で選ぶ。モデルのダウンロードが途中で切れることがあるので、先に `speech pull` しておく
+- chibi-asr-v2（`chibi-asr-v2`。0.21.0 から）は v0.21.0 で動かし、`models/src/speechcpp-bin-0210/` に別に入れた（`speech-0.21.0-windows-x64-vulkan.zip` の sha256 1859732d6be42b0856af00b8bf1d7b8609a25822f8f7bfb357dd0a5e830e1945）
+- Irodori-TTS v5 の PDD（`irodori-tts-v5-pdd4`・`irodori-tts-v5-pdd2`）は v0.19.0 で動かし、`models/src/speechcpp-bin-0190/` に別に入れた（`speech-0.19.0-windows-x64-vulkan.zip` の sha256 b9f5b6f25525c8cf1573e786a306d90568cae4e5e4518726a5474e55705f358b）。軽いデコーダーはリクエストの `codec_decoder`（`w768-48k`・`w384-48k`）で選ぶ。モデルのダウンロードが途中で切れることがあるので、先に `speech pull` しておく。参照音声の代わりに声を文章で指定するときは、`voice` に `none`、`voice_caption` に説明を渡す
 - Irodori-TTS v5（`irodori-tts-v5`。0.15.0 から）と v5 Small MF（`irodori-tts-v5-mf`。0.16.0 から）は v0.16.0 で動かし、`models/src/speechcpp-bin-0160/` に別に入れた（`speech-0.16.0-windows-x64-vulkan.zip` の sha256 b659f3cefd35909c14749cb8f7fff4c75550dd4bd510e0954d0b8393412e6e03）。TTS も catalog の `"exe"` で版を選ぶ。v5 MF は声の文章指定を受け付けない（`voice_caption` は `unsupported`）ので、参照音声を声 `ref` として足して使う
 
 ### irodori-cpu

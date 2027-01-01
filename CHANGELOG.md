@@ -2,6 +2,16 @@
 
 新しい順。測った値が変わった更新には、どの値が変わったかを書いています。
 
+## 2027-01-01
+
+- ASR に 2 つのモデルを追加
+  - chibi-asr-v2（Simulacra・2026-12-31 公開・2,500 万パラメータ）：GPU 59 ms（speech.cpp 0.21.0）・CPU 158 ms（PyTorch）、会話の CER 0.096。前の chibi-asr は 268 ms・396 ms、0.207
+  - chibi-asr-v2 の真のストリーミング（320 ms ずつ・CPU）：会話の CER 0.113、音素から文字まで 462 ms。貪欲法では 0.118、457 ms
+  - hKomi Transcribe Nano ja（2026-12-15 公開・Cohere Transcribe 2 Nano の追加学習）：GPU 224 ms・CPU 402 ms、会話の CER 0.110（1 発話の暴走を除くと 0.092）
+- TTS：Irodori-TTS v5 Small PDD 4-step + w768 を、声を文章で指定して測った。1 文 149 ms・最初の声まで 81 ms で、参照音声を使うとき（146 ms・80 ms）と同じ速さ。読みの CER 0.009、UTMOS 3.06
+- おすすめの「声を文章で指定」の Irodori-TTS v5 Small（最初の声まで 684 ms・1 文 833 ms）を、この構成に替えた
+- speech.cpp 0.21.0 は、0.20.0 からの変更が chibi-asr-v2 の追加だけなので、ほかのモデルは測り直していない
+
 ## 2026-12-28
 
 - TTS に 6 つのモデルを追加

@@ -841,6 +841,61 @@ note_ja = "放送の話し言葉に強い。CPU 約 300 ms。CrispASR（GGUF）�
 note_en = "Strong on broadcast speech. ~300 ms on CPU. CrispASR (GGUF) is faster on GPU (~115 ms) but worse on broadcast speech (0.086). May repeat at the end of utterances over 20 s"
 
 [[asr]]
+name = "hKomi Transcribe Nano ja"
+url = "https://huggingface.co/hKomi/hkomi-transcribe-nano-ja"
+org = "hKomi"
+ja = "native"
+streaming = "pseudo"
+runtime = "PyTorch（transformers 5.27 以降）, transcribe.cpp（GGUF・未測定）"
+runtime_en = "PyTorch (transformers 5.27+), transcribe.cpp (GGUF, not measured)"
+size = "456M（BF16 約 0.9 GB）"
+size_en = "456M (BF16 ~0.9 GB)"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.015, 0.076, 0.015, 0.110]
+gpu_ms = 224
+cpu_ms = 402
+phoneme_ms = 209
+phoneme_p90_ms = 399
+phoneme_runtime = "Transformers"
+speed_runtime = "GPU Transformers・CPU Transformers"
+overlap = ["fleurs", "cv"]
+measured = "Transformers・verbatim"
+measured_en = "Transformers, verbatim"
+note_ja = "2026-12-15 公開。Cohere Transcribe 2 Nano を、商用で使えるデータ（CC0・CC BY）だけの日本語で追加学習したもの。PyTorch どうしでは元のモデルと同じ速さ。会話 0.110 は 1000 発話中 1 件の暴走を含み、除くと 0.092（元は 0.101）。放送の話し言葉は 0.076 と、元（0.055）より悪い。元のモデルは CrispASR で約 2 倍速く動くが、こちらは対応する配布が無い。281M の小さい Pico もある（未測定）"
+note_en = "Released 2026-12-15. Cohere Transcribe 2 Nano fine-tuned on Japanese, using only commercially usable data (CC0, CC BY). Same speed as the base model in PyTorch. Conversation 0.110 includes one runaway in 1000 utterances; 0.092 without it (base: 0.101). Worse on broadcast speech: 0.076 vs 0.055. The base model runs about twice as fast in CrispASR, but no build of this one exists for it. A smaller Pico (281M) is also available (not measured)"
+
+[[asr]]
+name = "chibi-asr-v2"
+url = "https://huggingface.co/simulacra-inc/chibi-asr-v2"
+org = "Simulacra"
+ja = "native"
+streaming = "true"
+runtime = "PyTorch, speech.cpp 0.21.0 以降（GGUF）, chibi-runtime 0.7.0 以降（WebAssembly・ブラウザ。未測定）"
+runtime_en = "PyTorch, speech.cpp 0.21.0+ (GGUF), chibi-runtime 0.7.0+ (WebAssembly, browser; not measured)"
+size = "25.0M（speech.cpp の Q8_0 29 MB）"
+size_en = "25.0M (speech.cpp Q8_0 29 MB)"
+license = "Apache-2.0"
+commercial = "yes"
+bench = "benchmarks/asr/2026-11-3sets.md"
+cer = [0.032, 0.138, 0.035, 0.096]
+gpu_ms = 59
+cpu_ms = 158
+phoneme_ms = 135
+phoneme_p90_ms = 307
+phoneme_runtime = "speech.cpp"
+speed_runtime = "GPU speech.cpp・CPU PyTorch"
+overlap = ["reazonspeech"]
+measured = "speech.cpp 0.21.0・Q8_0・ビーム幅 8"
+measured_en = "speech.cpp 0.21.0, Q8_0, beam 8"
+main = true
+short_ja = "とても小さく会話に強い。真のストリーミングも"
+short_en = "Tiny, strong on conversation; also true streaming"
+note_ja = "2026-12-31 公開。2,500 万パラメータで、会話 0.096 と、10 倍以上大きいモデルに近い（前の chibi-asr は 0.207）。同じ重みで、発話全体でも 320 ms ずつの真のストリーミングでも使える。ストリーミングでは会話 0.113、CPU で音素から文字まで 約 460 ms。ただし「うん。」のような短い相づちに何も出さないことが増える（1000 発話中 1 → 37）。放送の話し言葉は、正解の区切りの外の声まで書き起こすことが多く 0.138。声の無い音には「あっ」などと書くことがあるので、VAD が要る"
+note_en = "Released 2026-12-31. With 25M parameters, conversation CER is 0.096, close to models more than 10x its size (chibi-asr: 0.207). The same weights work on whole utterances or as true streaming in 320 ms chunks. Streaming gives 0.113 on conversation and ~460 ms from phoneme to text on CPU, but misses more short backchannels (empty output for 37 of 1000 utterances, vs 1). On broadcast speech (0.138) it often transcribes voices outside the reference segment. It may write a short interjection when there is no speech, so use a VAD"
+
+[[asr]]
 name = "chibi-asr"
 url = "https://huggingface.co/simulacra-inc/chibi-asr"
 org = "Simulacra"
@@ -1151,8 +1206,8 @@ measured_en = "speech.cpp 0.19.0, Q8_0, 4-step, w768 decoder, cloning"
 main = true
 short_ja = "速くて自然。声は録音でも文章でも指定"
 short_en = "Fast and natural; voice from audio or a caption"
-note_ja = "2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 146 ms と MF（224 ms）より速く、UTMOS も少し高い（3.86 と 3.78）。最速は 2-step + w384 の 93 ms・最初の声 47 ms（UTMOS 3.61）。CPU だけでも、irodori-cpu なら 4-step + w768 で 1 文 140 ms、最速の 2-step + Fast Decoder で 82 ms。GPU メモリ 2.0 GB"
-note_en = "Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 146 ms per sentence, faster than MF (224 ms) with a slightly higher UTMOS (3.86 vs 3.78). The fastest, 2-step with w384, takes 93 ms and 47 ms to first audio (UTMOS 3.61). On CPU alone, irodori-cpu takes 140 ms with 4-step + w768, or 82 ms with 2-step + Fast Decoder. 2.0 GB GPU"
+note_ja = "2026-12-16 公開。v5 Small を DeNA が 4・2 ステップに蒸留したもの。参照音声に加えて、声を文章でも指定できる（MF はできない）。同時に公開された軽いデコーダー（w768・w384）を選べる。speech.cpp で、4-step + w768 は 1 文 146 ms と MF（224 ms）より速く、UTMOS も少し高い（3.86 と 3.78）。最速は 2-step + w384 の 93 ms・最初の声 47 ms（UTMOS 3.61）。声を文章で指定しても速さは同じで、1 文 149 ms・最初の声 81 ms（UTMOS 3.06。声が違うので、真似たときの値とは比べられない）。CPU だけでも、irodori-cpu なら 4-step + w768 で 1 文 140 ms、最速の 2-step + Fast Decoder で 82 ms。GPU メモリ 2.0 GB"
+note_en = "Released 2026-12-16. DeNA's 4- and 2-step distillation of v5 Small. Takes reference audio and, unlike MF, voice captions, with a choice of lighter decoders (w768, w384). On speech.cpp, 4-step with w768 takes 146 ms per sentence, faster than MF (224 ms) with a slightly higher UTMOS (3.86 vs 3.78). The fastest, 2-step with w384, takes 93 ms and 47 ms to first audio (UTMOS 3.61). Describing the voice in text is just as fast: 149 ms per sentence, 81 ms to first audio (UTMOS 3.06, not comparable with cloning because the voice differs). On CPU alone, irodori-cpu takes 140 ms with 4-step + w768, or 82 ms with 2-step + Fast Decoder. 2.0 GB GPU"
 
 [[tts]]
 name = "Irodori-TTS v4.1 Small"
