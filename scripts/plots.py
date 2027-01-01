@@ -21,12 +21,12 @@ MAX_READING_CER = 0.05  # これより読みを誤る TTS は、自然さを比�
 
 PLOTS = {
     "asr-gpu": {
-        "kind": "asr", "x": "gpu_ms", "xr": (12, 2000), "yr": (0.24, 0.07), "yt": [0.24, 0.20, 0.16, 0.12, 0.08], "yf": "{:.2f}",
+        "kind": "asr", "x": "gpu_ms", "xr": (12, 2000), "yr": (0.24, 0.06), "yt": [0.24, 0.20, 0.16, 0.12, 0.08], "yf": "{:.2f}",
         "ja": ("ASR：速さと会話の正確さ（GPU）", "縦：会話の CER（上ほど正確）", "1 発話（平均 8.5 秒）を認識し終えるまで ms（左ほど速い）", "左上ほど、速くて正確"),
         "en": ("ASR: speed vs accuracy on conversation (GPU)", "Vertical: conversation CER (higher is more accurate)",
                "ms to recognise one utterance, 8.5 s on average (left is faster)", "Top left: fast and accurate")},
     "asr-cpu": {
-        "kind": "asr", "x": "cpu_ms", "xr": (60, 8000), "yr": (0.24, 0.07), "yt": [0.24, 0.20, 0.16, 0.12, 0.08], "yf": "{:.2f}",
+        "kind": "asr", "x": "cpu_ms", "xr": (60, 8000), "yr": (0.24, 0.06), "yt": [0.24, 0.20, 0.16, 0.12, 0.08], "yf": "{:.2f}",
         "ja": ("ASR：速さと会話の正確さ（CPU・8 スレッド）", "縦：会話の CER（上ほど正確）", "1 発話（平均 8.5 秒）を認識し終えるまで ms（左ほど速い）", "左上ほど、速くて正確"),
         "en": ("ASR: speed vs accuracy on conversation (CPU, 8 threads)", "Vertical: conversation CER (higher is more accurate)",
                "ms to recognise one utterance, 8.5 s on average (left is faster)", "Top left: fast and accurate")},
@@ -89,6 +89,12 @@ def _crosses(p: dict, box: tuple, q: dict) -> bool:
     return math.hypot(x + k * (bx - x) - q["px"], y + k * (by - y) - q["py"]) < q["r"] + 1
 
 
+def _cuts(p: dict, box: tuple, other: tuple) -> bool:
+    """点 p から名前への引き出し線が、ほかの名前の枠 other を通るか。"""
+    (bx, by), x, y = _end(p, box), p["px"], p["py"]
+    return any(other[0] < x + (bx - x) * k / 20 < other[2] and other[1] < y + (by - y) * k / 20 < other[3] for k in range(21))
+
+
 def _place(pts: list[dict], size: float, lines: list[tuple]) -> None:
     """名前の置き場所を、ほかの名前・点・枠と重ならない候補から順に選ぶ（同じ入力なら必ず同じ結果になる）。"""
     dots = [(p["px"] - p["r"] - 2, p["py"] - p["r"] - 2, p["px"] + p["r"] + 2, p["py"] + p["r"] + 2) for p in pts]
@@ -106,16 +112,20 @@ def _place(pts: list[dict], size: float, lines: list[tuple]) -> None:
             yc = p["py"] + dy * (h * 0.95 if dx else h * 0.6 + g - 2 if abs(dy) == 1 else h)
             box = (x0, yc - h / 2, x0 + w, yc + h / 2)
             cost = rank * 4 + sum(hit(box, u) for u in used) * 10 + sum(hit(box, d) for j, d in enumerate(dots) if j != i) * 4
-            if abs(dy) < 2 and abs(dx) < 2:  # 引き出し線の無い名前が、自分の点より別の点の近くに来ると、どの点の名前か分からなくなる
-                cost += 400 * sum(q["label"] and gap(box, q) < gap(box, p) + 3 for q in pts if q is not p)
+            if abs(dy) < 2 and abs(dx) < 2:  # 引き出し線の無い名前が、自分の点より別の点（小さい点も）の近くに来ると、どの点の名前か分からなくなる
+                cost += 400 * sum(gap(box, q) < gap(box, p) + 3 for q in pts if q is not p)
             else:
-                cost += 400 * sum(_crosses(p, box, q) for q in pts if q is not p)
+                cost += sum(400 * _crosses(p, box, q) + 60 * (gap(box, q) < 6) for q in pts if q is not p)
+                cost += 400 * sum(_cuts(p, box, u) for u in used)
+            cost += 400 * sum(_cuts(q, q["box"], box) for q in pts if q.get("leader"))
             cost += 500 * sum(hit(box, s) > 0 for s in lines)  # 線の上には置かない
             cost += 1e5 * (box[0] < LEFT + 2 or box[2] > W - 4 or box[1] < TOP - 4 or box[3] > H - BOTTOM - 2)
             if best is None or cost < best[0]:
                 best = (cost, box, dx, dy)
         _, box, dx, dy = best
         p["box"], p["leader"] = box, abs(dy) >= 2 or abs(dx) >= 2
+        # 文字の幅は見積もりなので、自分の点の側にそろえて描き、点から離れないようにする
+        p["tx"], p["anchor"] = (box[0], "start") if dx > 0 else (box[2], "end") if dx < 0 else ((box[0] + box[2]) / 2, "middle")
         used.append(box)
 
 
@@ -171,7 +181,7 @@ def render(data: dict, key: str, lang: str, theme: str) -> str:
                  f'stroke-width="2" paint-order="stroke"><title>{escape(p["name"])}</title></circle>')
     for p in pts:
         if p["label"]:
-            o.append(f'<text x="{p["box"][0]:.1f}" y="{p["box"][3] - 3.5:.1f}" font-size="12.5" fill="{c["ink"]}" stroke="{c["bg"]}" '
+            o.append(f'<text x="{p["tx"]:.1f}" y="{p["box"][3] - 3.5:.1f}" font-size="12.5" text-anchor="{p["anchor"]}" fill="{c["ink"]}" stroke="{c["bg"]}" '
                      f'stroke-width="3" paint-order="stroke">{escape(p["name"])}</text>')
     return "\n".join([*o, "</svg>", ""])
 
